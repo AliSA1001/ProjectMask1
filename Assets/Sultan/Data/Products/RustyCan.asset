@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b86a4fc550d421a9ec98e17c5916a70, type: 3}
   m_Name: RustyCan
   m_EditorClassIdentifier: Assembly-CSharp::ShopProduct
-  productName: Rusty Can
-  price: 5
+  productName: Ration Tin
+  price: 2
   displayPrefab: {fileID: 6936270205359939060, guid: cd8f2750740da6b42898d891a5916289, type: 3}

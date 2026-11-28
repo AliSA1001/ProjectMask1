@@ -13,7 +13,24 @@ MonoBehaviour:
   m_Name: Explore Loot Catalog
   m_EditorClassIdentifier: Assembly-CSharp::ShopProductCatalog
   entries:
-  - item: {fileID: 11400000, guid: 352efaa4369c19642a00a5fbca806275, type: 2}
+  - id: old-jar
+    item: {fileID: 11400000, guid: 352efaa4369c19642a00a5fbca806275, type: 2}
     product: {fileID: 11400000, guid: 2a534337b0f04d768fb983a2b57eb95e, type: 2}
-  - item: {fileID: 11400000, guid: 793bce0cc8280544bace6b7d8a3d02f5, type: 2}
+  - id: pistol-ammo
+    item: {fileID: 11400000, guid: 793bce0cc8280544bace6b7d8a3d02f5, type: 2}
     product: {fileID: 11400000, guid: ffefe3de9de94782bf31aaa9d8da9ce9, type: 2}
+  - id: ration-tin
+    item: {fileID: 11400000, guid: 7e7395e02974489e90d59e464ed47e12, type: 2}
+    product: {fileID: 11400000, guid: 9706233c05444bf082d70df50bccf2a3, type: 2}
+  - id: bandages
+    item: {fileID: 11400000, guid: e0f5e96966594a27a4da2e4ac416644d, type: 2}
+    product: {fileID: 11400000, guid: b088a450a0d54b4899228d9390954103, type: 2}
+  - id: amethyst
+    item: {fileID: 0}
+    product: {fileID: 11400000, guid: d555a16f26eb4fd19faf7b07f331ca19, type: 2}
+  - id: kings-mirror
+    item: {fileID: 0}
+    product: {fileID: 11400000, guid: 0758667e7bfd456fba3cab84ae51109e, type: 2}
+  - id: snake-venom
+    item: {fileID: 0}
+    product: {fileID: 11400000, guid: d9b08969a6fb493b8873e31fdb3083f5, type: 2}

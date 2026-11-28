@@ -4789,9 +4789,9 @@ MonoBehaviour:
   m_fontSize: 30
   m_fontSizeBase: 30
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 20
+  m_fontSizeMax: 30
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -5142,6 +5142,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3084751797659079815, guid: 9488655d11428f647a98b1da0590698f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.41
+      objectReference: {fileID: 0}
+    - target: {fileID: 3084751797659079815, guid: 9488655d11428f647a98b1da0590698f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.82
+      objectReference: {fileID: 0}
+    - target: {fileID: 3863767923518041781, guid: 9488655d11428f647a98b1da0590698f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.97
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 6560362401833109845, guid: 9488655d11428f647a98b1da0590698f, type: 3}
     m_RemovedGameObjects: []
@@ -5150,6 +5162,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1588748138632420592, guid: 9488655d11428f647a98b1da0590698f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1736812371}
+    - targetCorrespondingSourceObject: {fileID: 1588748138632420592, guid: 9488655d11428f647a98b1da0590698f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3300000010}
   m_SourcePrefab: {fileID: 100100000, guid: 9488655d11428f647a98b1da0590698f, type: 3}
 --- !u!114 &1736812371
 MonoBehaviour:
@@ -7486,6 +7501,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopStockCarrier
   boxStatus: {fileID: 3000000243}
   crate: {fileID: 3000000265}
+  shift: {fileID: 3300000010}
   carryOffset: {x: 0.52, y: -0.49, z: 1.12}
 --- !u!1 &3000000240
 GameObject:
@@ -7769,7 +7785,7 @@ MonoBehaviour:
   range: 3
   interactLayers:
     serializedVersion: 2
-    m_Bits: 4294967291
+    m_Bits: 243
 --- !u!4 &3100000001 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 652298620253053457, guid: 44205fea699f7944e9f6c38c39dc4c76, type: 3}
@@ -7788,6 +7804,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopShelf
   customerStandPoint: {fileID: 3100000001}
+  saveId: 1
 --- !u!1 &3100000003 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 472516426941273430, guid: 44205fea699f7944e9f6c38c39dc4c76, type: 3}
@@ -8021,6 +8038,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopShelf
   customerStandPoint: {fileID: 3100000028}
+  saveId: 2
 --- !u!1 &3100000030 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 472516426941273430, guid: 44205fea699f7944e9f6c38c39dc4c76, type: 3}
@@ -8254,6 +8272,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopShelf
   customerStandPoint: {fileID: 3100000055}
+  saveId: 3
 --- !u!1 &3100000057 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 472516426941273430, guid: 44205fea699f7944e9f6c38c39dc4c76, type: 3}
@@ -8487,6 +8506,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopShelf
   customerStandPoint: {fileID: 3100000082}
+  saveId: 4
 --- !u!1 &3100000084 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 472516426941273430, guid: 44205fea699f7944e9f6c38c39dc4c76, type: 3}
@@ -8720,6 +8740,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopShelf
   customerStandPoint: {fileID: 3100000109}
+  saveId: 5
 --- !u!1 &3100000111 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 472516426941273430, guid: 44205fea699f7944e9f6c38c39dc4c76, type: 3}
@@ -9029,7 +9050,7 @@ Transform:
   m_GameObject: {fileID: 3200000020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.3, y: 1.075, z: 0.65}
+  m_LocalPosition: {x: 4.3, y: 0.895, z: 0.65}
   m_LocalScale: {x: 0.55, y: 0.15, z: 0.52}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9125,6 +9146,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9870413d5d04a1c885e0678f4671092, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopReturnsTray
+--- !u!114 &3300000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2e20fda59f49deb84980be34628cc4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ShopShift
+  spawner: {fileID: 1385770578}
+  crate: {fileID: 3000000265}
+  player: {fileID: 3000000282}
+  pickups:
+  - {fileID: 400139085}
+  - {fileID: 749018552}
+  - {fileID: 908727446}
+  - {fileID: 1183294208}
+  - {fileID: 1486173066}
+  - {fileID: 1502431254}
+  - {fileID: 1681335839}
+  - {fileID: 2092282855}
+  staples:
+  - {fileID: 11400000, guid: 7e7395e02974489e90d59e464ed47e12, type: 2}
+  - {fileID: 11400000, guid: e0f5e96966594a27a4da2e4ac416644d, type: 2}
+  stapleSupply: 4
+  notices:
+  - product: {fileID: 11400000, guid: 9706233c05444bf082d70df50bccf2a3, type: 2}
+    message: Ration lines are closed. Residents are looking for Ration Tins.
+  - product: {fileID: 11400000, guid: b088a450a0d54b4899228d9390954103, type: 2}
+    message: The clinic has run out of Bandages.
+  - product: {fileID: 11400000, guid: 2a534337b0f04d768fb983a2b57eb95e, type: 2}
+    message: Water collection begins tonight. Old Jars are in demand.
+  saveKey: Sultan.Shop.Shift.v1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
