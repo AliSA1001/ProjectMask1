@@ -84,7 +84,7 @@ public class MasterGun : MonoBehaviour
     [SerializeField] private TMP_Text text_Ammo;
 
     // Timer to track when we can shoot again
-    protected float nextFireTime;
+   protected float nextFireTime;
 
 
     //input button
@@ -204,14 +204,18 @@ public class MasterGun : MonoBehaviour
     {
         if (attackTrigger && nextFireTime <= Time.time)
         {
+           
+
             if (gunAmmo <= 0)
             {
                 return;
             }
             else
             {
+                // if it is auto gun
                 gunAnimator.SetBool("IsShoting", true);
-                ShootFeedback.Play();
+                // if it is one shot gun
+                gunAnimator.SetTrigger("Shoting");
                 recoilNewScript.RecoilFire();
                 HandleShotSounds();
                 HandleSubtractFromInventory();
@@ -343,7 +347,6 @@ public class MasterGun : MonoBehaviour
 
 
         }
-        gunAnimator.SetLayerWeight(1,aimLayerWighet);
     }
 
     private void OnIsInCombainInventory(bool isCombineInventoryOpen)
