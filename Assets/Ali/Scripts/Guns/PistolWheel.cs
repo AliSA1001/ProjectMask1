@@ -15,6 +15,14 @@ public class PistolWheel : MonoBehaviour
         targetRotation = PisolWheelTransform.localRotation;
         
     }
+
+    private void Update()
+    {
+        PisolWheelTransform.localRotation = Quaternion.Slerp(
+           PisolWheelTransform.localRotation,
+           targetRotation,
+           wheelSpeed * Time.deltaTime);
+    }
     public void OnShotingGun()
     {
         targetRotation *= Quaternion.Euler(0, 90, 0);
@@ -32,11 +40,10 @@ public class PistolWheel : MonoBehaviour
 
     }
 
-    private void Update()
+   public void OnReloadWheel()
     {
-        PisolWheelTransform.localRotation = Quaternion.Slerp(
-           PisolWheelTransform.localRotation,
-           targetRotation,
-           wheelSpeed * Time.deltaTime);
+        targetRotation = new Quaternion(0,0, 0, 0);
+
+        PisolWheelTransform.localRotation = new Quaternion(0,0, 0, 0);
     }
 }

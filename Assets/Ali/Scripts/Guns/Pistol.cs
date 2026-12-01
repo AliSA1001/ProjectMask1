@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using UnityEngine.InputSystem;
 public class Pistol : MasterGun
 {
 
@@ -40,6 +40,23 @@ public class Pistol : MasterGun
             {
                 ChamberBulletsStates[i] = false;
                 return;
+            }
+        }
+    }
+
+
+    public override void OnReload(InputAction.CallbackContext context)
+    {
+        if (Inventory.DoWeHaveTheRightAmmoType(ammoTypeNumber))
+        {
+            if (context.started && gunAmmo < maxAmmo && !isReloading && !container.activeInHierarchy && !combineInventoryContainer.activeInHierarchy)
+            {
+                isReloading = true;
+                gunAnimator.SetTrigger("Reloding");
+                gunAnimator.SetBool("IsReloding", isReloading);
+               
+
+
             }
         }
     }

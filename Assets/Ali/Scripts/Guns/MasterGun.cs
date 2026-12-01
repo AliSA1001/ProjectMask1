@@ -20,7 +20,7 @@ public class MasterGun : MonoBehaviour
     [SerializeField] protected float fireRate = 0.5f;
     [SerializeField] protected float bulletSpeed = 50f;
     [SerializeField] protected int gunAmmo = 999;
-    [SerializeField] private int maxAmmo = 80;
+    [SerializeField] protected int maxAmmo = 80;
 
     [Header("HipFire")]//HipFire
     [SerializeField] private float UnAimDownSightSpeed;
@@ -72,7 +72,7 @@ public class MasterGun : MonoBehaviour
     [Header("Conection")]
     [SerializeField] private ReloadEvent reloadEvent;
     [SerializeField] private NewRecoil recoilNewScript;
-    private bool isReloading = false;
+    protected bool isReloading = false;
 
     //events 
     public static Action<bool> OnShoting;
@@ -97,10 +97,10 @@ public class MasterGun : MonoBehaviour
 
 
     // Conection to the inventory to get the ammo for the gun 
-    [SerializeField] private Inventory Inventory;
-    [SerializeField] private int ammoTypeNumber;
-    [SerializeField] private GameObject container;
-    [SerializeField] private GameObject combineInventoryContainer;
+    [SerializeField] protected Inventory Inventory;
+    [SerializeField] protected int ammoTypeNumber;
+    [SerializeField] protected GameObject container;
+    [SerializeField] protected GameObject combineInventoryContainer;
     
 
     public static Action OnAmmoUse;
@@ -389,7 +389,7 @@ public class MasterGun : MonoBehaviour
 
         }
     }
-    public void OnReload(InputAction.CallbackContext context)
+    public virtual void OnReload(InputAction.CallbackContext context)
     {
         if(Inventory.DoWeHaveTheRightAmmoType(ammoTypeNumber))
         {
