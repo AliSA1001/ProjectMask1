@@ -29,17 +29,55 @@ public class AppraisalSettingsSO : ScriptableObject
     [Tooltip("giveaways of a forgery: glue, mould seams, a REPLICA print")]
     public Sprite[] fakeTells;
 
+    [Header("What the notes call each mark once the lens finds it")]
+    [Tooltip("the maker's stamp, real or a forger's copy. Same words as the reference card, so the player compares the two")]
+    public string stampName = "MAKER'S MARK";
+    [Tooltip("one per Genuine Details sprite, same order")]
+    public string[] genuineDetailNames = { "DATE LETTER", "INITIALS", "ASSAY MARK" };
+    [Tooltip("one per Fake Tells sprite, same order")]
+    public string[] fakeTellNames = { "REPLICA PRINT", "GLUE", "MOULD SEAM" };
+
     [Header("Lens")]
+    [Tooltip("the marks are too small to make out by eye: only the lens shows them, until the call is made")]
+    public bool marksOnlyInLens = true;
     [Min(1f)] public float lensZoom = 3.5f;
     [Tooltip("seconds the lens has to rest on a mark to note it down")]
     [Min(0f)] public float dwellSeconds = 0.35f;
 
     [Header("Sound")]
     public AudioClip found;
+    [Tooltip("the pencil noting a mark down, right after the find. A random one of these")]
+    public AudioClip[] noteScribble;
+    [Tooltip("the last mark found")]
+    public AudioClip allFound;
+    [Tooltip("the brass rim of the lens on the felt, louder the faster it moves")]
+    public AudioClip lensSlide;
     public AudioClip stampGenuine;
     public AudioClip stampFake;
     public AudioClip wrongCall;
     public AudioClip coins;
+
+    // the name written under a found mark. The stamp is never told apart from its copies here: that is the game
+    public string NameOf(Sprite mark, bool isStamp)
+    {
+        if (mark == null) return "";
+        if (isStamp) return stampName;
+        string named = Lookup(mark, genuineDetails, genuineDetailNames) ?? Lookup(mark, fakeTells, fakeTellNames);
+        if (!string.IsNullOrEmpty(named)) return named;
+        // no name given: make one from the file, detail_dateletter -> DATELETTER
+        string n = mark.name;
+        int cut = n.IndexOf('_');
+        if (cut >= 0 && cut < n.Length - 1) n = n.Substring(cut + 1);
+        return n.Replace('_', ' ').ToUpperInvariant();
+    }
+
+    private static string Lookup(Sprite mark, Sprite[] sprites, string[] names)
+    {
+        if (sprites == null || names == null) return null;
+        for (int i = 0; i < sprites.Length && i < names.Length; i++)
+            if (sprites[i] == mark) return names[i];
+        return null;
+    }
 
     public float PriceMultiplier(Appraisal stamp)
     {

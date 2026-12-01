@@ -16,8 +16,11 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private Transform exitPoint;
 
     [Header("Timing")]
-    [SerializeField] private Vector2 spawnInterval = new Vector2(6f, 12f);
-    [SerializeField, Min(1)] private int maxCustomers = 3;
+    [Tooltip("real seconds between two customers, picked at random in this range. With 30 s to the game hour and the "
+             + "shop open 8:00 to 20:00 that is about 8 visitors a day at the start, 13 once the shop has a name")]
+    [SerializeField] private Vector2 spawnInterval = new Vector2(32f, 52f);
+    [Tooltip("never more than this many in the shop at once")]
+    [SerializeField, Min(1)] private int maxCustomers = 2;
     [SerializeField] private bool onlyWhileShopOpen = true;
 
     private readonly List<Customer> alive = new List<Customer>();
@@ -34,7 +37,8 @@ public class CustomerSpawner : MonoBehaviour
 
     private void Start()
     {
-        ScheduleNext();
+        // the first one comes sooner, so the morning does not start with a long empty wait
+        nextSpawnTime = Time.time + Random.Range(spawnInterval.x, spawnInterval.y) * 0.35f;
     }
 
     private void Update()
@@ -44,7 +48,12 @@ public class CustomerSpawner : MonoBehaviour
 
         // customers that got destroyed some other way (scene change, killed, ...) never fire OnLeft
         alive.RemoveAll(c => c == null);
-        if (alive.Count >= maxCustomers) return;
+        if (alive.Count >= maxCustomers)
+        {
+            // a full shop does not mean the next one is already waiting at the door: start a fresh wait
+            ScheduleNext();
+            return;
+        }
 
         Spawn();
         ScheduleNext();
@@ -102,6 +111,7 @@ public class CustomerSpawner : MonoBehaviour
 
     private void ScheduleNext()
     {
-        nextSpawnTime = Time.time + Random.Range(spawnInterval.x, spawnInterval.y);
+        // a shop with a good name sees people more often
+        nextSpawnTime = Time.time + Random.Range(spawnInterval.x, spawnInterval.y) * ShopReputation.SpawnIntervalMultiplier;
     }
 }

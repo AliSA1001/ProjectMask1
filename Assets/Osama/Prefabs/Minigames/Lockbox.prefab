@@ -160,6 +160,8 @@ MonoBehaviour:
   viewCamera: {fileID: 3161277403627080668}
   lootPoint: {fileID: 8502117194549733281}
   ui: {fileID: 0}
+  lantern: {fileID: 0}
+  lanternIntensity: 1.6
 --- !u!1001 &8462689100752862513
 PrefabInstance:
   m_ObjectHideFlags: 0

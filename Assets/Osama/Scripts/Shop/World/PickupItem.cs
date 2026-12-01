@@ -12,12 +12,14 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     [Tooltip("ignore the box above and roll it from the product's fake chance when the game starts")]
     [SerializeField] private bool rollFake = true;
     [SerializeField] private Appraisal appraisal;
+    [Tooltip("how much of its grime the cleaning bench took off, 0-100")]
+    [SerializeField, Range(0, 100)] private int cleaned;
     [Tooltip("Optional. If empty the model gets spawned from product.displayPrefab on Start")]
     [SerializeField] private Transform visual;
     [SerializeField] private float minColliderSize = 0.35f; // small stuff is a pain to aim at otherwise
 
     public ProductSO Product => product;
-    public ShopItem Item => new ShopItem(product, condition, fake, appraisal);
+    public ShopItem Item => new ShopItem(product, condition, fake, appraisal, cleaned);
 
     private bool rolled;
 
@@ -51,6 +53,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         condition = item.condition;
         fake = item.fake;
         appraisal = item.appraisal;
+        cleaned = item.cleaned;
         rolled = true;
         BuildVisual();
     }
@@ -75,7 +78,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 
         // the model's own colliders would block the raycast / fight with ours
         foreach (Collider c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
-        if (condition != null) condition.ApplyTo(go);
+        Item.ApplyLook(go);
 
         FitCollider();
     }
@@ -111,6 +114,8 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         string info = product.DisplayName;
         if (rarity != null) info += "  " + rarity.Coloured(rarity.DisplayName);
         if (shown != null) info += "  " + shown.DisplayName;
+        string clean = ShopSettingsSO.CleanLabel(Item);
+        if (clean.Length > 0) info += "  " + clean;
         if (appraisal != Appraisal.None) info += "  " + Item.AppraisalLabel;
         info += "  " + ShopManager.FormatMoney(price);
 
@@ -125,8 +130,12 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || product == null) return;
 
-        if (carry.TryAdd(Item))
+        ShopItem item = Item;
+        if (carry.TryAdd(item))
+        {
+            ItemAudio.Pickup(item, transform.position);
             Destroy(gameObject);
+        }
     }
 
 #if UNITY_EDITOR

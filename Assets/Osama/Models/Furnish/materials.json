@@ -1,0 +1,1112 @@
+{
+ "materials": [
+  {
+   "name": "CashRegister_Brass",
+   "albedo": "CashRegister_Brass_albedo.jpg",
+   "normal": "CashRegister_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "CashRegister_Enamel",
+   "albedo": "CashRegister_Enamel_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.75,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "CashRegister_Wood",
+   "albedo": "CashRegister_Wood_albedo.jpg",
+   "normal": "CashRegister_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.6,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Curtains_Window_Brass",
+   "albedo": "Curtains_Window_Brass_albedo.jpg",
+   "normal": "Curtains_Window_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Curtains_Window_Cord",
+   "albedo": "Curtains_Window_Cord_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Curtains_Window_Lining",
+   "albedo": "Curtains_Window_Lining_albedo.jpg",
+   "normal": "Curtains_Window_Lining_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Curtains_Window_Velvet",
+   "albedo": "Curtains_Window_Velvet_albedo.jpg",
+   "normal": "Curtains_Window_Velvet_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Curtains_Window_Wood",
+   "albedo": "Curtains_Window_Wood_albedo.jpg",
+   "normal": "Curtains_Window_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "DoorBell_Brass",
+   "albedo": "DoorBell_Brass_albedo.jpg",
+   "normal": "DoorBell_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "DoorBell_Iron",
+   "albedo": "DoorBell_Iron_albedo.jpg",
+   "normal": "DoorBell_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "FlowerBox_Iron",
+   "albedo": "FlowerBox_Iron_albedo.jpg",
+   "normal": "FlowerBox_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "FlowerBox_Plants",
+   "albedo": "FlowerBox_Plants_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "FlowerBox_Wood",
+   "albedo": "FlowerBox_Wood_albedo.jpg",
+   "normal": "FlowerBox_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Furnish_Flame",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    1.0,
+    0.72,
+    0.38,
+    1.0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "emission": [
+    6.0,
+    3.2,
+    1.0
+   ],
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Furnish_Glass",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.26,
+    0.28,
+    0.27,
+    0.2
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.92,
+   "emission": null,
+   "transparent": true,
+   "alphaClip": false
+  },
+  {
+   "name": "Gramophone_Brass",
+   "albedo": "Gramophone_Brass_albedo.jpg",
+   "normal": "Gramophone_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.7,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Gramophone_Felt",
+   "albedo": "Gramophone_Felt_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Gramophone_Nickel",
+   "albedo": "Gramophone_Nickel_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.9,
+   "smoothness": 0.68,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Gramophone_Shellac",
+   "albedo": "Gramophone_Shellac_albedo.jpg",
+   "normal": "Gramophone_Shellac_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.6,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Gramophone_Wood",
+   "albedo": "Gramophone_Wood_albedo.jpg",
+   "normal": "Gramophone_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.62,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "GrandfatherClock_Brass",
+   "albedo": "GrandfatherClock_Brass_albedo.jpg",
+   "normal": "GrandfatherClock_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "GrandfatherClock_Dial",
+   "albedo": "GrandfatherClock_Dial_albedo.jpg",
+   "normal": "GrandfatherClock_Dial_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "GrandfatherClock_Steel",
+   "albedo": "GrandfatherClock_Steel_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.9,
+   "smoothness": 0.68,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "GrandfatherClock_Wood",
+   "albedo": "GrandfatherClock_Wood_albedo.jpg",
+   "normal": "GrandfatherClock_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.58,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Candle_Tin",
+   "albedo": "Lamp_Candle_Tin_albedo.jpg",
+   "normal": "Lamp_Candle_Tin_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.35,
+   "smoothness": 0.58,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Candle_Wax",
+   "albedo": "Lamp_Candle_Wax_albedo.jpg",
+   "normal": "Lamp_Candle_Wax_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.58,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Candle_Wick",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.012,
+    0.01,
+    0.008,
+    1.0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Chandelier_Brass",
+   "albedo": "Lamp_Chandelier_Brass_albedo.jpg",
+   "normal": "Lamp_Chandelier_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Chandelier_Iron",
+   "albedo": "Lamp_Chandelier_Iron_albedo.jpg",
+   "normal": "Lamp_Chandelier_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Hanging_Brass",
+   "albedo": "Lamp_Hanging_Brass_albedo.jpg",
+   "normal": "Lamp_Hanging_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Hanging_Iron",
+   "albedo": "Lamp_Hanging_Iron_albedo.jpg",
+   "normal": "Lamp_Hanging_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Hanging_Tin",
+   "albedo": "Lamp_Hanging_Tin_albedo.jpg",
+   "normal": "Lamp_Hanging_Tin_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.35,
+   "smoothness": 0.5,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Porch_Brass",
+   "albedo": "Lamp_Porch_Brass_albedo.jpg",
+   "normal": "Lamp_Porch_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Porch_Iron",
+   "albedo": "Lamp_Porch_Iron_albedo.jpg",
+   "normal": "Lamp_Porch_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Sconce_Brass",
+   "albedo": "Lamp_Sconce_Brass_albedo.jpg",
+   "normal": "Lamp_Sconce_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Lamp_Sconce_Reflector",
+   "albedo": "Lamp_Sconce_Reflector_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1.0,
+   "smoothness": 0.84,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "PictureFrame_Tall_Back",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.035,
+    0.025,
+    0.016,
+    1.0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "PictureFrame_Tall_Canvas",
+   "albedo": "PictureFrame_Tall_Canvas_albedo.jpg",
+   "normal": "PictureFrame_Tall_Canvas_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.35,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "PictureFrame_Tall_Gilt",
+   "albedo": "PictureFrame_Tall_Gilt_albedo.jpg",
+   "normal": "PictureFrame_Tall_Gilt_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.85,
+   "smoothness": 0.66,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "PictureFrame_Wide_Back",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.035,
+    0.025,
+    0.016,
+    1.0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "PictureFrame_Wide_Canvas",
+   "albedo": "PictureFrame_Wide_Canvas_albedo.jpg",
+   "normal": "PictureFrame_Wide_Canvas_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.35,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "PictureFrame_Wide_Gilt",
+   "albedo": "PictureFrame_Wide_Gilt_albedo.jpg",
+   "normal": "PictureFrame_Wide_Gilt_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.85,
+   "smoothness": 0.66,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Rug_Runner_Fringe",
+   "albedo": "Rug_Runner_Fringe_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Rug_Runner_Pile",
+   "albedo": "Rug_Runner_Pile_albedo.jpg",
+   "normal": "Rug_Runner_Pile_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "ShopCounter_Brass",
+   "albedo": "ShopCounter_Brass_albedo.jpg",
+   "normal": "ShopCounter_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "ShopCounter_Paper",
+   "albedo": "ShopCounter_Paper_albedo.jpg",
+   "normal": "ShopCounter_Paper_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "ShopCounter_Top",
+   "albedo": "ShopCounter_Top_albedo.jpg",
+   "normal": "ShopCounter_Top_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "ShopCounter_Wood",
+   "albedo": "ShopCounter_Wood_albedo.jpg",
+   "normal": "ShopCounter_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "SideTable_Wood",
+   "albedo": "SideTable_Wood_albedo.jpg",
+   "normal": "SideTable_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.48,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_Face_L0",
+   "albedo": "Sign_Face_L0_albedo.jpg",
+   "normal": "Sign_Face_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.28,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_Face_L1",
+   "albedo": "Sign_Face_L1_albedo.jpg",
+   "normal": "Sign_Face_L1_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.28,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_Face_L2",
+   "albedo": "Sign_Face_L2_albedo.jpg",
+   "normal": "Sign_Face_L2_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.28,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_Face_L3",
+   "albedo": "Sign_Face_L3_albedo.jpg",
+   "normal": "Sign_Face_L3_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.28,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L0_Iron",
+   "albedo": "Sign_L0_Iron_albedo.jpg",
+   "normal": "Sign_L0_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L0_Wood",
+   "albedo": "Sign_L0_Wood_albedo.jpg",
+   "normal": "Sign_L0_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L1_Frame",
+   "albedo": "Sign_L1_Frame_albedo.jpg",
+   "normal": "Sign_L1_Frame_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L1_Iron",
+   "albedo": "Sign_L1_Iron_albedo.jpg",
+   "normal": "Sign_L1_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L1_Wood",
+   "albedo": "Sign_L1_Wood_albedo.jpg",
+   "normal": "Sign_L1_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L2_Wood",
+   "albedo": "Sign_L2_Wood_albedo.jpg",
+   "normal": "Sign_L2_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L3_Brass",
+   "albedo": "Sign_L3_Brass_albedo.jpg",
+   "normal": "Sign_L3_Brass_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.95,
+   "smoothness": 0.64,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L3_Gilt",
+   "albedo": "Sign_L3_Gilt_albedo.jpg",
+   "normal": "Sign_L3_Gilt_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.85,
+   "smoothness": 0.66,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L3_Iron",
+   "albedo": "Sign_L3_Iron_albedo.jpg",
+   "normal": "Sign_L3_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sign_L3_Wood",
+   "albedo": "Sign_L3_Wood_albedo.jpg",
+   "normal": "Sign_L3_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.6,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Vase_DriedFlowers_Clay",
+   "albedo": "Vase_DriedFlowers_Clay_albedo.jpg",
+   "normal": "Vase_DriedFlowers_Clay_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Vase_DriedFlowers_Plants",
+   "albedo": "Vase_DriedFlowers_Plants_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WindowBoards_Narrow_Iron",
+   "albedo": "WindowBoards_Narrow_Iron_albedo.jpg",
+   "normal": "WindowBoards_Narrow_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WindowBoards_Narrow_Wood",
+   "albedo": "WindowBoards_Narrow_Wood_albedo.jpg",
+   "normal": "WindowBoards_Narrow_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WindowBoards_Wide_Iron",
+   "albedo": "WindowBoards_Wide_Iron_albedo.jpg",
+   "normal": "WindowBoards_Wide_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WindowBoards_Wide_Wood",
+   "albedo": "WindowBoards_Wide_Wood_albedo.jpg",
+   "normal": "WindowBoards_Wide_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  }
+ ]
+}

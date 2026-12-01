@@ -7,14 +7,17 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-// the shop ledger, a book that fills the whole screen.
-// left page: every shelf in the shop and every empty spot still for sale.
-// right page: the one you picked, how it looks now next to how the next upgrade looks, the
-// upgrade's name, its perks and its price.
+// the shop ledger, a book that fills the whole screen. Two pages of tabs:
+//   SHELVES  - every shelf in the shop and every empty spot still for sale
+//   THE SHOP - things to order for the shop itself (floor, walls, lamps, the sign, a clock...), which is
+//              what raises its reputation along with keeping it clean
+// right page: the one you picked, how it looks now next to how the next level looks, the
+// level's name, its perks and its price.
 //
-// it builds its list from whatever is in the scene (ShelfSpots, and plain Shelves dropped in without
-// a spot), so a room only needs this prefab and a LedgerBook, nothing to wire per shop.
-// mouse works, and so do the keys: W/S or the arrows to move, E or Enter to buy, Esc or Q to close
+// it builds its lists from whatever is in the scene (ShelfSpots, plain Shelves, UpgradeLooks), so a room
+// only needs this prefab and a LedgerBook, nothing to wire per shop.
+// mouse works, and so do the keys: W/S or up/down to move, A/D or left/right to turn to the other tab,
+// E or Enter to buy, Esc or Q to close
 public class LedgerUI : MonoBehaviour
 {
     [Header("Book")]
@@ -23,7 +26,25 @@ public class LedgerUI : MonoBehaviour
     [SerializeField] private TMP_Text moneyText;
     [SerializeField] private Button closeButton;
 
+    [Header("Tabs (optional, without them the book only shows shelves)")]
+    [SerializeField] private Button shelvesTab;
+    [SerializeField] private Button shopTab;
+    [SerializeField] private TMP_Text shelvesTabLabel;
+    [SerializeField] private TMP_Text shopTabLabel;
+    [Tooltip("the line under the open tab")]
+    [SerializeField] private GameObject shelvesTabMark;
+    [SerializeField] private GameObject shopTabMark;
+    [Tooltip("column heading over the names, says SHELF or IMPROVEMENT")]
+    [SerializeField] private TMP_Text columnName;
+
+    [Header("Reputation (optional)")]
+    [Tooltip("five Filled images, one per star")]
+    [SerializeField] private Image[] reputationStars;
+    [SerializeField] private TMP_Text reputationText;
+
     [Header("Left page")]
+    [Tooltip("optional: when the list is longer than the page it scrolls, and follows the selected line")]
+    [SerializeField] private ScrollRect entryScroll;
     [SerializeField] private RectTransform entryList;
     [Tooltip("a hidden row, copied once for every entry")]
     [SerializeField] private LedgerEntryView entryTemplate;
@@ -50,6 +71,8 @@ public class LedgerUI : MonoBehaviour
     [SerializeField] private AudioClip pageSound;
     [SerializeField] private AudioClip buySound;
     [SerializeField] private AudioClip closeSound;
+    [Tooltip("hammering when an improvement for the shop gets ordered")]
+    [SerializeField] private AudioClip orderSound;
 
     [Header("Colours")]
     [SerializeField] private Color okColor = new Color(0.22f, 0.42f, 0.2f);
@@ -57,10 +80,17 @@ public class LedgerUI : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    private enum Tab
+    {
+        Shelves,
+        Shop
+    }
+
     private class Entry
     {
         public ShelfSpot spot;   // still for sale
         public Shelf shelf;      // already up, can be upgraded
+        public ShopUpgradeSO upgrade; // something for the shop itself
         public string title;
         public string rowPrice;
         public Sprite rowIcon;
@@ -80,6 +110,7 @@ public class LedgerUI : MonoBehaviour
         {
             if (other == null) return false;
             if (spot != null) return spot == other.spot;
+            if (upgrade != null) return upgrade == other.upgrade;
             return shelf != null && shelf == other.shelf;
         }
     }
@@ -89,6 +120,7 @@ public class LedgerUI : MonoBehaviour
     private readonly PlayerLock playerLock = new PlayerLock();
     private int selected;
     private int openedFrame = -1;
+    private Tab tab = Tab.Shelves;
 
     private Entry Current => selected >= 0 && selected < entries.Count ? entries[selected] : null;
 
@@ -101,6 +133,8 @@ public class LedgerUI : MonoBehaviour
         if (entryTemplate != null) entryTemplate.gameObject.SetActive(false);
         if (buyButton != null) buyButton.onClick.AddListener(DoSelected);
         if (closeButton != null) closeButton.onClick.AddListener(Close);
+        if (shelvesTab != null) shelvesTab.onClick.AddListener(() => ShowTab(Tab.Shelves));
+        if (shopTab != null) shopTab.onClick.AddListener(() => ShowTab(Tab.Shop));
         EnsureEventSystem();
     }
 
@@ -123,9 +157,13 @@ public class LedgerUI : MonoBehaviour
         sound.Play(openSound);
 
         ShopLedger.OnChanged += Rebuild;
+        ShopUpgrades.OnChanged += HandleUpgrade;
+        if (ShopReputation.instance != null) ShopReputation.instance.OnChanged += ShowReputation;
         if (ShopManager.instance != null) ShopManager.instance.OnMoneyChanged += HandleMoney;
 
         ShowStatus("", okColor);
+        ShowTabs();
+        ShowReputation();
         Rebuild();
     }
 
@@ -135,6 +173,8 @@ public class LedgerUI : MonoBehaviour
 
         IsOpen = false;
         ShopLedger.OnChanged -= Rebuild;
+        ShopUpgrades.OnChanged -= HandleUpgrade;
+        if (ShopReputation.instance != null) ShopReputation.instance.OnChanged -= ShowReputation;
         if (ShopManager.instance != null) ShopManager.instance.OnMoneyChanged -= HandleMoney;
 
         if (book != null) book.SetActive(false);
@@ -158,6 +198,9 @@ public class LedgerUI : MonoBehaviour
             return;
         }
 
+        bool hasTabs = shelvesTab != null && shopTab != null;
+        if (hasTabs && (keys.aKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame)) ShowTab(Tab.Shelves);
+        if (hasTabs && (keys.dKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame)) ShowTab(Tab.Shop);
         if (keys.wKey.wasPressedThisFrame || keys.upArrowKey.wasPressedThisFrame) Select(selected - 1);
         if (keys.sKey.wasPressedThisFrame || keys.downArrowKey.wasPressedThisFrame) Select(selected + 1);
         if (keys.eKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame) DoSelected();
@@ -187,6 +230,13 @@ public class LedgerUI : MonoBehaviour
     private void BuildEntries()
     {
         entries.Clear();
+
+        if (tab == Tab.Shop)
+        {
+            foreach (ShopUpgradeSO upgrade in ShopUpgrades.Known)
+                if (upgrade != null) entries.Add(ImprovementEntry(upgrade));
+            return;
+        }
 
         // the shelves you have first, then the empty spots still for sale, each group by name
         List<ShelfSpot> spots = new List<ShelfSpot>(ShelfSpot.All);
@@ -280,6 +330,100 @@ public class LedgerUI : MonoBehaviour
         return entry;
     }
 
+    // something to order for the shop itself: how it is now, what the next level looks like, and how much
+    // better the shop's name gets
+    private Entry ImprovementEntry(ShopUpgradeSO upgrade)
+    {
+        int level = ShopUpgrades.LevelOf(upgrade);
+        ShopUpgradeSO.Level now = upgrade.GetLevel(level);
+
+        Entry entry = new Entry
+        {
+            upgrade = upgrade,
+            title = upgrade.DisplayName,
+            // nothing bought yet (a clock you don't have): show what you would get
+            rowIcon = upgrade.PreviewOf(level) != null ? upgrade.PreviewOf(level) : upgrade.PreviewOf(level + 1),
+            nowSprite = upgrade.PreviewOf(level),
+            nowName = now != null ? now.name : ""
+        };
+
+        if (ShopUpgrades.CanUpgrade(upgrade))
+        {
+            ShopUpgradeSO.Level next = upgrade.GetLevel(level + 1);
+            int gain = upgrade.PrestigeAt(level + 1) - upgrade.PrestigeAt(level);
+
+            entry.nextSprite = upgrade.PreviewOf(level + 1);
+            entry.nextName = next.name;
+            entry.hasNext = true;
+            entry.features = next.features + (gain > 0 ? "\n+" + gain + " standing in the village" : "");
+            entry.action = "Order";
+            entry.price = ShopUpgrades.NextCost(upgrade);
+            entry.canDo = true;
+            entry.rowPrice = ShopManager.FormatMoney(entry.price);
+        }
+        else
+        {
+            entry.hasNext = false;
+            entry.features = (now != null && !string.IsNullOrEmpty(now.features) ? now.features + "\n" : "") + "Nothing finer to be had";
+            entry.action = "Done";
+            entry.canDo = false;
+            entry.rowPrice = "DONE";
+        }
+
+        return entry;
+    }
+
+    // ---------------------------------------------------------------- tabs and reputation
+
+    private void ShowTab(Tab which)
+    {
+        if (tab == which || shelvesTab == null || shopTab == null) return;
+        tab = which;
+        selected = 0;
+        if (entryList != null) entryList.anchoredPosition = new Vector2(entryList.anchoredPosition.x, 0f);
+        sound.Play(pageSound, 0.8f, UnityEngine.Random.Range(0.95f, 1.05f));
+        ShowStatus("", okColor);
+        ShowTabs();
+        Rebuild();
+    }
+
+    private void ShowTabs()
+    {
+        bool shelves = tab == Tab.Shelves;
+        if (shelvesTabLabel != null) shelvesTabLabel.color = shelves ? badColor : dimInk;
+        if (shopTabLabel != null) shopTabLabel.color = shelves ? dimInk : badColor;
+        if (shelvesTabMark != null) shelvesTabMark.SetActive(shelves);
+        if (shopTabMark != null) shopTabMark.SetActive(!shelves);
+        if (columnName != null) columnName.text = shelves ? "SHELF" : "IMPROVEMENT";
+        if (emptyText != null) emptyText.text = shelves ? "Nothing here. Put some ShelfSpots in the room." : "Nothing to order for this shop.";
+    }
+
+    private static readonly Color dimInk = new Color(0.45f, 0.37f, 0.28f);
+
+    private void ShowReputation()
+    {
+        ShopReputation rep = ShopReputation.instance;
+        float stars = rep != null ? rep.Stars : 0f;
+        float half = Mathf.Floor(stars * 2f + 0.0001f) * 0.5f;
+
+        if (reputationStars != null)
+            for (int i = 0; i < reputationStars.Length; i++)
+                if (reputationStars[i] != null) reputationStars[i].fillAmount = Mathf.Clamp01(half - i);
+
+        if (reputationText == null) return;
+        if (rep == null)
+        {
+            reputationText.text = "";
+            return;
+        }
+        reputationText.text = rep.Title + "   <size=75%>clean " + Mathf.RoundToInt(MessSpot.Cleanliness * 100f) + "%</size>";
+    }
+
+    private void HandleUpgrade(ShopUpgradeSO upgrade, int level)
+    {
+        Rebuild();
+    }
+
     private void SyncRows()
     {
         if (entryList == null || entryTemplate == null) return;
@@ -304,6 +448,29 @@ public class LedgerUI : MonoBehaviour
         }
 
         if (emptyText != null) emptyText.gameObject.SetActive(entries.Count == 0);
+        ScrollToSelected();
+    }
+
+    // keeps the selected line inside the visible part of the page
+    private void ScrollToSelected()
+    {
+        if (entryScroll == null || entryList == null || selected < 0 || selected >= rows.Count) return;
+
+        Canvas.ForceUpdateCanvases();
+        RectTransform view = entryScroll.viewport != null ? entryScroll.viewport : (RectTransform)entryScroll.transform;
+        RectTransform row = (RectTransform)rows[selected].transform;
+
+        // distances measured down from the top of the list
+        float top = -row.anchoredPosition.y - row.rect.height * (1f - row.pivot.y);
+        float bottom = top + row.rect.height;
+        float offset = entryList.anchoredPosition.y;
+        float height = view.rect.height;
+
+        if (top < offset) offset = top;
+        else if (bottom > offset + height) offset = bottom - height;
+
+        float max = Mathf.Max(0f, entryList.rect.height - height);
+        entryList.anchoredPosition = new Vector2(entryList.anchoredPosition.x, Mathf.Clamp(offset, 0f, max));
     }
 
     private void Select(int index)
@@ -364,15 +531,24 @@ public class LedgerUI : MonoBehaviour
         Entry e = Current;
         if (e == null || !e.canDo) return;
 
-        bool done = e.spot != null ? ShopLedger.TryBuy(e.spot) : ShopLedger.TryExpand(e.shelf);
+        bool done;
+        if (e.upgrade != null) done = ShopUpgrades.TryUpgrade(e.upgrade);
+        else done = e.spot != null ? ShopLedger.TryBuy(e.spot) : ShopLedger.TryExpand(e.shelf);
+
         if (!done)
         {
             ShowStatus("Not enough money", badColor);
             return;
         }
 
-        // TryBuy / TryExpand already rebuilt the page through OnChanged
+        // the buy already rebuilt the page through OnChanged
         sound.Play(buySound);
+        if (e.upgrade != null)
+        {
+            sound.Play(orderSound, 0.8f);
+            ShowStatus("Ordered: " + e.nextName, okColor);
+            return;
+        }
         ShowStatus(e.spot != null ? "Shelf bought" : "Shelf upgraded", okColor);
     }
 

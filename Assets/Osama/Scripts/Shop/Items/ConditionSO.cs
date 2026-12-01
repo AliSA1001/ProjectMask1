@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// how clean an item is. Whatever comes back from the night is filthy, cleaning it makes it worth more.
-// every grade points at the one above it, so a cleaning minigame only has to follow cleansInto
+// the state an item was found in. Whatever comes back from the night is grimy and sells for less.
+// The cleaning bench does not change it: it adds its own bonus on top (ShopItem.cleaned, ShopSettings.cleanBonus).
+// The condition sets how much grime there is and how long the bench gives you
 [CreateAssetMenu(fileName = "Condition", menuName = "Shop/Condition")]
 public class ConditionSO : ScriptableObject
 {
@@ -13,7 +14,7 @@ public class ConditionSO : ScriptableObject
     public Color color = Color.white;
     public Sprite icon;
 
-    [Tooltip("what a cleaning turns this into. Empty = already as good as it gets")]
+    [Tooltip("the next grade up. Empty = nothing to clean, and the item counts as spotless in the price")]
     public ConditionSO cleansInto;
 
     [Header("How it looks on the model")]
@@ -27,10 +28,12 @@ public class ConditionSO : ScriptableObject
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     private static readonly int LegacyColor = Shader.PropertyToID("_Color");
 
-    // dirties up a spawned model. Uses a property block so no material copies pile up
-    public void ApplyTo(GameObject model)
+    // dirties up a spawned model. Uses a property block so no material copies pile up.
+    // grime 1 = as found, 0.3 = most of it scrubbed off at the bench
+    public void ApplyTo(GameObject model, float grime = 1f)
     {
         if (model == null) return;
+        float strength = tintStrength * Mathf.Clamp01(grime);
 
         MaterialPropertyBlock block = new MaterialPropertyBlock();
         foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
@@ -46,7 +49,7 @@ public class ConditionSO : ScriptableObject
                 if (id < 0) continue;
 
                 Color original = shared.GetColor(id);
-                Color tinted = Color.Lerp(original, modelTint, tintStrength);
+                Color tinted = Color.Lerp(original, modelTint, strength);
                 tinted.a = original.a; // glass stays see-through
 
                 r.GetPropertyBlock(block, m);

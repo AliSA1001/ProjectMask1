@@ -19,10 +19,13 @@ public class Shelf : MonoBehaviour
     [SerializeField] private Transform customerStandPoint;
     [Tooltip("Leave empty to grab every ShelfSlot under this object")]
     [SerializeField] private ShelfSlot[] slots;
+    [Tooltip("untick for storeroom racks: customers never buy from them and the slots show no price card")]
+    [SerializeField] private bool forSale = true;
 
     public IReadOnlyList<ShelfSlot> Slots => slots;
     public Transform CustomerStandPoint => customerStandPoint != null ? customerStandPoint : transform;
     public ShelfTypeSO Type => shelfType;
+    public bool ForSale => forSale;
     public string Label { get; private set; }
 
     public int ExpansionLevel { get; private set; }

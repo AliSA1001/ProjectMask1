@@ -21,15 +21,15 @@ or the price tags / HUD stay invisible.
 | `Player/PlayerInteraction` | raycast from the camera, calls `IInteractable.Interact()` once per press, feeds the prompt UI |
 | `Player/PlayerCarry` | what the player holds (simple list). Swap for the inventory later, nothing else has to change |
 | `World/PickupItem` | product on the ground |
-| `World/Shelf` + `World/ShelfSlot` | slots stack copies of the same item (same product and condition), as many as the shelf level allows |
+| `World/Shelf` + `World/ShelfSlot` | nine slots on three boards; a slot stacks copies of the same item (same product, condition, cleaning and stamp), as many as the shelf level allows |
 | `Ledger/ShelfTypeSO` | a kind of shelf and its upgrade levels: look, stack size, cost, features text |
 | `Ledger/ShelfSpot` | a place a shelf can stand. Owned at start or bought from the ledger |
 | `Ledger/LedgerBook` + `Ledger/LedgerUI` | the book in the storeroom and the full screen ledger it opens |
-| `Cleaning/*` | cleaning bench: scrub a grime layer off the item's model, condition goes one step up |
+| `Cleaning/*` | cleaning bench: one go per item, the share scrubbed off (10% steps) adds that much to the price, spotless = x2 |
 | `Appraisal/*` | appraisal desk: find hallmarks under a lens, call genuine or fake (`ShopItem.fake` / `appraisal`) |
 | `Haggle/*` | haggling at the till (`HaggleOffer` on the customer, `HaggleGame` on the screens canvas) |
 | `Lockpick/*` | locked strongboxes: pick by sound and feel, loot from a `LootTableSO` |
-| `Stations/*` | shared bits: `StationView` (camera swap + player lock), `StationAudio`, `MinigameScreen` |
+| `Stations/*` | shared bits: `StationView` (camera swap + player lock, HUD steps aside), `ViewCamera` (the camera on screen, copies the player's look), `StationAudio`, `MinigameScreen` |
 | `World/CheckoutCounter` | the queue and the actual sale |
 | `Customers/Customer` | state machine: enter -> shelf -> take -> checkout -> leave |
 | `Customers/ICustomerMover` + `NavMeshCustomerMover` | movement, Customer only talks to the interface |
@@ -42,7 +42,7 @@ or the price tags / HUD stay invisible.
   Interact action at `PlayerInteraction.OnInteract` instead of `Movement.OnInteract`.
 - One `ShopManager` with the settings asset, one `CheckoutCounter` with queue points, shelves anywhere
   (they register themselves), a `CustomerSpawner` with spawn/entrance points, baked NavMesh.
-- Price = `basePrice * rarity.priceMultiplier * condition.priceMultiplier`, see `ShopSettingsSO.GetSellPrice`.
+- Price = `basePrice * rarity * condition * (1 + cleaned share * cleanBonus) * appraisal stamp`, see `ShopSettingsSO.GetSellPrice`.
 - Shelves for another scene: drop `Prefabs/Shop/ShelfSpot` where a shelf can go, `Prefabs/Shop/LedgerBook` on a table,
   and one `Prefabs/Shop/Ledger` anywhere. They wire themselves. Arabic guide: `Assets/Osama/Docs/Ledger_Rarity_AR.md`.
 - Shelf looks, previews, rarity and condition assets are rebuilt with Tools > Shop > Build Shop Content.

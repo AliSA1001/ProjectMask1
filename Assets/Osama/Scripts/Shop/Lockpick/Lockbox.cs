@@ -22,6 +22,11 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
     [SerializeField] private Transform lootPoint;
     [Tooltip("empty = the LockpickUI in the scene")]
     [SerializeField] private LockpickUI ui;
+    [Tooltip("the lantern the player holds up to the lock while picking. Made at runtime when empty: the boxes "
+             + "sit outside, and at night (or with the lock turned from the sun) the padlock is too dark to see")]
+    [SerializeField] private Light lantern;
+    [SerializeField] private float lanternIntensity = 1.6f;
+    private bool madeLantern;
 
     private readonly StationView view = new StationView();
     private StationAudio audioOut;
@@ -45,6 +50,18 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
 
     private void Start()
     {
+        if (lantern == null && viewCamera != null)
+        {
+            // placed up and to the left of the eyes in Begin, like a lamp held in the other hand
+            lantern = new GameObject("Lantern").AddComponent<Light>();
+            lantern.transform.SetParent(transform, false);
+            madeLantern = true;
+            lantern.type = LightType.Point;
+            lantern.range = 1.5f;
+            lantern.color = new Color(1f, 0.78f, 0.52f);
+            lantern.shadows = LightShadows.None;
+        }
+        if (lantern != null) lantern.enabled = false;
         if (viewCamera != null) viewCamera.enabled = false;
         if (ui == null) ui = FindFirstObjectByType<LockpickUI>(FindObjectsInactive.Include);
         if (settings != null) LockpickPouch.FillIfEmpty(settings.startingPicks);
@@ -79,6 +96,12 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         if (viewCamera != null && keyhole != null) StationView.Aim(viewCamera, keyhole.position);
         view.Enter(viewCamera, false);
+        if (lantern != null)
+        {
+            if (madeLantern && viewCamera != null)
+                lantern.transform.position = viewCamera.transform.position + viewCamera.transform.up * 0.14f - viewCamera.transform.right * 0.18f;
+            lantern.enabled = true;
+        }
 
         MakeTools();
 
@@ -157,6 +180,8 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
     private void Update()
     {
         if (!playing) return;
+        // a flame, not a bulb: it breathes a little
+        if (lantern != null) lantern.intensity = lanternIntensity * (0.9f + 0.1f * Mathf.PerlinNoise(Time.time * 3.1f, 0.37f));
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
         if (kb == null || mouse == null) return;
@@ -374,6 +399,7 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
     private void Stop()
     {
         playing = false;
+        if (lantern != null) lantern.enabled = false;
         audioOut.StopLoop();
         ClearTools();
         if (ui != null) ui.Hide();

@@ -38,7 +38,18 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     public bool Paid { get; private set; }
     public bool IsWaitingForCheckout => CurrentState == State.WaitingForCheckout;
 
+    public enum Unhappy
+    {
+        NothingToBuy,
+        StormedOut,
+        WaitedTooLong
+    }
+
+    // any customer leaving in a bad mood, the reputation listens to this
+    public static event Action<Customer, Unhappy> AnyLeftUnhappy;
+
     public event Action<Customer, State> OnStateChanged;
+    public event Action<Customer, ShopItem, Vector3> OnTook; // lifted an item off a shelf, and where
     public event Action<Customer> OnLeft; // fired right before the object gets destroyed
 
     private ICustomerMover mover;
@@ -179,6 +190,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         }
         else
         {
+            AnyLeftUnhappy?.Invoke(this, Unhappy.NothingToBuy);
             Leave(); // nothing to buy
         }
     }
@@ -193,12 +205,14 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         if (targetSlot != null && !targetSlot.IsEmpty)
         {
             int price = targetSlot.Price; // read it before Take() clears it
+            Vector3 from = targetSlot.transform.position;
             ShopItem item = targetSlot.Take();
             if (item.IsValid)
             {
                 basket.Add(item);
                 BasketTotal += price;
                 ShowInHand(item);
+                OnTook?.Invoke(this, item, from);
             }
         }
 
@@ -219,7 +233,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         if (handVisual != null) Destroy(handVisual);
         handVisual = Instantiate(item.product.displayPrefab, handPoint.position, handPoint.rotation, handPoint);
         foreach (Collider c in handVisual.GetComponentsInChildren<Collider>()) c.enabled = false;
-        if (item.condition != null) item.condition.ApplyTo(handVisual);
+        item.ApplyLook(handVisual);
     }
 
     // ---------- checkout ----------
@@ -284,6 +298,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         BasketTotal = 0;
         if (handVisual != null) Destroy(handVisual);
         if (checkout != null) checkout.Leave(this);
+        AnyLeftUnhappy?.Invoke(this, Unhappy.StormedOut);
         Leave();
     }
 
@@ -292,6 +307,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         // ran out of patience. Right now they just walk off with the stuff,
         // change this if you'd rather have them put it back or drop it
         if (checkout != null) checkout.Leave(this);
+        AnyLeftUnhappy?.Invoke(this, Unhappy.WaitedTooLong);
         Leave();
     }
 

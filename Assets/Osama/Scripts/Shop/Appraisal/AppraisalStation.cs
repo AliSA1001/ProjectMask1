@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 // the appraiser's desk. Put an item on the velvet, sweep the lens over it to find the small marks,
 // compare the maker's stamp with the reference card, then call it GENUINE or FAKE.
@@ -22,11 +23,24 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private class Mark
     {
         public GameObject go;
+        public SpriteRenderer renderer;
         public Sprite sprite;
+        public string name;
         public bool tell;
         public bool found;
         public float dwell;
     }
+
+    // one mark to put on the item: its picture, whether it gives a forgery away, whether it is the maker's stamp
+    private struct Pick
+    {
+        public Sprite sprite;
+        public bool tell;
+        public bool stamp;
+        public Pick(Sprite sprite, bool tell, bool stamp) { this.sprite = sprite; this.tell = tell; this.stamp = stamp; }
+    }
+
+    private const string Keys = "      G  GENUINE      F  FAKE      ESC  PUT IT BACK";
 
     private readonly StationView view = new StationView();
     private readonly List<Mark> marks = new List<Mark>();
@@ -38,6 +52,9 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private HallmarkSO hallmark;
     private GameObject model;
     private bool playing;
+    // while searching the marks only show through the lens. After the call they show everywhere
+    private bool marksHidden;
+    private Vector2 lastLens;
 
     public bool IsBusy => view.IsActive;
 
@@ -47,6 +64,20 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (ui == null) ui = FindFirstObjectByType<AppraisalUI>(FindObjectsInactive.Include);
         if (ui != null) ui.OnVerdict += Verdict;
         audioOut = new StationAudio(gameObject);
+    }
+
+    private void OnEnable()
+    {
+        RenderPipelineManager.beginCameraRendering += BeforeCamera;
+    }
+
+    // each camera gets the marks or not right before it draws: the lens sees them, the desk view does not
+    private void BeforeCamera(ScriptableRenderContext context, Camera cam)
+    {
+        if (marks.Count == 0) return;
+        bool show = !marksHidden || cam == lensCamera;
+        foreach (Mark m in marks)
+            if (m.renderer != null) m.renderer.enabled = show;
     }
 
     private void OnDestroy()
@@ -97,7 +128,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
                 if (toCam.sqrMagnitude > 1e-4f) model.transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
             }
             foreach (Collider c in model.GetComponentsInChildren<Collider>()) c.enabled = false;
-            if (item.condition != null) item.condition.ApplyTo(model);
+            item.ApplyLook(model);
         }
 
         view.Enter(viewCamera, true);
@@ -106,6 +137,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         Cursor.visible = false;
 
         PlaceMarks();
+        marksHidden = settings.marksOnlyInLens;
         SetupLens();
 
         if (ui != null)
@@ -113,21 +145,33 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
             string rarity = item.Rarity != null
                 ? "<color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(item.Rarity.color, Color.black, 0.45f)) + ">" + item.Rarity.DisplayName + "</color>"
                 : "";
-            ui.Show("APPRAISAL", item.DisplayName + "   " + rarity,
-                "MOVE THE LENS OVER THE ITEM      G  GENUINE      F  FAKE      ESC  PUT IT BACK");
+            ui.Show("APPRAISAL", item.DisplayName + "   " + rarity, "");
             ui.ShowReference(hallmark);
             ui.ResetNotes(marks.Count);
             ui.SetButtons(true);
+            UpdateHint();
         }
 
         playing = true;
     }
 
+    // what the bar along the bottom says: how many marks are still hidden, then what to do once all are found
+    private void UpdateHint()
+    {
+        if (ui == null) return;
+        int found = 0;
+        foreach (Mark m in marks) if (m.found) found++;
+        if (marks.Count == 0 || found < marks.Count)
+            ui.SetHint("FIND THE MARKS WITH THE LENS  " + found + "/" + marks.Count + Keys);
+        else
+            ui.SetHint("ALL FOUND.  DOES THE MAKER'S MARK MATCH THE CARD?      G  GENUINE      F  FAKE");
+    }
+
     // what goes on the item: the maker's stamp (maybe a bad copy of it) and some details.
     // a forgery always carries at least one giveaway
-    private List<KeyValuePair<Sprite, bool>> ChooseMarks()
+    private List<Pick> ChooseMarks()
     {
-        var list = new List<KeyValuePair<Sprite, bool>>();
+        var list = new List<Pick>();
         int total = Mathf.Max(1, settings.marksPerItem);
 
         int tells = 0;
@@ -137,8 +181,8 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
                            && Random.value < settings.fakeHallmarkChance;
         if (hallmark != null)
         {
-            if (badHallmark) list.Add(new KeyValuePair<Sprite, bool>(hallmark.fakes[Random.Range(0, hallmark.fakes.Length)], true));
-            else list.Add(new KeyValuePair<Sprite, bool>(hallmark.genuine, false));
+            if (badHallmark) list.Add(new Pick(hallmark.fakes[Random.Range(0, hallmark.fakes.Length)], true, true));
+            else list.Add(new Pick(hallmark.genuine, false, true));
             if (badHallmark) tells--;
         }
 
@@ -147,7 +191,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
             bool tell = tells > 0 && settings.fakeTells != null && settings.fakeTells.Length > 0;
             Sprite[] pool = tell ? settings.fakeTells : settings.genuineDetails;
             if (pool == null || pool.Length == 0) break;
-            list.Add(new KeyValuePair<Sprite, bool>(pool[Random.Range(0, pool.Length)], tell));
+            list.Add(new Pick(Unused(pool, list), tell, false));
             if (tell) tells--;
         }
 
@@ -158,6 +202,20 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
             (list[i], list[j]) = (list[j], list[i]);
         }
         return list;
+    }
+
+    // a mark not on the item yet, so one piece never carries the same date letter twice.
+    // Only repeats when the pool has run out
+    private static Sprite Unused(Sprite[] pool, List<Pick> taken)
+    {
+        var free = new List<Sprite>();
+        foreach (Sprite s in pool)
+        {
+            bool used = false;
+            foreach (Pick p in taken) if (p.sprite == s) used = true;
+            if (s != null && !used) free.Add(s);
+        }
+        return free.Count > 0 ? free[Random.Range(0, free.Count)] : pool[Random.Range(0, pool.Length)];
     }
 
     // marks go on the side of the item the camera sees, spread apart, flat on the surface
@@ -180,27 +238,56 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
         foreach (var pick in ChooseMarks())
         {
-            if (pick.Key == null) continue;
+            if (pick.sprite == null) continue;
 
-            for (int attempt = 0; attempt < 60; attempt++)
+            for (int attempt = 0; attempt < 140; attempt++)
             {
                 Vector2 screen = new Vector2(Random.Range(rect.xMin, rect.xMax), Random.Range(rect.yMin, rect.yMax));
                 Ray ray = viewCamera.ScreenPointToRay(screen);
                 if (!RaycastModel(ray, out RaycastHit hit)) continue;
                 if (Vector3.Dot(hit.normal, -ray.direction) < 0.55f) continue; // too steep to read
+                // a stamp goes on a flat face, not across bullet tips or a curl. Round things (a vial, a crystal)
+                // have none: after a good try anywhere readable will do
+                if (attempt < 100 && !FlatAround(hit)) continue;
 
                 bool crowded = false;
                 foreach (Mark m in marks)
                     if (Vector3.Distance(m.go.transform.position, hit.point) < minGap) crowded = true;
                 if (crowded) continue;
 
-                marks.Add(new Mark { go = MakeMark(pick.Key, hit, ray), sprite = pick.Key, tell = pick.Value });
+                GameObject markGo = MakeMark(pick.sprite, hit, ray);
+                marks.Add(new Mark
+                {
+                    go = markGo,
+                    renderer = markGo.GetComponent<SpriteRenderer>(),
+                    sprite = pick.sprite,
+                    name = settings.NameOf(pick.sprite, pick.stamp),
+                    tell = pick.tell
+                });
                 break;
             }
         }
 
         foreach (Collider c in tempColliders) Destroy(c);
         tempColliders.Clear();
+    }
+
+    // the whole stamp has to fit on one flat bit: four rays around the spot must land on the same plane
+    private bool FlatAround(RaycastHit hit)
+    {
+        float r = settings.markSize * 0.6f;
+        Vector3 right = Vector3.ProjectOnPlane(viewCamera.transform.right, hit.normal).normalized;
+        Vector3 up = Vector3.Cross(hit.normal, right);
+        Vector3[] offsets = { right * r, -right * r, up * r, -up * r };
+        foreach (Vector3 o in offsets)
+        {
+            Vector3 target = hit.point + o;
+            Ray ray = new Ray(viewCamera.transform.position, (target - viewCamera.transform.position).normalized);
+            if (!RaycastModel(ray, out RaycastHit h)) return false;
+            if (Vector3.Dot(h.normal, hit.normal) < 0.94f) return false;
+            if (Mathf.Abs(Vector3.Dot(h.point - hit.point, hit.normal)) > settings.markSize * 0.12f) return false;
+        }
+        return true;
     }
 
     private bool RaycastModel(Ray ray, out RaycastHit best)
@@ -248,6 +335,8 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
             lensCamera.transform.SetParent(viewCamera.transform, false);
         }
         lensCamera.CopyFrom(viewCamera);
+        // CopyFrom leaves out the URP part: without it the lens shows the lamp-lit desk washed out to white
+        ViewCamera.MatchLook(lensCamera, viewCamera);
         lensCamera.targetTexture = lensTexture;
         lensCamera.fieldOfView = viewCamera.fieldOfView / settings.lensZoom;
         lensCamera.nearClipPlane = 0.01f;
@@ -284,6 +373,11 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
         if (ui != null) ui.SetLens(lensTexture, mousePos, true);
 
+        // the lens rim on the felt: quiet when it rests, a soft drag when it moves
+        float lensSpeed = Time.deltaTime > 0f ? (mousePos - lastLens).magnitude / Time.deltaTime / Mathf.Max(1f, Screen.height) : 0f;
+        lastLens = mousePos;
+        audioOut.SetLoop(settings.lensSlide, Mathf.Clamp01(lensSpeed * 0.9f) * 0.45f);
+
         // a mark resting near the middle of the lens long enough gets noted
         float radius = ui != null ? ui.LensRadiusPixels : 120f;
         for (int i = 0; i < marks.Count; i++)
@@ -298,7 +392,12 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
             m.found = true;
             audioOut.Play(settings.found, 0.8f);
-            if (ui != null) ui.RevealNote(i, m.sprite);
+            Sfx.Play(Sfx.Pick(settings.noteScribble), 0.55f, Random.Range(0.95f, 1.08f), 0.14f);
+            bool all = true;
+            foreach (Mark other in marks) if (!other.found) all = false;
+            if (all) Sfx.Play(settings.allFound, 0.6f, 1f, 0.45f);
+            if (ui != null) ui.RevealNote(i, m.sprite, m.name);
+            UpdateHint();
         }
     }
 
@@ -311,10 +410,13 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private IEnumerator Finish(bool? calledFake)
     {
         playing = false;
+        audioOut.StopLoop();
+        marksHidden = false; // the call is made: show where everything was
         if (ui != null)
         {
             ui.SetButtons(false);
             ui.SetLens(null, Vector2.zero, false);
+            ui.SetHint("");
         }
         if (lensCamera != null) lensCamera.enabled = false;
         Cursor.visible = true;
@@ -328,7 +430,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
             for (int i = 0; i < marks.Count; i++)
             {
                 if (ui == null) break;
-                ui.RevealNote(i, marks[i].sprite);
+                ui.RevealNote(i, marks[i].sprite, marks[i].name);
                 ui.JudgeNote(i, marks[i].tell);
             }
 
@@ -395,6 +497,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
     private void OnDisable()
     {
+        RenderPipelineManager.beginCameraRendering -= BeforeCamera;
         if (playing || view.IsActive)
         {
             playing = false;

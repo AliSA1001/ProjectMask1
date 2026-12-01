@@ -20,3 +20,5 @@ MonoBehaviour:
   displayPrefab: {fileID: 4733859694347973526, guid: 403c1411e8259014a9b783373f7cfb7f, type: 3}
   hallmark: {fileID: 11400000, guid: 72e193c51b3a31e439d8c6ec6af393a9, type: 2}
   fakeChance: 0.4
+  soundKind: 4
+  sloshes: 0

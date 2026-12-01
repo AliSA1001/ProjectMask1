@@ -123,6 +123,7 @@ public class ShopManager : MonoBehaviour
 
         foreach (Shelf shelf in Shelf.All)
         {
+            if (!shelf.ForSale) continue; // the storeroom racks are the player's, not the customers'
             foreach (ShelfSlot slot in shelf.Slots)
             {
                 if (slot.IsEmpty) continue;

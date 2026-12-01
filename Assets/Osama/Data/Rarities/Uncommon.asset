@@ -21,3 +21,6 @@ MonoBehaviour:
   shelfTag: {fileID: 21300000, guid: e84e6badc9b5cad4891232dc9f4cdb42, type: 3}
   tagTextColor: {r: 0.12, g: 0.24, b: 0.13, a: 1}
   priceCardMaterial: {fileID: 2100000, guid: 29ca66515a05ce44b844da6d1be1584a, type: 2}
+  pickupSting: {fileID: 0}
+  stingVolume: 0.55
+  sparkle: 0

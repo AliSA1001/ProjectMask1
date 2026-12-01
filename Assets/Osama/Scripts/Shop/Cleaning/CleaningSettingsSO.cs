@@ -8,7 +8,7 @@ public class CleaningSettingsSO : ScriptableObject
     [Serializable]
     public class Grade
     {
-        [Tooltip("the condition this row is for. Cleaning moves it to that condition's 'Cleans Into'")]
+        [Tooltip("the condition this row is for: how long the bench gives it and how much grime it carries")]
         public ConditionSO condition;
         [Min(5f)] public float seconds = 30f;
         [Tooltip("how much of the surface starts dirty")]
@@ -35,7 +35,7 @@ public class CleaningSettingsSO : ScriptableObject
     [Tooltip("key 1, 2, 3... in order")]
     public Tool[] tools;
 
-    [Tooltip("how clean is clean enough to finish")]
+    [Tooltip("scrubbing this much of the grime off counts as spotless (100%). The last specks sit in creases")]
     [Range(0.5f, 1f)] public float cleanEnough = 0.85f;
     [Tooltip("texture size of the grime layer. 256 is plenty")]
     [Min(64)] public int dirtResolution = 256;
@@ -54,6 +54,12 @@ public class CleaningSettingsSO : ScriptableObject
     public AudioClip scrubLoop;
     public AudioClip finished;
     public AudioClip failed;
+    [Tooltip("a small tink for every 10% that comes off, a little higher each time")]
+    public AudioClip stepChime;
+    [Tooltip("putting one tool down for the other")]
+    public AudioClip toolSwitch;
+    [Tooltip("the turntable under the item while it turns")]
+    public AudioClip turnLoop;
 
     public Grade GradeFor(ConditionSO condition)
     {

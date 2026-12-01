@@ -13,10 +13,18 @@ public class StationView
     public bool IsActive { get; private set; }
     public Camera Camera => stationCamera;
 
+    // how many stations are open right now. The shop HUD steps aside while one is
+    public static int OpenCount { get; private set; }
+    public static bool AnyOpen => OpenCount > 0;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => OpenCount = 0;
+
     public void Enter(Camera station, bool freeCursor = true)
     {
         if (IsActive) return;
         IsActive = true;
+        OpenCount++;
 
         playerLock.Lock(freeCursor, true);
 
@@ -26,6 +34,7 @@ public class StationView
         homePosition = stationCamera.transform.localPosition;
         homeRotation = stationCamera.transform.localRotation;
 
+        ViewCamera.MatchLook(stationCamera, playerCamera);
         if (playerCamera != null && playerCamera != stationCamera) playerCamera.enabled = false;
         stationCamera.enabled = true;
     }
@@ -34,6 +43,7 @@ public class StationView
     {
         if (!IsActive) return;
         IsActive = false;
+        OpenCount = Mathf.Max(0, OpenCount - 1);
 
         if (stationCamera != null)
         {
@@ -52,8 +62,17 @@ public class StationView
     {
         if (Movement.instance != null)
         {
-            Camera cam = Movement.instance.GetComponentInChildren<Camera>();
-            if (cam != null && cam.enabled) return cam;
+            // the player can carry two: the world camera and an overlay for the arms. Switching the world one off
+            // is what hands the screen over (the overlay draws nothing without it)
+            Camera first = null;
+            foreach (Camera cam in Movement.instance.GetComponentsInChildren<Camera>())
+            {
+                if (!cam.enabled) continue;
+                if (first == null) first = cam;
+                var data = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                if (data == null || data.renderType == UnityEngine.Rendering.Universal.CameraRenderType.Base) return cam;
+            }
+            if (first != null) return first;
         }
         return Camera.main;
     }

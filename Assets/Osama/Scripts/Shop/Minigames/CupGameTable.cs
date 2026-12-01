@@ -454,6 +454,7 @@ public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
             playerListener = listener;
         }
 
+        ViewCamera.MatchLook(gameCamera, playerCamera);
         gameCamera.enabled = true;
     }
 

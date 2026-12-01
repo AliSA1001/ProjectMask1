@@ -24,6 +24,8 @@ MonoBehaviour:
   maxPay: {x: 0.85, y: 1.45}
   hagglePatienceBonus: -1
   wantedProducts: []
+  lightFootsteps: 0
+  voicePitch: 0.9
   visualPrefab: {fileID: 0}
   bodyColor: {r: 0.15, g: 0.15, b: 0.18, a: 1}
   maskColor: {r: 0.6, g: 0.1, b: 0.1, a: 1}

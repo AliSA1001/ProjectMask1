@@ -25,6 +25,8 @@ MonoBehaviour:
   hagglePatienceBonus: 2
   wantedProducts:
   - {fileID: 11400000, guid: 7cb82b0d36ce92d4f8c914fd58a702e9, type: 2}
+  lightFootsteps: 0
+  voicePitch: 0.84
   visualPrefab: {fileID: 0}
   bodyColor: {r: 0.35, g: 0.3, b: 0.25, a: 1}
   maskColor: {r: 0.8, g: 0.7, b: 0.5, a: 1}

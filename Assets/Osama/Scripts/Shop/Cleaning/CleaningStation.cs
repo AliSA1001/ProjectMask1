@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 
 // the cleaning bench. Walk up holding a dirty item, press interact: the item goes on the mat, the view
 // drops to the bench and you scrub the grime off with the mouse before time runs out.
-// clean enough = the item moves one step up its condition chain (Filthy > Dirty > Clean > Pristine)
+// one go per item. Whatever came off counts, in steps of 10%: every 10% adds 10% to the price,
+// so 30% sells for x1.3 and a spotless item for double (ShopSettings.cleanBonus)
 public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
 {
     [SerializeField] private CleaningSettingsSO settings;
@@ -27,6 +28,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private GameObject model;
     private float timeLeft;
     private int tool;
+    private int lastPercent;
     private bool playing;
     private bool hasLast;
     private DirtLayer lastLayer;
@@ -52,11 +54,26 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (carry == null || !carry.HasSelected) return "Cleaning bench\nBring something dirty";
 
         ShopItem held = carry.Selected;
-        ConditionSO condition = held.condition;
-        if (condition == null || !condition.CanBeCleaned) return "Cleaning bench\n" + held.DisplayName + " is already spotless";
+        ConditionSO condition = held.Condition;
+        if (condition == null || held.IsSpotless) return "Cleaning bench\n" + held.DisplayName + " is already spotless";
+        if (held.IsCleaned) return "Cleaning bench\n" + held.DisplayName + " has had its cleaning (" + held.cleaned + "%)";
         if (settings == null || settings.GradeFor(condition) == null) return "Cleaning bench\nNo cleaning settings for " + condition.DisplayName;
 
-        return "Cleaning bench\n>Clean " + held.DisplayName + " (" + condition.DisplayName + " to " + condition.cleansInto.DisplayName + ")";
+        return "Cleaning bench\n>Clean " + held.DisplayName + "   (spotless sells for x" + Mult(100) + ")";
+    }
+
+    // the price factor for a share of the grime gone, as text: 30 -> "1.3"
+    private static string Mult(int percent)
+    {
+        return (1f + percent / 100f * ShopSettingsSO.CleanBonus).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    // how far the scrubbing got, as the 10% step the price uses. Scrubbing off 'cleanEnough' of the grime
+    // counts as all of it: the last specks hide in creases nobody can reach
+    private int Percent(float progress)
+    {
+        float share = Mathf.Clamp01(progress / Mathf.Max(0.01f, settings.cleanEnough));
+        return share >= 0.999f ? 100 : Mathf.FloorToInt(share * 10f) * 10;
     }
 
     public void Interact()
@@ -66,8 +83,8 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (carry == null || !carry.HasSelected) return;
 
         ShopItem held = carry.Selected;
-        CleaningSettingsSO.Grade g = held.condition != null ? settings.GradeFor(held.condition) : null;
-        if (g == null || !held.condition.CanBeCleaned) return;
+        CleaningSettingsSO.Grade g = held.Condition != null ? settings.GradeFor(held.Condition) : null;
+        if (g == null || held.IsSpotless || held.IsCleaned) return;
 
         item = carry.TakeSelected();
         grade = g;
@@ -93,7 +110,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         {
             model = Instantiate(item.product.displayPrefab, turntable);
             foreach (Collider c in model.GetComponentsInChildren<Collider>()) c.enabled = false;
-            item.condition.ApplyTo(model);
+            item.ApplyLook(model);
         }
 
         int seed = Random.Range(1, 9999);
@@ -110,8 +127,10 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         view.Enter(viewCamera, true);
         if (viewCamera != null && model != null) StationView.Frame(viewCamera, Bounds(model), 0.62f);
         Cursor.visible = false;
+        TrimUnreachable();
 
         tool = 0;
+        lastPercent = 0;
         timeLeft = grade.seconds;
         hasLast = false;
         playing = true;
@@ -119,10 +138,10 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (ui != null)
         {
             ui.Show("CLEANING BENCH",
-                item.DisplayName + "   " + item.condition.DisplayName + "  >  " + item.condition.cleansInto.DisplayName,
-                "HOLD LEFT MOUSE  SCRUB      A / D  OR  RIGHT MOUSE  TURN      1 2  TOOLS      ESC  STOP");
+                item.DisplayName + "   " + item.Condition.DisplayName + "      spotless sells for x" + Mult(100),
+                "HOLD LEFT MOUSE  SCRUB      A / D  OR  RIGHT MOUSE  TURN      1 2  TOOLS      ESC  DONE");
             ui.SetTools(settings.tools, tool);
-            ui.SetProgress(0f, settings.cleanEnough);
+            ui.SetProgress(0f, 0, "x1");
             ui.SetTimer(timeLeft, grade.seconds);
         }
     }
@@ -135,9 +154,10 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         Mouse mouse = Mouse.current;
         if (kb == null || mouse == null) return;
 
+        // done early: what is off so far still counts
         if (kb.escapeKey.wasPressedThisFrame)
         {
-            StartCoroutine(Finish(false, "STOPPED"));
+            StartCoroutine(Finish(Percent(Progress()), false));
             return;
         }
 
@@ -151,7 +171,11 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             float wheel = mouse.scroll.ReadValue().y;
             if (wheel > 0.1f) tool = (tool + count - 1) % count;
             if (wheel < -0.1f) tool = (tool + 1) % count;
-            if (tool != before && ui != null) ui.SetTools(settings.tools, tool);
+            if (tool != before)
+            {
+                if (ui != null) ui.SetTools(settings.tools, tool);
+                audioOut.Play(settings.toolSwitch, 0.7f, Random.Range(0.95f, 1.05f));
+            }
         }
 
         // turn the item: A/D, or drag with the right button
@@ -172,18 +196,87 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         foreach (DirtLayer layer in layers) layer.Upload();
 
         audioOut.SetLoop(settings.scrubLoop, scrubbing && removed > 0f ? Mathf.Clamp01(0.35f + moved * 0.02f) : 0f);
+        audioOut.SetSecondLoop(settings.turnLoop, Mathf.Clamp01(Mathf.Abs(turn)) * 0.5f);
         if (ui != null) ui.MoveCursor(mousePos, true, scrubbing);
 
         float progress = Progress();
+        int percent = Percent(progress);
+        // every 10% that comes off gets a tink, climbing as the item gets cleaner
+        if (percent > lastPercent)
+        {
+            if (percent < 100) Sfx.Play(settings.stepChime, 0.5f, 0.9f + percent / 200f);
+            lastPercent = percent;
+        }
         timeLeft -= Time.deltaTime;
         if (ui != null)
         {
-            ui.SetProgress(progress, settings.cleanEnough);
+            ui.SetProgress(Mathf.Clamp01(progress / Mathf.Max(0.01f, settings.cleanEnough)), percent, "x" + Mult(percent));
             ui.SetTimer(timeLeft, grade.seconds);
         }
 
-        if (progress >= settings.cleanEnough) StartCoroutine(Finish(true, item.condition.cleansInto.DisplayName.ToUpperInvariant()));
-        else if (timeLeft <= 0f) StartCoroutine(Finish(false, "OUT OF TIME"));
+        if (percent >= 100) StartCoroutine(Finish(100, false));
+        else if (timeLeft <= 0f) StartCoroutine(Finish(percent, true));
+    }
+
+    // turns the item through a full circle and looks at it from the bench camera at each step: whatever a ray can
+    // reach (with a brush width around it) is grime the player can scrub. Everything else is taken off, so the
+    // percentage is honest and 100% is really there to be had
+    private void TrimUnreachable()
+    {
+        if (viewCamera == null || turntable == null || model == null || layers.Count == 0) return;
+
+        var reach = new Dictionary<DirtLayer, bool[]>();
+        foreach (DirtLayer l in layers) reach[l] = new bool[l.Size * l.Size];
+        float radius = float.MaxValue;
+        if (settings.tools != null)
+            foreach (CleaningSettingsSO.Tool t in settings.tools)
+                if (t != null) radius = Mathf.Min(radius, t.radius);
+        if (radius == float.MaxValue) radius = 0.04f;
+
+        const int Angles = 10, Grid = 56;
+        Quaternion start = turntable.rotation;
+        for (int a = 0; a < Angles; a++)
+        {
+            turntable.rotation = Quaternion.AngleAxis(a * 360f / Angles, Vector3.up) * start;
+            Physics.SyncTransforms();
+            Rect rect = ScreenRect(Bounds(model));
+            for (int gy = 0; gy < Grid; gy++)
+                for (int gx = 0; gx < Grid; gx++)
+                {
+                    Vector2 p = new Vector2(Mathf.Lerp(rect.xMin, rect.xMax, (gx + 0.5f) / Grid), Mathf.Lerp(rect.yMin, rect.yMax, (gy + 0.5f) / Grid));
+                    Ray ray = viewCamera.ScreenPointToRay(p);
+                    DirtLayer hitLayer = null;
+                    RaycastHit best = default;
+                    float bestDist = float.MaxValue;
+                    foreach (DirtLayer l in layers)
+                        if (l.collider.Raycast(ray, out RaycastHit hit, 10f) && hit.distance < bestDist)
+                        {
+                            best = hit;
+                            bestDist = hit.distance;
+                            hitLayer = l;
+                        }
+                    if (hitLayer != null) DirtLayer.MarkDisc(reach[hitLayer], hitLayer.Size, best.textureCoord, Mathf.Max(1, Mathf.RoundToInt(radius * hitLayer.Size * 0.8f)));
+                }
+        }
+        turntable.rotation = start;
+        Physics.SyncTransforms();
+        // a layer no ray found at all (a camera problem, not a clean item) keeps its grime: better too much
+        // dirt than a free spotless stamp
+        foreach (DirtLayer l in layers)
+            if (System.Array.IndexOf(reach[l], true) >= 0) l.KeepOnly(reach[l]);
+    }
+
+    private Rect ScreenRect(Bounds b)
+    {
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+            Vector3 s = viewCamera.WorldToScreenPoint(corner);
+            min = Vector2.Min(min, s);
+            max = Vector2.Max(max, s);
+        }
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     // casts the mouse onto the grime skins and scrubs along the path since last frame, so fast strokes leave no gaps
@@ -249,41 +342,55 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             initial += layer.Initial;
             remaining += layer.Remaining;
         }
-        if (initial <= 0f) return 1f;
+        // no grime to scrub (an unreadable mesh, a missing model) earns nothing, never a free spotless stamp
+        if (layers.Count == 0 || initial <= 0f) return 0f;
         return 1f - remaining / initial;
     }
 
-    private IEnumerator Finish(bool cleaned, string word)
+    // percent = the 10% step reached. 0 leaves the item as it was, so it can come back for a proper go
+    private IEnumerator Finish(int percent, bool outOfTime)
     {
         playing = false;
         audioOut.StopLoop();
         if (ui != null) ui.MoveCursor(Vector2.zero, false, false);
 
-        if (cleaned)
+        if (percent > 0)
         {
-            item = item.WithCondition(item.condition.cleansInto);
-            audioOut.Play(settings.finished);
-            if (ui != null) ui.Stamp(word, new Color(0.3f, 0.5f, 0.27f));
-
-            // the last specks melt away and the item takes its new look
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f)
+            item = item.WithCleaned(percent);
+            bool spotless = percent >= 100;
+            audioOut.Play(settings.finished); // anything that came off is a gain, even when the clock ran out
+            if (ui != null)
             {
-                foreach (DirtLayer layer in layers) layer.FadeAll(t);
-                yield return null;
+                ui.Stamp(spotless ? "SPOTLESS  X" + Mult(100) : percent + "%  X" + Mult(percent),
+                    spotless ? new Color(0.3f, 0.5f, 0.27f) : new Color(0.8f, 0.6f, 0.22f));
+                int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
+                ui.SetInfo(item.DisplayName + (outOfTime ? "   out of time.  " : "   ") + "Now sells for " + ShopManager.FormatMoney(price));
             }
+
+            // the specks that were scrubbed melt away, the rest stays on the model as a tint
+            if (spotless)
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f)
+                {
+                    foreach (DirtLayer layer in layers) layer.FadeAll(t);
+                    yield return null;
+                }
 
             // grime skins go first: the new tint would otherwise land on them too and bring the dirt back
             foreach (DirtLayer layer in layers) layer.Dispose();
             layers.Clear();
-            if (model != null && item.condition != null) item.condition.ApplyTo(model);
+            item.ApplyLook(model);
         }
         else
         {
             audioOut.Play(settings.failed);
-            if (ui != null) ui.Stamp(word, new Color(0.6f, 0.18f, 0.12f));
+            if (ui != null)
+            {
+                ui.Stamp(outOfTime ? "OUT OF TIME" : "NOT CLEANED", new Color(0.6f, 0.18f, 0.12f));
+                ui.SetInfo(item.DisplayName + "   nothing came off, bring it back any time");
+            }
         }
 
-        yield return new WaitForSeconds(1.3f);
+        yield return new WaitForSeconds(1.6f);
         End();
     }
 

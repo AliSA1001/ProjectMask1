@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: WoodenShelf
   m_EditorClassIdentifier: Assembly-CSharp::ShelfTypeSO
   displayName: Wooden Shelf
-  description: Six slots for whatever you dragged back from the night.
+  description: Nine slots for whatever you dragged back from the night.
   icon: {fileID: 21300000, guid: c8e13c2a086cb0944a7f3c19e37980b2, type: 3}
   prefab: {fileID: 2821784248546159362, guid: bda3f6f5e9433204d8f2dbea05fe8b67, type: 3}
   levels:
   - name: Plain Shelf
-    features: 'Six slots
+    features: 'Nine slots on three boards
 
       Holds 1 item per slot'
     stackSize: 1

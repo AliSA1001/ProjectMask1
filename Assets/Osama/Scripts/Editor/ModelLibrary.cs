@@ -120,6 +120,8 @@ internal static class ModelLibrary
             Color? emission = def.emission != null && def.emission.Length >= 3 ? new Color(def.emission[0], def.emission[1], def.emission[2]) : (Color?)null;
 
             Material made = MakeLit(MaterialDir + "/" + def.name + ".mat", albedo, color, def.smoothness, def.metallic, normal, emission, def.transparent, def.alphaClip);
+            // see-through dirt and decals: only glass keeps its reflections where it is clear
+            if (def.transparent && !def.name.Contains("Glass") && !def.name.Contains("Liquid")) PlainAlpha(made);
             // liquid inside a glass vial has to be drawn before the glass, or it vanishes behind it
             if (def.transparent && def.name.Contains("Liquid")) made.renderQueue = (int)RenderQueue.Transparent - 10;
             result[def.name] = made;
@@ -165,6 +167,21 @@ internal static class ModelLibrary
         SetSurface(mat, transparent, alphaClip);
         EditorUtility.SetDirty(mat);
         return mat;
+    }
+
+    // URP keeps the specular of a transparent surface at full strength by default (good for glass). On a decal that
+    // means the clear parts still reflect, and the whole quad shows as a grey sheet. This turns that off
+    public static void PlainAlpha(Material mat)
+    {
+        mat.SetFloat("_BlendModePreserveSpecular", 0f);
+        mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        mat.SetFloat("_SpecularHighlights", 0f);
+        mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+        mat.SetFloat("_EnvironmentReflections", 0f);
+        mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        EditorUtility.SetDirty(mat);
     }
 
     public static void SetSurface(Material mat, bool transparent, bool alphaClip)

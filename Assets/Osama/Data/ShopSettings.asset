@@ -17,3 +17,5 @@ MonoBehaviour:
   defaultRarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
   defaultCondition: {fileID: 11400000, guid: c1b265679168e0b4f9adee252e17f491, type: 2}
   appraisal: {fileID: 11400000, guid: 3cbab7700f077be4b98107471957a03f, type: 2}
+  itemSounds: {fileID: 11400000, guid: 9c1e730e20461b445a70162d3e59033d, type: 2}
+  cleanBonus: 1

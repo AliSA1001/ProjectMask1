@@ -3,9 +3,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // looks for an IInteractable in front of the camera and fires Interact once per button press.
+// Things that want the key held down (IHoldInteractable, like a dusty floor) get Hold every frame instead.
 // Movement.cs still has its old raycast but nothing triggers it as long as the Interact action is wired here
 public class PlayerInteraction : MonoBehaviour
 {
+    public static PlayerInteraction instance { get; private set; }
+
     [SerializeField] private Camera playerCamera;
     [SerializeField] private float range = 3f;
     [SerializeField] private LayerMask interactLayers = ~0;
@@ -14,18 +17,40 @@ public class PlayerInteraction : MonoBehaviour
     public event Action<IInteractable, string> OnTargetChanged;
 
     public IInteractable Current { get; private set; }
+    public Camera Camera => playerCamera;
+    // where the ray hit the current target, for things that need to know the exact spot (the broom)
+    public Vector3 HitPoint { get; private set; }
+    public Vector3 HitNormal { get; private set; }
+    public bool IsHolding => holdTarget != null;
+
     private string currentPrompt;
+    private bool keyDown;
+    private IHoldInteractable holdTarget;
 
     private readonly RaycastHit[] hits = new RaycastHit[16];
 
     private void Awake()
     {
         if (playerCamera == null) playerCamera = GetComponentInChildren<Camera>();
+        if (instance == null) instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this) instance = null;
+    }
+
+    private void OnDisable()
+    {
+        // locked by a menu mid-sweep: let go properly
+        keyDown = false;
+        StopHolding();
     }
 
     private void Update()
     {
         FindTarget();
+        UpdateHold();
     }
 
     private void FindTarget()
@@ -33,14 +58,16 @@ public class PlayerInteraction : MonoBehaviour
         IInteractable found = null;
         string prompt = null;
 
-        Collider hit = ClosestHit();
-        if (hit != null)
+        if (ClosestHit(out RaycastHit hit))
         {
+            HitPoint = hit.point;
+            HitNormal = hit.normal;
+
             // the collider we hit can be on a child (the product model sitting in a slot for example)
-            found = hit.GetComponentInParent<IInteractable>();
+            found = hit.collider.GetComponentInParent<IInteractable>();
             if (found != null)
             {
-                IInteractionPrompt p = hit.GetComponentInParent<IInteractionPrompt>();
+                IInteractionPrompt p = hit.collider.GetComponentInParent<IInteractionPrompt>();
                 if (p != null) prompt = p.GetPrompt();
             }
         }
@@ -54,13 +81,37 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    // nearest thing in front of the camera that isn't part of the player (the gun and arms sit right in the ray)
-    private Collider ClosestHit()
+    private void UpdateHold()
     {
+        IHoldInteractable target = keyDown ? Current as IHoldInteractable : null;
+        if (target is Component c && c == null) target = null;
+        if (target != null && !target.WantsHold) target = null;
+
+        if (target != holdTarget) StopHolding();
+        if (target == null) return;
+
+        holdTarget = target;
+        target.Hold(Time.deltaTime);
+    }
+
+    private void StopHolding()
+    {
+        if (holdTarget == null) return;
+        IHoldInteractable was = holdTarget;
+        holdTarget = null;
+        if (!(was is Component c) || c != null) was.HoldEnd();
+    }
+
+    // nearest thing in front of the camera that isn't part of the player (the gun and arms sit right in the ray)
+    private bool ClosestHit(out RaycastHit best)
+    {
+        best = default;
+        if (playerCamera == null) return false;
+
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
         int count = Physics.RaycastNonAlloc(ray, hits, range, interactLayers, QueryTriggerInteraction.Collide);
 
-        Collider best = null;
+        bool found = false;
         float bestDistance = float.MaxValue;
         for (int i = 0; i < count; i++)
         {
@@ -68,21 +119,31 @@ public class PlayerInteraction : MonoBehaviour
             if (hits[i].distance >= bestDistance) continue;
 
             bestDistance = hits[i].distance;
-            best = hits[i].collider;
+            best = hits[i];
+            found = true;
         }
-        return best;
+        return found;
     }
 
     public void Interact()
     {
         if (Current == null) return;
         if (Current is Component c && c == null) return; // got destroyed this frame
+        if (Current is IHoldInteractable h && h.WantsHold) return; // that one works while the key stays down
         Current.Interact();
     }
 
     // hook this to the Interact action on the PlayerInput component
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if (context.performed) Interact();
+        if (context.performed)
+        {
+            keyDown = true;
+            Interact();
+        }
+        else if (context.canceled)
+        {
+            keyDown = false;
+        }
     }
 }

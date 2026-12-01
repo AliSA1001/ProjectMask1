@@ -21,6 +21,7 @@ public class DirtLayer
 
     public float Remaining { get; private set; }
     public float Initial { get; private set; }
+    public int Size => size;
 
     private DirtLayer(GameObject go, MeshCollider col, Texture2D tex, Material mat, Mesh shell, int res, float[] grime, Color32[] px, float[] shade, Color color, float thick)
     {
@@ -77,6 +78,9 @@ public class DirtLayer
         col.sharedMesh = shell;
 
         int res = Mathf.Max(64, settings.dirtResolution);
+        // only the pixels some triangle actually uses get grime. The rest of the square is never on the
+        // model, so dirt there could never be scrubbed and the bench could never reach its clean mark
+        bool[] used = UsedPixels(uv, tris, res);
         Texture2D tex = new Texture2D(res, res, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Grime" };
         Material mat = settings.dirtMaterial != null ? new Material(settings.dirtMaterial) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
         if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
@@ -87,12 +91,93 @@ public class DirtLayer
         float[] shade = new float[res * res];
         Color32[] px = new Color32[res * res];
         Paint(grime, shade, res, grade, seed);
+        for (int i = 0; i < grime.Length; i++)
+            if (!used[i]) grime[i] = 0f;
 
         DirtLayer layer = new DirtLayer(go, col, tex, mat, shell, res, grime, px, shade, grade.dirtColor, grade.thickness);
         for (int i = 0; i < grime.Length; i++) layer.WritePixel(i);
         tex.SetPixels32(px);
         tex.Apply();
         return layer;
+    }
+
+    // takes the grime off every pixel the bench can't get at (the underside on the mat, the inside of a jar).
+    // Nobody sees it there, and left in it would hold the clean mark out of reach
+    public void KeepOnly(bool[] reach)
+    {
+        if (reach == null || reach.Length != amount.Length) return;
+        Initial = 0f;
+        for (int i = 0; i < amount.Length; i++)
+        {
+            if (!reach[i] && amount[i] > 0f)
+            {
+                amount[i] = 0f;
+                WritePixel(i);
+                changed = true;
+            }
+            Initial += amount[i];
+        }
+        Remaining = Initial;
+        Upload();
+    }
+
+    // a disc of pixels around a texture coordinate, used to build the reach mask
+    public static void MarkDisc(bool[] mask, int size, Vector2 uv, int radius)
+    {
+        int cx = Mathf.RoundToInt(uv.x * size), cy = Mathf.RoundToInt(uv.y * size);
+        for (int y = cy - radius; y <= cy + radius; y++)
+        {
+            if (y < 0 || y >= size) continue;
+            for (int x = cx - radius; x <= cx + radius; x++)
+            {
+                if (x < 0 || x >= size) continue;
+                if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= radius * radius) mask[y * size + x] = true;
+            }
+        }
+    }
+
+    // marks every pixel of the grime texture that lies on a triangle of the UV layout, grown by a pixel and a
+    // half so the edges of the islands are covered too (that is where bilinear filtering reads)
+    private static bool[] UsedPixels(Vector2[] uv, System.Collections.Generic.List<int> tris, int res)
+    {
+        bool[] used = new bool[res * res];
+        const float grow = 1.5f;
+        for (int t = 0; t + 2 < tris.Count; t += 3)
+        {
+            Vector2 a = uv[tris[t]] * res, b = uv[tris[t + 1]] * res, c = uv[tris[t + 2]] * res;
+            int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)) - grow));
+            int x1 = Mathf.Min(res - 1, Mathf.CeilToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x)) + grow));
+            int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, Mathf.Min(b.y, c.y)) - grow));
+            int y1 = Mathf.Min(res - 1, Mathf.CeilToInt(Mathf.Max(a.y, Mathf.Max(b.y, c.y)) + grow));
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    int i = y * res + x;
+                    if (used[i]) continue;
+                    Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
+                    if (Inside(p, a, b, c) || Near(p, a, b, grow) || Near(p, b, c, grow) || Near(p, c, a, grow)) used[i] = true;
+                }
+        }
+        return used;
+    }
+
+    private static bool Inside(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+    {
+        float d1 = Cross(p, a, b), d2 = Cross(p, b, c), d3 = Cross(p, c, a);
+        bool neg = d1 < 0f || d2 < 0f || d3 < 0f;
+        bool pos = d1 > 0f || d2 > 0f || d3 > 0f;
+        return !(neg && pos);
+    }
+
+    private static float Cross(Vector2 p, Vector2 a, Vector2 b) => (a.x - p.x) * (b.y - p.y) - (b.x - p.x) * (a.y - p.y);
+
+    // within 'dist' pixels of the edge a-b
+    private static bool Near(Vector2 p, Vector2 a, Vector2 b, float dist)
+    {
+        Vector2 ab = b - a;
+        float len = ab.sqrMagnitude;
+        float t = len > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / len) : 0f;
+        return (a + ab * t - p).sqrMagnitude <= dist * dist;
     }
 
     // what dirt actually looks like: a thin translucent film everywhere it settled, lighter dried crusts on top

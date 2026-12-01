@@ -86,6 +86,28 @@ public static class MinigameBuilder
 
     private static Sprite Sprite(string folder, string file) => AssetDatabase.LoadAssetAtPath<Sprite>(folder + "/" + file);
 
+    // nothing usable in it: missing, empty, or only empty entries (left over when a single clip became a list)
+    private static bool NoClips(AudioClip[] clips)
+    {
+        if (clips == null) return true;
+        foreach (AudioClip c in clips) if (c != null) return false;
+        return true;
+    }
+
+    // name, or name_1, name_2 ... when the sound comes in a few takes
+    private static AudioClip[] ClipSet(string name)
+    {
+        var list = new List<AudioClip>();
+        AudioClip single = Clip(name);
+        if (single != null) list.Add(single);
+        for (int i = 1; i < 10; i++)
+        {
+            AudioClip c = Clip(name + "_" + i);
+            if (c != null) list.Add(c);
+        }
+        return list.ToArray();
+    }
+
     private static AudioClip Clip(string name)
     {
         foreach (string ext in new[] { ".wav", ".mp3", ".ogg" })
@@ -181,6 +203,9 @@ public static class MinigameBuilder
         if (s.stampFake == null) s.stampFake = Clip("stamp_fake");
         if (s.wrongCall == null) s.wrongCall = Clip("appraise_wrong");
         if (s.coins == null) s.coins = Clip("coins");
+        if (NoClips(s.noteScribble)) s.noteScribble = ClipSet("note_scribble");
+        if (s.allFound == null) s.allFound = Clip("all_found");
+        if (s.lensSlide == null) s.lensSlide = Clip("lens_slide");
         EditorUtility.SetDirty(s);
     }
 
@@ -202,8 +227,8 @@ public static class MinigameBuilder
         {
             s.tools = new[]
             {
-                new CleaningSettingsSO.Tool { displayName = "Brush", radius = 0.04f, strength = 3.4f, hardness = 0.6f },
-                new CleaningSettingsSO.Tool { displayName = "Rag", radius = 0.085f, strength = 1.5f, hardness = 0.15f },
+                new CleaningSettingsSO.Tool { displayName = "Brush", radius = 0.04f, strength = 9.5f, hardness = 0.6f },
+                new CleaningSettingsSO.Tool { displayName = "Rag", radius = 0.085f, strength = 4.2f, hardness = 0.15f },
             };
         }
         if (s.tools.Length > 0 && s.tools[0].icon == null) s.tools[0].icon = Sprite(IconDir, "icon_brush.png");
@@ -215,6 +240,9 @@ public static class MinigameBuilder
         if (s.scrubLoop == null) s.scrubLoop = Clip("scrub_loop");
         if (s.finished == null) s.finished = Clip("clean_done");
         if (s.failed == null) s.failed = Clip("clean_fail");
+        if (s.stepChime == null) s.stepChime = Clip("clean_step");
+        if (s.toolSwitch == null) s.toolSwitch = Clip("tool_switch");
+        if (s.turnLoop == null) s.turnLoop = Clip("turntable");
         EditorUtility.SetDirty(s);
     }
 
@@ -257,6 +285,8 @@ public static class MinigameBuilder
         Face(s.angry, "mask_angry", "haggle_angry");
         if (s.coins == null) s.coins = Clip("coins");
         if (s.walkOut == null) s.walkOut = Clip("haggle_walkout");
+        if (NoClips(s.priceTick)) s.priceTick = ClipSet("price_tick");
+        if (NoClips(s.ask)) s.ask = ClipSet("haggle_ask");
         EditorUtility.SetDirty(s);
     }
 
@@ -411,7 +441,9 @@ public static class MinigameBuilder
 
         // the desk lamp: the model marks the bulb, the light is ours
         Transform bulb = model != null ? ModelLibrary.Find(model.transform, "LampLight") : null;
-        WorkLight(root, bulb != null ? bulb.position : item.position + new Vector3(-0.3f, 0.5f, 0.1f), 1.8f);
+        // a cone from the lamp's head onto the velvet: the item sits in a pool of light, the rest of the desk falls
+        // off into the room. A bare point light at the bulb burnt the felt next to the lamp white
+        WorkLight(root, bulb != null ? bulb.position : item.position + new Vector3(-0.3f, 0.5f, 0.1f), 1.5f, item.position);
         FitCollider(root);
 
         AppraisalStation station = root.AddComponent<AppraisalStation>();
@@ -421,7 +453,7 @@ public static class MinigameBuilder
         ShopContentBuilder.SavePrefab(root, DeskPrefabPath);
     }
 
-    private static void WorkLight(GameObject root, Vector3 position, float intensity)
+    private static void WorkLight(GameObject root, Vector3 position, float intensity, Vector3? aimAt = null)
     {
         GameObject go = new GameObject("WorkLight");
         go.transform.SetParent(root.transform, false);
@@ -429,9 +461,18 @@ public static class MinigameBuilder
         Light light = go.AddComponent<Light>();
         light.type = LightType.Point;
         light.range = 1.6f;
+        if (aimAt.HasValue)
+        {
+            light.type = LightType.Spot;
+            go.transform.rotation = Quaternion.LookRotation(aimAt.Value - position, Vector3.up);
+            light.range = 2.4f;
+            light.spotAngle = 80f;
+            light.innerSpotAngle = 38f;
+        }
         light.intensity = intensity;
         light.color = new Color(1f, 0.86f, 0.68f);
-        light.shadows = LightShadows.Soft;
+        // a shadowed point light draws everything around it six more times, the work lamp does fine without
+        light.shadows = LightShadows.None;
     }
 
     private static void BuildLockboxPrefab()

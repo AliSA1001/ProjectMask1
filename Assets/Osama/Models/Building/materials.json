@@ -1,0 +1,564 @@
+{
+ "materials": [
+  {
+   "name": "Beam_Wood",
+   "albedo": "Beam_Wood_albedo.jpg",
+   "normal": "Beam_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Brick",
+   "albedo": "Brick_albedo.jpg",
+   "normal": "Brick_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.07,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Building_Grime",
+   "albedo": "Building_Grime_albedo.png",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "emission": null,
+   "transparent": true,
+   "alphaClip": false
+  },
+  {
+   "name": "Ceiling_Planks",
+   "albedo": "Ceiling_Planks_albedo.jpg",
+   "normal": "Ceiling_Planks_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.15,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Curtain_Cloth",
+   "albedo": "Curtain_Cloth_albedo.jpg",
+   "normal": "Curtain_Cloth_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.06,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Door_Wood",
+   "albedo": "Door_Wood_albedo.jpg",
+   "normal": "Door_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Siding",
+   "albedo": "Exterior_Siding_L0_albedo.jpg",
+   "normal": "Exterior_Siding_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.06,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Trim",
+   "albedo": "Exterior_Trim_L0_albedo.jpg",
+   "normal": "Exterior_Trim_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.06,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Iron",
+   "albedo": "Iron_albedo.jpg",
+   "normal": "Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.38,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Porch_Deck",
+   "albedo": "Porch_Deck_albedo.jpg",
+   "normal": "Porch_Deck_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Roof_Shingles",
+   "albedo": "Roof_Shingles_albedo.jpg",
+   "normal": "Roof_Shingles_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Floor",
+   "albedo": "Shop_Floor_L0_albedo.jpg",
+   "normal": "Shop_Floor_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Wall",
+   "albedo": "Shop_Wall_L0_albedo.jpg",
+   "normal": "Shop_Wall_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Stone_Plinth",
+   "albedo": "Stone_Plinth_albedo.jpg",
+   "normal": "Stone_Plinth_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Store_Floor",
+   "albedo": "Store_Floor_albedo.jpg",
+   "normal": "Store_Floor_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Store_Wall",
+   "albedo": "Store_Wall_albedo.jpg",
+   "normal": "Store_Wall_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Trim_Wood",
+   "albedo": "Trim_Wood_albedo.jpg",
+   "normal": "Trim_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.28,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Wainscot_Wood",
+   "albedo": "Wainscot_Wood_albedo.jpg",
+   "normal": "Wainscot_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.52,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Window_Frame",
+   "albedo": "Window_Frame_albedo.jpg",
+   "normal": "Window_Frame_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Window_Glass",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.7,
+    0.78,
+    0.74,
+    0.25
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "emission": null,
+   "transparent": true,
+   "alphaClip": false
+  },
+  {
+   "name": "Window_Glass_Cracked",
+   "albedo": "Window_Glass_Cracked_albedo.png",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "emission": null,
+   "transparent": true,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Siding_L0",
+   "albedo": "Exterior_Siding_L0_albedo.jpg",
+   "normal": "Exterior_Siding_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.06,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Siding_L1",
+   "albedo": "Exterior_Siding_L1_albedo.jpg",
+   "normal": "Exterior_Siding_L1_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.35,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Siding_L2",
+   "albedo": "Exterior_Siding_L2_albedo.jpg",
+   "normal": "Exterior_Siding_L2_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.14,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Trim_L0",
+   "albedo": "Exterior_Trim_L0_albedo.jpg",
+   "normal": "Exterior_Trim_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.06,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Trim_L1",
+   "albedo": "Exterior_Trim_L1_albedo.jpg",
+   "normal": "Exterior_Trim_L1_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.28,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Exterior_Trim_L2",
+   "albedo": "Exterior_Trim_L2_albedo.jpg",
+   "normal": "Exterior_Trim_L2_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.22,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Floor_L0",
+   "albedo": "Shop_Floor_L0_albedo.jpg",
+   "normal": "Shop_Floor_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Floor_L1",
+   "albedo": "Shop_Floor_L1_albedo.jpg",
+   "normal": "Shop_Floor_L1_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.22,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Floor_L2",
+   "albedo": "Shop_Floor_L2_albedo.jpg",
+   "normal": "Shop_Floor_L2_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Floor_L3",
+   "albedo": "Shop_Floor_L3_albedo.jpg",
+   "normal": "Shop_Floor_L3_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Wall_L0",
+   "albedo": "Shop_Wall_L0_albedo.jpg",
+   "normal": "Shop_Wall_L0_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Wall_L1",
+   "albedo": "Shop_Wall_L1_albedo.jpg",
+   "normal": "Shop_Wall_L1_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.06,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Wall_L2",
+   "albedo": "Shop_Wall_L2_albedo.jpg",
+   "normal": "Shop_Wall_L2_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Shop_Wall_L3",
+   "albedo": "Shop_Wall_L3_albedo.jpg",
+   "normal": "Shop_Wall_L3_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.15,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  }
+ ]
+}

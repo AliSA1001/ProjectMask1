@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb073aac18df24a4e98ce6ab4d01edfc, type: 3}
+  m_Name: CustomerSounds
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerSoundsSO
+  heavySteps:
+  - {fileID: 8300000, guid: 9edb77156687fb44fb0ddcb54d24de3c, type: 3}
+  - {fileID: 8300000, guid: 59054f79ae8e23248b2a30831aa9e71e, type: 3}
+  - {fileID: 8300000, guid: 195aeda5c0b3e314f8374dca61478103, type: 3}
+  lightSteps:
+  - {fileID: 8300000, guid: e63b92a8bb70ec94abc55f23c76450de, type: 3}
+  - {fileID: 8300000, guid: deb77c7c6ac71d5479ffce4ab5a5e613, type: 3}
+  - {fileID: 8300000, guid: 5537e580918d9e34d90fcdfaf81cbb8d, type: 3}
+  - {fileID: 8300000, guid: d9ba610119ed8cf448929220bf16d3e2, type: 3}
+  stepVolume: 0.5
+  stride: 0.68
+  browsing:
+  - {fileID: 8300000, guid: ca6ef369e4572d249916c23d87b1f438, type: 3}
+  - {fileID: 8300000, guid: a68e4ab0bd704044fa1ad7ce179b0e13, type: 3}
+  - {fileID: 8300000, guid: b80c9ebbb3fd4914d942bcb4d51f64f9, type: 3}
+  waiting:
+  - {fileID: 8300000, guid: ab95aa34f298c834aadcd42a6f8b7e63, type: 3}
+  - {fileID: 8300000, guid: 885d6bc9ac656124ab010b9f28f8d4dc, type: 3}
+  - {fileID: 8300000, guid: 05685a6e3e6d98843ab63bd62a5a9a54, type: 3}
+  - {fileID: 8300000, guid: 6785f1f1601cbce49b2eb746a151cb7b, type: 3}
+  - {fileID: 8300000, guid: a68e4ab0bd704044fa1ad7ce179b0e13, type: 3}
+  - {fileID: 8300000, guid: b80c9ebbb3fd4914d942bcb4d51f64f9, type: 3}
+  pleased:
+  - {fileID: 8300000, guid: a93a8fee24aeb904c8ce2a25f6704eed, type: 3}
+  unhappy:
+  - {fileID: 8300000, guid: bd25dd1184175cd4d97bed77a5ae2c03, type: 3}
+  voiceVolume: 0.6
+  pleasedChance: 0.55
+  browseChance: 0.45
+  waitEvery: {x: 8, y: 16}
+  hearDistance: 13

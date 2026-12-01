@@ -624,7 +624,7 @@ public static class ShopContentBuilder
 
     // ---------------------------------------------------------------- the shelf itself
 
-    // logic only: the Shelf, its six slots, the customer spot and an empty Look Root.
+    // logic only: the Shelf, its nine slots, the customer spot and an empty Look Root.
     // the frame comes from the ShelfType's levels, so the same prefab wears all four looks
     private static GameObject BuildShelfPrefab()
     {
@@ -646,7 +646,9 @@ public static class ShopContentBuilder
 
         TMP_FontAsset font = ShopFonts.Header != null ? ShopFonts.Header : TMP_Settings.defaultFontAsset;
         int index = 0;
-        float[] rows = ModelLibrary.Model(ShelfFbx(0)) != null ? new[] { 0.60f, 1.20f } : SlotRows;
+        // the shelf models have three boards: the low one by the floor (top at 0.09, 48 cm clear above it,
+        // the same on all four levels) and the two display boards at 0.60 and 1.20
+        float[] rows = ModelLibrary.Model(ShelfFbx(0)) != null ? new[] { 0.09f, 0.60f, 1.20f } : SlotRows;
         foreach (float y in rows)
         {
             foreach (float x in SlotCols)
@@ -698,13 +700,13 @@ public static class ShopContentBuilder
         if (created)
         {
             type.displayName = "Wooden Shelf";
-            type.description = "Six slots for whatever you dragged back from the night.";
+            type.description = "Nine slots for whatever you dragged back from the night.";
         }
         if (type.prefab == null) type.prefab = shelf;
 
         string[] features =
         {
-            "Six slots\nHolds 1 item per slot",
+            "Nine slots on three boards\nHolds 1 item per slot",
             "Holds 2 of the same item per slot\nIron brackets under every board",
             "Holds 3 of the same item per slot\nBrass lips to hang the price tags\nVarnished wood, looks like a real shop",
             "Holds 4 of the same item per slot\nVelvet back and a lamp over the stock\nThe kind of shelf rich people buy from",
@@ -954,14 +956,36 @@ public static class ShopContentBuilder
         TextMeshProUGUI money = Text("Money", left, "$0", 34f, ink, TextAlignmentOptions.TopRight, header);
         Place(money.rectTransform, 0.5f, 0.9f, 1f, 0.985f);
 
-        TextMeshProUGUI colItem = Text("ColItem", left, "SHELF", 22f, redInk, TextAlignmentOptions.BottomLeft, header);
-        Place(colItem.rectTransform, 0.02f, 0.82f, 0.6f, 0.875f);
-        TextMeshProUGUI colCost = Text("ColCost", left, "COST", 22f, redInk, TextAlignmentOptions.BottomRight, header);
-        Place(colCost.rectTransform, 0.6f, 0.82f, 0.98f, 0.875f);
+        // two tabs: the shelves, and things to order for the shop itself
+        Button shelvesTab = Tab("ShelvesTab", left, "SHELVES", 0f, 0.3f, ink, header, out TextMeshProUGUI shelvesLabel, out GameObject shelvesMark, redInk);
+        Button shopTab = Tab("ShopTab", left, "THE SHOP", 0.32f, 0.66f, ink, header, out TextMeshProUGUI shopLabel, out GameObject shopMark, redInk);
 
-        GameObject listGo = Ui("Entries", left);
+        TextMeshProUGUI colItem = Text("ColItem", left, "SHELF", 22f, redInk, TextAlignmentOptions.BottomLeft, header);
+        Place(colItem.rectTransform, 0.02f, 0.79f, 0.6f, 0.83f);
+        TextMeshProUGUI colCost = Text("ColCost", left, "COST", 22f, redInk, TextAlignmentOptions.BottomRight, header);
+        Place(colCost.rectTransform, 0.6f, 0.79f, 0.98f, 0.83f);
+
+        // the list scrolls inside its part of the page: a masked view, the entries as its content
+        RectTransform view = Area("EntriesView", left, 0f, 0.1f, 1f, 0.785f);
+        view.gameObject.AddComponent<RectMask2D>();
+        Image viewHit = view.gameObject.AddComponent<Image>();
+        viewHit.color = new Color(0f, 0f, 0f, 0f);
+        GameObject listGo = Ui("Entries", view);
         RectTransform list = (RectTransform)listGo.transform;
-        Place(list, 0f, 0.08f, 1f, 0.815f);
+        list.anchorMin = new Vector2(0f, 1f);
+        list.anchorMax = new Vector2(1f, 1f);
+        list.pivot = new Vector2(0.5f, 1f);
+        list.offsetMin = Vector2.zero;
+        list.offsetMax = Vector2.zero;
+        ContentSizeFitter fit = listGo.AddComponent<ContentSizeFitter>();
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        ScrollRect scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = view;
+        scroll.content = list;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 40f;
         VerticalLayoutGroup layout = listGo.AddComponent<VerticalLayoutGroup>();
         layout.spacing = 6f;
         layout.childControlWidth = true;
@@ -975,8 +999,34 @@ public static class ShopContentBuilder
         TextMeshProUGUI empty = Text("Empty", left, "Nothing here. Put some ShelfSpots in the room.", 26f, fadedInk, TextAlignmentOptions.Center, null);
         Place(empty.rectTransform, 0f, 0.4f, 1f, 0.6f);
 
-        TextMeshProUGUI keys = Text("Keys", left, "W S  move     E  buy     ESC  close", 20f, fadedInk, TextAlignmentOptions.BottomLeft, header);
-        Place(keys.rectTransform, 0f, 0f, 1f, 0.05f);
+        TextMeshProUGUI keys = Text("Keys", left, "W S  move     A D  turn the page     E  buy     ESC  close", 20f, fadedInk, TextAlignmentOptions.BottomLeft, header);
+        Place(keys.rectTransform, 0f, 0f, 1f, 0.045f);
+
+        // how the village sees the shop: five pen stars and the title
+        Image[] repStars = new Image[5];
+        Sprite inkFull = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/World/star_ink_full.png");
+        Sprite inkEmpty = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/World/star_ink_empty.png");
+        for (int i = 0; i < 5; i++)
+        {
+            Image back = Ui("RepStar" + i, left).AddComponent<Image>();
+            back.sprite = inkEmpty;
+            back.color = inkEmpty != null ? Color.white : new Color(0f, 0f, 0f, 0f);
+            back.preserveAspect = true;
+            back.raycastTarget = false;
+            Place(back.rectTransform, i * 0.052f, 0.052f, i * 0.052f + 0.048f, 0.094f);
+            Image fill = Ui("Fill", back.transform).AddComponent<Image>();
+            Stretch(fill.gameObject);
+            fill.sprite = inkFull;
+            fill.color = inkFull != null ? Color.white : redInk;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.preserveAspect = true;
+            fill.raycastTarget = false;
+            repStars[i] = fill;
+        }
+        TextMeshProUGUI repText = Text("Reputation", left, "", 24f, ink, TextAlignmentOptions.MidlineLeft, header);
+        Place(repText.rectTransform, 0.275f, 0.05f, 1f, 0.096f);
+        repText.richText = true;
 
         // ---- right page: now, next, perks, price
         TextMeshProUGUI detailTitle = Text("DetailTitle", right, "", 46f, ink, TextAlignmentOptions.TopLeft, header);
@@ -1022,6 +1072,7 @@ public static class ShopContentBuilder
         SetRef(ui, "moneyText", money);
         SetRef(ui, "closeButton", close);
         SetRef(ui, "entryList", list);
+        SetRef(ui, "entryScroll", scroll);
         SetRef(ui, "entryTemplate", template);
         SetRef(ui, "emptyText", empty);
         SetRef(ui, "detailTitle", detailTitle);
@@ -1036,6 +1087,21 @@ public static class ShopContentBuilder
         SetRef(ui, "buyLabel", buyLabel);
         SetRef(ui, "statusText", status);
         SetRef(ui, "emptySpotPicture", Art(ArtLedger, "ledger_empty_spot.png"));
+        SetRef(ui, "shelvesTab", shelvesTab);
+        SetRef(ui, "shopTab", shopTab);
+        SetRef(ui, "shelvesTabLabel", shelvesLabel);
+        SetRef(ui, "shopTabLabel", shopLabel);
+        SetRef(ui, "shelvesTabMark", shelvesMark);
+        SetRef(ui, "shopTabMark", shopMark);
+        SetRef(ui, "columnName", colItem);
+        SetRef(ui, "reputationText", repText);
+        SerializedObject uiSo = new SerializedObject(ui);
+        SerializedProperty starsProp = uiSo.FindProperty("reputationStars");
+        starsProp.arraySize = repStars.Length;
+        for (int i = 0; i < repStars.Length; i++) starsProp.GetArrayElementAtIndex(i).objectReferenceValue = repStars[i];
+        uiSo.ApplyModifiedPropertiesWithoutUndo();
+        AudioClip order = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/Shop/upgrade_build.wav");
+        if (order != null) SetRef(ui, "orderSound", order);
         foreach (string clip in new[] { "open", "page", "buy", "close" })
         {
             AudioClip c = null;
@@ -1046,6 +1112,35 @@ public static class ShopContentBuilder
 
         book.SetActive(false);
         SavePrefab(canvasGo, LedgerPrefabPath);
+    }
+
+    // a tab heading written on the page, with a pen line under it when it is the open one
+    private static Button Tab(string name, Transform page, string text, float x0, float x1, Color ink, TMP_FontAsset font,
+        out TextMeshProUGUI label, out GameObject mark, Color markInk)
+    {
+        GameObject go = Ui(name, page);
+        Place((RectTransform)go.transform, x0, 0.84f, x1, 0.895f);
+        Image hit = go.AddComponent<Image>();
+        hit.color = new Color(0f, 0f, 0f, 0f);
+        Button button = go.AddComponent<Button>();
+        button.targetGraphic = hit;
+        ColorBlock colors = button.colors;
+        colors.highlightedColor = new Color(1f, 1f, 1f, 0.06f);
+        button.colors = colors;
+
+        label = Text("Label", go.transform, text, 30f, ink, TextAlignmentOptions.BottomLeft, font);
+        Stretch(label.gameObject);
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+
+        Image line = Ui("Mark", go.transform).AddComponent<Image>();
+        line.color = markInk;
+        line.raycastTarget = false;
+        line.rectTransform.anchorMin = new Vector2(0f, 0f);
+        line.rectTransform.anchorMax = new Vector2(0.92f, 0f);
+        line.rectTransform.offsetMin = new Vector2(0f, -3f);
+        line.rectTransform.offsetMax = new Vector2(0f, 0f);
+        mark = line.gameObject;
+        return button;
     }
 
     private static LedgerEntryView BuildEntryTemplate(RectTransform list, Color ink, TMP_FontAsset header)

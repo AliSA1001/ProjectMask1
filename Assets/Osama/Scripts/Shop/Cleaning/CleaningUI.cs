@@ -14,14 +14,21 @@ public class CleaningUI : MinigameScreen
     [Tooltip("follows the mouse, shows the tool in hand")]
     [SerializeField] private Image cursor;
 
-    public void SetProgress(float clean, float needed)
+    // share = how far towards spotless (fills the bar), percent = the 10% step the price uses, worth = "x1.3"
+    private int shownPercent = -1;
+    private float pop;
+
+    public void SetProgress(float share, int percent, string worth)
     {
+        if (percent > shownPercent && shownPercent >= 0) pop = 1f;
+        if (percent < shownPercent || shownPercent < 0) pop = 0f;
+        shownPercent = percent;
         if (progressFill != null)
         {
-            progressFill.fillAmount = Mathf.Clamp01(clean);
-            progressFill.color = clean >= needed ? new Color(0.36f, 0.55f, 0.3f) : new Color(0.62f, 0.5f, 0.3f);
+            progressFill.fillAmount = Mathf.Clamp01(share);
+            progressFill.color = Color.Lerp(new Color(0.62f, 0.5f, 0.3f), new Color(0.36f, 0.55f, 0.3f), Mathf.Clamp01(share));
         }
-        if (progressText != null) progressText.text = Mathf.FloorToInt(Mathf.Clamp01(clean) * 100f) + "% CLEAN";
+        if (progressText != null) progressText.text = percent + "% CLEAN    " + (worth ?? "").ToUpperInvariant();
     }
 
     public void SetTools(CleaningSettingsSO.Tool[] tools, int selected)
@@ -58,6 +65,20 @@ public class CleaningUI : MinigameScreen
         // a little wobble while scrubbing so it feels like elbow grease
         float wobble = scrubbing ? Mathf.Sin(Time.unscaledTime * 38f) * 6f : 0f;
         cursor.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -25f + wobble);
+    }
+
+    private void Update()
+    {
+        if (progressText == null) return;
+        if (pop > 0f) pop = Mathf.Max(0f, pop - Time.unscaledDeltaTime * 3.5f);
+        progressText.rectTransform.localScale = Vector3.one * (1f + 0.28f * pop * pop);
+    }
+
+    public override void Show(string title, string info, string hint)
+    {
+        shownPercent = -1;
+        pop = 0f;
+        base.Show(title, info, hint);
     }
 
     public override void Hide()

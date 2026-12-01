@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2763a16b904e2514c8c581c408c7d4d6, type: 3}
+  m_Name: MessSettings
+  m_EditorClassIdentifier: Assembly-CSharp::MessSettingsSO
+  kinds:
+  - kind: 0
+    label: Dusty floor
+    verb: Sweep
+    tool: 0
+    cleanSeconds: 2.6
+    weight: 1
+    loop: {fileID: 8300000, guid: 704e69f477056c04096b9712c572cd34, type: 3}
+    loopVolume: 0.6
+    bits: []
+    bitEvery: 0.6
+    puff: {r: 0.55, g: 0.5, b: 0.44, a: 0.55}
+    regrowPerDay: {x: 0.15, y: 0.35}
+  - kind: 1
+    label: Cobweb
+    verb: Brush away
+    tool: 0
+    cleanSeconds: 1.4
+    weight: 0.8
+    loop: {fileID: 8300000, guid: 704e69f477056c04096b9712c572cd34, type: 3}
+    loopVolume: 0.6
+    bits:
+    - {fileID: 8300000, guid: 9c153cffadc6aca4b880ea0d97b14646, type: 3}
+    bitEvery: 0.9
+    puff: {r: 0.55, g: 0.5, b: 0.44, a: 0.55}
+    regrowPerDay: {x: 0.15, y: 0.35}
+  - kind: 2
+    label: Rubbish
+    verb: Pick up
+    tool: 2
+    cleanSeconds: 1.8
+    weight: 1.2
+    loop: {fileID: 0}
+    loopVolume: 0.6
+    bits:
+    - {fileID: 8300000, guid: c8295199792a70c4da50aed942c476af, type: 3}
+    bitEvery: 0.6
+    puff: {r: 0.55, g: 0.5, b: 0.44, a: 0.55}
+    regrowPerDay: {x: 0.15, y: 0.35}
+  - kind: 3
+    label: Stain
+    verb: Scrub
+    tool: 1
+    cleanSeconds: 3.2
+    weight: 0.7
+    loop: {fileID: 8300000, guid: 49559f29a0753574db600d60279d92e1, type: 3}
+    loopVolume: 0.6
+    bits: []
+    bitEvery: 0.6
+    puff: {r: 0.55, g: 0.5, b: 0.44, a: 0.55}
+    regrowPerDay: {x: 0.15, y: 0.35}
+  - kind: 4
+    label: Grimy window
+    verb: Wipe
+    tool: 1
+    cleanSeconds: 2.8
+    weight: 1
+    loop: {fileID: 8300000, guid: 49559f29a0753574db600d60279d92e1, type: 3}
+    loopVolume: 0.6
+    bits: []
+    bitEvery: 0.6
+    puff: {r: 0.55, g: 0.5, b: 0.44, a: 0.55}
+    regrowPerDay: {x: 0.15, y: 0.35}
+  - kind: 5
+    label: Muddy footprints
+    verb: Sweep
+    tool: 0
+    cleanSeconds: 1.6
+    weight: 0.6
+    loop: {fileID: 8300000, guid: 704e69f477056c04096b9712c572cd34, type: 3}
+    loopVolume: 0.6
+    bits: []
+    bitEvery: 0.6
+    puff: {r: 0.55, g: 0.5, b: 0.44, a: 0.55}
+    regrowPerDay: {x: 0.15, y: 0.35}
+  doneSound: {fileID: 8300000, guid: 4a79732c35ccc5d43a13878e2c574e33, type: 3}
+  doneVolume: 0.45
+  puffSound: {fileID: 8300000, guid: 81ac5c884f3f28641b6c2d10e93cebdd, type: 3}
+  reach: 2.4
+  trafficChance: 0.35
+  trafficAmount: 0.35

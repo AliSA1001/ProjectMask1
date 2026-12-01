@@ -100,6 +100,9 @@ public static class ShopTestSceneBuilder
 
         // rarities, conditions, the shelf and its four looks, the ledger. Goes first because it saves
         // and reimports a lot, and everything below reads those assets fresh from disk anyway
+        // the building, its furniture, the mess, lamps, upgrades, sounds and the day/night data.
+        // First, because the ledger below uses its star pictures
+        ShopWorldBuilder.BuildAssets();
         ShopContentBuilder.BuildAll();
         MinigameBuilder.BuildAll();
 
@@ -181,7 +184,7 @@ public static class ShopTestSceneBuilder
     {
         Materials m = new Materials
         {
-            grass = MakeMaterial("Grass", new Color(0.36f, 0.48f, 0.28f)),
+            grass = MakeMaterial("Grass", new Color(0.29f, 0.31f, 0.19f)), // dry, tired grass, not lawn green
             floor = MakeMaterial("ShopFloor", new Color(0.42f, 0.32f, 0.22f)),
             wall = MakeMaterial("ShopWall", new Color(0.60f, 0.56f, 0.50f)),
             wood = MakeMaterial("ShelfWood", new Color(0.55f, 0.40f, 0.25f)),
@@ -191,7 +194,7 @@ public static class ShopTestSceneBuilder
             mask = MakeMaterial("CustomerMask", new Color(0.90f, 0.90f, 0.85f)),
             lamp = MakeMaterial("Lamp", new Color(1f, 0.95f, 0.8f), 0.5f, new Color(1f, 0.85f, 0.55f) * 2f),
             window = MakeMaterial("Window", new Color(0.12f, 0.16f, 0.22f), 0.9f),
-            leaves = MakeMaterial("Leaves", new Color(0.18f, 0.35f, 0.16f)),
+            leaves = MakeMaterial("Leaves", new Color(0.15f, 0.2f, 0.12f)),
             rock = MakeMaterial("Rock", new Color(0.36f, 0.36f, 0.37f), 0.2f),
             bed = MakeMaterial("Bed", new Color(0.45f, 0.12f, 0.12f)),
         };
@@ -265,6 +268,7 @@ public static class ShopTestSceneBuilder
             // which maker's stamp the appraisal desk expects, and how often the night brings a forgery
             so.hallmark = MinigameBuilder.Hallmark(def.tier >= 3 ? "Crown" : def.category == ProductCategory.Medicine ? "Serpent" : "Sun");
             so.fakeChance = def.tier >= 3 ? 0.4f : def.tier >= 1 ? 0.25f : 0.1f;
+            ShopWorldBuilder.SoundOf(so);
             EditorUtility.SetDirty(so);
             list.Add(so);
         }
@@ -289,6 +293,7 @@ public static class ShopTestSceneBuilder
         s.defaultRarity = ShopContentBuilder.Rarity(0);
         s.defaultCondition = ShopContentBuilder.Condition(2);
         s.appraisal = MinigameBuilder.AppraisalSettings;
+        s.itemSounds = ShopWorldBuilder.ItemSounds;
         EditorUtility.SetDirty(s);
         return s;
     }
@@ -332,6 +337,8 @@ public static class ShopTestSceneBuilder
         villager.haggleChance = 0.45f;
         villager.maxPay = new Vector2(0.95f, 1.25f);
         villager.hagglePatienceBonus = 0;
+        villager.lightFootsteps = true;
+        villager.voicePitch = 1.06f;
         EditorUtility.SetDirty(villager);
         list.Add(villager);
 
@@ -350,6 +357,8 @@ public static class ShopTestSceneBuilder
         stranger.haggleChance = 0.7f;
         stranger.maxPay = new Vector2(0.85f, 1.45f);
         stranger.hagglePatienceBonus = -1;
+        stranger.lightFootsteps = false;
+        stranger.voicePitch = 0.9f;
         EditorUtility.SetDirty(stranger);
         list.Add(stranger);
 
@@ -370,6 +379,8 @@ public static class ShopTestSceneBuilder
         oldMan.haggleChance = 0.3f;
         oldMan.maxPay = new Vector2(1.1f, 1.6f);
         oldMan.hagglePatienceBonus = 2;
+        oldMan.lightFootsteps = false;
+        oldMan.voicePitch = 0.84f;
         EditorUtility.SetDirty(oldMan);
         list.Add(oldMan);
 
@@ -424,6 +435,8 @@ public static class ShopTestSceneBuilder
         go.AddComponent<NavMeshCustomerMover>();
         Customer customer = go.AddComponent<Customer>();
         go.AddComponent<HaggleOffer>();
+        CustomerAudio voice = go.AddComponent<CustomerAudio>();
+        SetRef(voice, "sounds", AssetDatabase.LoadAssetAtPath<CustomerSoundsSO>(ShopWorldBuilder.CustomerSoundsPath));
         SetRef(customer, "handPoint", hand.transform);
         SetRef(customer, "visualRoot", visual.transform);
         SetRef(customer, "bodyRenderer", body.GetComponent<Renderer>());
@@ -452,6 +465,7 @@ public static class ShopTestSceneBuilder
 
         CheckoutCounter counter = go.AddComponent<CheckoutCounter>();
         SetRefArray(counter, "queuePoints", queue);
+        ShopWorldBuilder.DressCounter(go);
 
         return SavePrefab(go, PrefabDir + "/CheckoutCounter.prefab");
     }
@@ -835,6 +849,7 @@ public static class ShopTestSceneBuilder
         SetRef(interaction, "playerCamera", cam);
 
         if (player.GetComponent<PlayerCarry>() == null) player.AddComponent<PlayerCarry>();
+        ShopWorldBuilder.DressPlayer(player);
 
         RemoveGun(player);
 
@@ -1009,6 +1024,12 @@ public static class ShopTestSceneBuilder
         // the player brings his own camera
         Camera defaultCam = Object.FindFirstObjectByType<Camera>();
         if (defaultCam != null) Object.DestroyImmediate(defaultCam.gameObject);
+        // the default directional light becomes the sun (and the moon at night)
+        Light sun = null;
+        foreach (Light l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            if (l.type == LightType.Directional) sun = l;
+        bool world = ShopWorldBuilder.HasBuilding;
+        ShopWorldBuilder.Built built = null;
 
         // ---- environment, everything under here gets baked into the navmesh ----
         GameObject env = new GameObject("Environment");
@@ -1017,12 +1038,20 @@ public static class ShopTestSceneBuilder
         ground.name = "Ground";
         ground.transform.SetParent(env.transform, false);
         ground.transform.localScale = new Vector3(8f, 1f, 8f);
+        if (ShopWorldBuilder.HasBuilding) ground.transform.localPosition = new Vector3(0f, -0.03f, 0f);
         ground.GetComponent<Renderer>().sharedMaterial = mats.grass;
         SetTag(ground, "Grass");
 
-        // 12 x 10 room, door in the middle of the front wall (-z side)
-        GameObject building = new GameObject("ShopBuilding");
+        if (world)
+        {
+            built = ShopWorldBuilder.BuildInScene(env.transform);
+        }
+
+        // 12 x 10 room, door in the middle of the front wall (-z side). Only when the Blender building is missing
+        GameObject building = new GameObject(world ? "OldBoxes" : "ShopBuilding");
         building.transform.SetParent(env.transform, false);
+        if (!world)
+        {
         Box(building, "Floor", new Vector3(0f, 0.01f, 1f), new Vector3(12f, 0.02f, 10f), mats.floor, "Wood");
         Box(building, "WallBack", new Vector3(0f, 1.5f, 6f), new Vector3(12.2f, 3f, 0.2f), mats.wall);
         // left wall has a doorway through to the storeroom, z 4 to 5.2
@@ -1038,6 +1067,7 @@ public static class ShopTestSceneBuilder
         Box(building, "WindowLeft", new Vector3(-3.6f, 1.7f, -4.11f), new Vector3(1.8f, 1.1f, 0.02f), mats.window);
         Box(building, "WindowRight", new Vector3(3.6f, 1.7f, -4.11f), new Vector3(1.8f, 1.1f, 0.02f), mats.window);
         Box(building, "Porch", new Vector3(0f, 0.02f, -4.9f), new Vector3(3.2f, 0.04f, 1.6f), mats.darkWood);
+        }
 
         // some trees and rocks so the outside isn't a bare plane. Trunks and rocks block the navmesh, fine
         GameObject nature = new GameObject("Nature");
@@ -1064,6 +1094,8 @@ public static class ShopTestSceneBuilder
             rock.GetComponent<Renderer>().sharedMaterial = mats.rock;
         }
 
+        if (!world)
+        {
         // a few warm ceiling lights since the roof blocks the sun
         GameObject lights = new GameObject("Lights");
         lights.transform.SetParent(building.transform, false);
@@ -1105,18 +1137,47 @@ public static class ShopTestSceneBuilder
         Box(bed, "Mattress", new Vector3(0f, 0.15f, 0f), new Vector3(1.0f, 0.3f, 2.0f), mats.bed);
         Box(bed, "Pillow", new Vector3(0f, 0.36f, 0.7f), new Vector3(0.6f, 0.12f, 0.4f), mats.mask);
         bed.AddComponent<SleepSpot>();
+        }
+        else
+        {
+            Object.DestroyImmediate(building);
+            // the floors of the real building are wood for Ali's footsteps
+            foreach (Transform t in built.root.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("Floor_") || t.name == "Porch_Deck") SetTag(t.gameObject, "Wood");
+            // sleep in the cot in the storeroom
+            if (built.bedPoint != null) built.bedPoint.gameObject.AddComponent<SleepSpot>();
+        }
 
         // ---- shelf spots. Owned ones put their shelf up on Start, the rest wait in the ledger.
         // kept out of Environment on purpose: shelves cut themselves out of the navmesh at runtime,
         // so one bought in the middle of a day still blocks the customers properly
         GameObject spotRoot = new GameObject("ShelfSpots");
-        MakeSpot(spotRoot, "Back wall, left", new Vector3(-3.5f, 0f, 5.6f), Quaternion.identity, true);
-        MakeSpot(spotRoot, "Back wall, middle", new Vector3(0f, 0f, 5.6f), Quaternion.identity, true);
-        MakeSpot(spotRoot, "Back wall, right", new Vector3(3.5f, 0f, 5.6f), Quaternion.identity, false);
-        MakeSpot(spotRoot, "Left wall, front", new Vector3(-5.6f, 0f, 0.5f), Quaternion.Euler(0f, -90f, 0f), false);
-        MakeSpot(spotRoot, "Left wall, back", new Vector3(-5.6f, 0f, 2.5f), Quaternion.Euler(0f, -90f, 0f), false);
+        if (world)
+        {
+            // the doorway to the storeroom is in the middle of the back wall, so one shelf each side of it
+            MakeSpot(spotRoot, "Back wall, left", new Vector3(-3.6f, 0f, 5.6f), Quaternion.identity, true);
+            MakeSpot(spotRoot, "Back wall, right", new Vector3(3.6f, 0f, 5.6f), Quaternion.identity, true);
+            MakeSpot(spotRoot, "Left wall, front", new Vector3(-5.6f, 0f, 0.5f), Quaternion.Euler(0f, -90f, 0f), false);
+            MakeSpot(spotRoot, "Left wall, back", new Vector3(-5.6f, 0f, 2.5f), Quaternion.Euler(0f, -90f, 0f), false);
+            MakeSpot(spotRoot, "Right wall, back", new Vector3(5.6f, 0f, 3.75f), Quaternion.Euler(0f, 90f, 0f), false);
 
-        BuildStoreroom(env, mats);
+            if (ShopContentBuilder.LedgerBookPrefab != null && built.deskTop != null)
+            {
+                GameObject book = (GameObject)PrefabUtility.InstantiatePrefab(ShopContentBuilder.LedgerBookPrefab);
+                book.transform.SetParent(built.root.transform, false);
+                book.transform.position = built.deskTop.position + Vector3.up * 0.025f;
+                book.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // pages towards the doorway
+            }
+        }
+        else
+        {
+            MakeSpot(spotRoot, "Back wall, left", new Vector3(-3.5f, 0f, 5.6f), Quaternion.identity, true);
+            MakeSpot(spotRoot, "Back wall, middle", new Vector3(0f, 0f, 5.6f), Quaternion.identity, true);
+            MakeSpot(spotRoot, "Back wall, right", new Vector3(3.5f, 0f, 5.6f), Quaternion.identity, false);
+            MakeSpot(spotRoot, "Left wall, front", new Vector3(-5.6f, 0f, 0.5f), Quaternion.Euler(0f, -90f, 0f), false);
+            MakeSpot(spotRoot, "Left wall, back", new Vector3(-5.6f, 0f, 2.5f), Quaternion.Euler(0f, -90f, 0f), false);
+            BuildStoreroom(env, mats);
+        }
 
         // counter on the right, the line forms along the room towards the door
         GameObject checkoutGo = Place(checkoutPrefab, env.transform, new Vector3(4.3f, 0f, 0f), Quaternion.Euler(0f, 90f, 0f));
@@ -1193,7 +1254,11 @@ public static class ShopTestSceneBuilder
         // ---- mini-games ----
         MinigameBuilder.FillLoot(products, new[] { 3f, 3f, 2f, 1.2f, 2f, 0.8f, 0.25f });
         if (MinigameBuilder.BenchPrefab != null)
-            Place(MinigameBuilder.BenchPrefab, env.transform, new Vector3(-7.55f, 0f, 5.55f), Quaternion.identity);
+        {
+            // the workbench lives in the storeroom, against its left wall
+            if (world) Place(MinigameBuilder.BenchPrefab, env.transform, new Vector3(-5.45f, 0f, 8.2f), Quaternion.Euler(0f, -90f, 0f));
+            else Place(MinigameBuilder.BenchPrefab, env.transform, new Vector3(-7.55f, 0f, 5.55f), Quaternion.identity);
+        }
         if (MinigameBuilder.DeskPrefab != null)
             Place(MinigameBuilder.DeskPrefab, env.transform, new Vector3(5.25f, 0f, -2.7f), Quaternion.Euler(0f, 90f, 0f)); // front (-Z) faces into the room
         if (MinigameBuilder.LockboxPrefab != null)
@@ -1207,6 +1272,12 @@ public static class ShopTestSceneBuilder
         // ---- the ledger: full screen book, opened from the LedgerBook in the storeroom ----
         if (ShopContentBuilder.LedgerPrefab != null)
             PrefabUtility.InstantiatePrefab(ShopContentBuilder.LedgerPrefab);
+
+        if (world)
+        {
+            ShopWorldBuilder.AddSystems(sun, built.windows);
+            ShopWorldBuilder.SaveBuildingPrefab(built.root);
+        }
 
         // ---- navmesh ----
         NavMeshSurface surface = env.AddComponent<NavMeshSurface>();
@@ -1317,12 +1388,16 @@ public static class ShopTestSceneBuilder
         prompt.rectTransform.offsetMin = new Vector2(16f, 8f);
         prompt.rectTransform.offsetMax = new Vector2(-16f, -8f);
 
+        // what fades out while a station (bench, appraisal desk, lockbox) has the screen
+        List<Object> walkingHud = new List<Object>();
+
         // day / time clock top-left, money right under it
         if (hudPrefab != null)
         {
             GameObject hudGo = (GameObject)PrefabUtility.InstantiatePrefab(hudPrefab);
             hudGo.transform.SetParent(canvasGo.transform, false);
             hudGo.GetComponent<RectTransform>().anchoredPosition = new Vector2(24f, -24f);
+            walkingHud.Add(hudGo);
         }
 
         // money sits under the plank, to the right of the medallion
@@ -1337,14 +1412,88 @@ public static class ShopTestSceneBuilder
         TextMeshProUGUI carry = MakeUiText(canvasGo.transform, "CarryText", 26f, TextAlignmentOptions.BottomRight);
         ShopType(carry, false);
         Anchor(carry.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 24f), new Vector2(800f, 80f));
+        walkingHud.Add(money.gameObject);
+        walkingHud.Add(carry.gameObject);
 
         InteractionPromptUI promptUi = canvasGo.AddComponent<InteractionPromptUI>();
         SetRef(promptUi, "panel", panel);
         SetRef(promptUi, "promptText", prompt);
 
+        // a ring around the crosshair that fills while you hold E on dirt
+        Sprite ringSprite = ShopWorldBuilder.Sprite("hold_ring");
+        if (ringSprite != null)
+        {
+            Image ringBack = new GameObject("HoldRingBack", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            ringBack.transform.SetParent(canvasGo.transform, false);
+            Anchor(ringBack.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54f, 54f));
+            ringBack.sprite = ringSprite;
+            ringBack.color = new Color(1f, 1f, 1f, 0.18f);
+            ringBack.raycastTarget = false;
+
+            Image ring = new GameObject("HoldRing", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            ring.transform.SetParent(canvasGo.transform, false);
+            Anchor(ring.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54f, 54f));
+            ring.sprite = ringSprite;
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillClockwise = true;
+            ring.color = new Color(0.95f, 0.85f, 0.6f, 0.95f);
+            ring.raycastTarget = false;
+            ring.gameObject.SetActive(false);
+            ringBack.gameObject.SetActive(false);
+            SetRef(promptUi, "holdRing", ring);
+            SetRef(promptUi, "holdRingBack", ringBack);
+        }
+
         ShopHUD hud = canvasGo.AddComponent<ShopHUD>();
         SetRef(hud, "moneyText", money);
         SetRef(hud, "carryText", carry);
+
+        // the shop's name in the village: five stars under the money, the title next to them
+        Sprite starFull = ShopWorldBuilder.Sprite("star_gilt_full");
+        Sprite starEmpty = ShopWorldBuilder.Sprite("star_gilt_empty");
+        if (starFull != null)
+        {
+            Image[] fills = new Image[5];
+            for (int i = 0; i < 5; i++)
+            {
+                Image back = new GameObject("Star" + i, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                back.transform.SetParent(canvasGo.transform, false);
+                Anchor(back.rectTransform, new Vector2(0f, 1f), new Vector2(184f + i * 34f, -246f), new Vector2(30f, 30f));
+                back.sprite = starEmpty;
+                back.raycastTarget = false;
+
+                Image fill = new GameObject("Fill", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                fill.transform.SetParent(back.transform, false);
+                fill.rectTransform.anchorMin = Vector2.zero;
+                fill.rectTransform.anchorMax = Vector2.one;
+                fill.rectTransform.offsetMin = Vector2.zero;
+                fill.rectTransform.offsetMax = Vector2.zero;
+                fill.sprite = starFull;
+                fill.type = Image.Type.Filled;
+                fill.fillMethod = Image.FillMethod.Horizontal;
+                fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+                fill.raycastTarget = false;
+                fills[i] = fill;
+                walkingHud.Add(back.gameObject);
+            }
+            SetRefArray(hud, "starFills", fills);
+
+            TextMeshProUGUI title = MakeUiText(canvasGo.transform, "ReputationTitle", 22f, TextAlignmentOptions.MidlineLeft);
+            ShopType(title, true);
+            Anchor(title.rectTransform, new Vector2(0f, 1f), new Vector2(184f + 5 * 34f + 10f, -246f), new Vector2(360f, 34f));
+            title.color = new Color(0.86f, 0.76f, 0.56f);
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            SetRef(hud, "reputationTitle", title);
+            walkingHud.Add(title.gameObject);
+        }
+
+        TextMeshProUGUI notice = MakeUiText(canvasGo.transform, "NoticeText", 28f, TextAlignmentOptions.Top);
+        ShopType(notice, true);
+        Anchor(notice.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -146f), new Vector2(1100f, 50f));
+        notice.textWrappingMode = TextWrappingModes.NoWrap;
+        SetRef(hud, "noticeText", notice);
 
         TextMeshProUGUI state = MakeUiText(canvasGo.transform, "ShopStateText", 30f, TextAlignmentOptions.TopRight);
         ShopType(state, true);
@@ -1354,6 +1503,7 @@ public static class ShopTestSceneBuilder
         state.color = new Color(0.93f, 0.82f, 0.60f);
         state.textWrappingMode = TextWrappingModes.NoWrap;
         SetRef(hud, "shopStateText", state);
+        walkingHud.Add(state.gameObject);
 
         TextMeshProUGUI sale = MakeUiText(canvasGo.transform, "SaleText", 34f, TextAlignmentOptions.Top);
         ShopType(sale, true);
@@ -1363,9 +1513,11 @@ public static class ShopTestSceneBuilder
 
         TextMeshProUGUI hint = MakeUiText(canvasGo.transform, "ControlsHint", 18f, TextAlignmentOptions.Top);
         ShopType(hint, false);
-        Anchor(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(700f, 40f));
+        Anchor(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(1100f, 40f));
         hint.color = new Color(1f, 1f, 1f, 0.5f);
-        hint.text = "WASD move   |   Mouse look   |   E interact   |   Shift run   |   C crouch";
+        hint.text = "WASD move   |   Mouse look   |   E interact (hold E to clean)   |   Shift run   |   C crouch";
+        walkingHud.Add(hint.gameObject);
+        SetRefArray(hud, "hideAtStations", walkingHud.ToArray());
 
         // the dealer's lines, the round result and the pick hint. Hidden until the player starts a round
         if (cupGame != null) CupGameBuilder.BuildUi(canvasGo.transform, cupGame, hudFont, hudTextMaterial);

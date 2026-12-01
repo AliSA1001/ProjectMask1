@@ -26,6 +26,13 @@ public class RaritySO : ScriptableObject
     [Tooltip("material for the face of the little price card on the shelf (the tag art on card stock)")]
     public Material priceCardMaterial;
 
+    [Header("Finding one")]
+    [Tooltip("plays on top of the normal pick up sound. Empty for the everyday rarities")]
+    public AudioClip pickupSting;
+    [Range(0f, 1f)] public float stingVolume = 0.8f;
+    [Tooltip("a burst of glitter in the rarity colour when picked up")]
+    public bool sparkle;
+
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
 
     // for TMP rich text, "<color=" + ColorTag + ">Rare</color>"

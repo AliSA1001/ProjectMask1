@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd350073c719d348aef8cc9cafc26a5, type: 3}
+  m_Name: AmbienceSounds
+  m_EditorClassIdentifier: Assembly-CSharp::AmbienceSoundsSO
+  morning: {fileID: 8300000, guid: 009cfe8d5cb9af94cad7c055a1b58806, type: 3}
+  day: {fileID: 8300000, guid: ef3486e2cd5da874cb5096678c347bf9, type: 3}
+  evening: {fileID: 8300000, guid: 90a2ffe85aa04d24e8d1027062b1366e, type: 3}
+  night: {fileID: 8300000, guid: d6af21facb1cd9646ae7e6c67ca206d3, type: 3}
+  outsideVolume: 0.5
+  crossfadeHours: 0.75
+  dawnCall: {fileID: 8300000, guid: 37ceabe874499c2439e6db19d608ad7f, type: 3}
+  dawnHour: 6.2
+  dawnVolume: 0.65
+  inside: {fileID: 8300000, guid: 01a2253e7024faa4389f64721134d08b, type: 3}
+  insideVolume: 0.35
+  outsideThroughWalls: 0.45
+  wallCutoff: 1100
+  spots:
+  - name: Crow
+    clips:
+    - {fileID: 8300000, guid: e8d9fca4218ad7c4bbc2d67cf030ddd0, type: 3}
+    volume: 0.55
+    every: {x: 30, y: 80}
+    morning: 1
+    day: 1
+    evening: 1
+    night: 0
+    whenInside: 1
+    whenOutside: 1
+    onlyWhenDirtierThan: 0
+    fromInsideTheShop: 0
+    distance: 18
+  - name: Owl
+    clips:
+    - {fileID: 8300000, guid: f64330baea53cda459699a3b5d3b4f1a, type: 3}
+    volume: 0.6
+    every: {x: 35, y: 90}
+    morning: 0
+    day: 0
+    evening: 1
+    night: 1
+    whenInside: 1
+    whenOutside: 1
+    onlyWhenDirtierThan: 0
+    fromInsideTheShop: 0
+    distance: 20
+  - name: Wind on the shutters
+    clips:
+    - {fileID: 8300000, guid: a458a035ddb0e02438ee59862b98cb84, type: 3}
+    volume: 0.5
+    every: {x: 40, y: 110}
+    morning: 0
+    day: 0
+    evening: 1
+    night: 1
+    whenInside: 1
+    whenOutside: 1
+    onlyWhenDirtierThan: 0
+    fromInsideTheShop: 0
+    distance: 8
+  - name: Floor creak
+    clips:
+    - {fileID: 8300000, guid: 80dcd7d43181d1b4ca1aec15ff918b18, type: 3}
+    volume: 0.4
+    every: {x: 25, y: 70}
+    morning: 1
+    day: 1
+    evening: 1
+    night: 1
+    whenInside: 1
+    whenOutside: 0
+    onlyWhenDirtierThan: 0
+    fromInsideTheShop: 1
+    distance: 6
+  - name: Beam creak
+    clips:
+    - {fileID: 8300000, guid: 3ec7918caeb6d3148bb3e2cb5f516c6d, type: 3}
+    volume: 0.45
+    every: {x: 40, y: 120}
+    morning: 1
+    day: 1
+    evening: 1
+    night: 1
+    whenInside: 1
+    whenOutside: 0
+    onlyWhenDirtierThan: 0
+    fromInsideTheShop: 1
+    distance: 8
+  - name: Mice
+    clips:
+    - {fileID: 8300000, guid: 595bb87909b31f047a43b3ce131969e4, type: 3}
+    volume: 0.5
+    every: {x: 20, y: 60}
+    morning: 1
+    day: 1
+    evening: 1
+    night: 1
+    whenInside: 1
+    whenOutside: 0
+    onlyWhenDirtierThan: 0.45
+    fromInsideTheShop: 1
+    distance: 6

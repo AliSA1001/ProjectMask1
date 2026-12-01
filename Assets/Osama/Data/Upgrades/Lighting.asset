@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c2eca5730287d94d8804737f5423314, type: 3}
+  m_Name: Lighting
+  m_EditorClassIdentifier: Assembly-CSharp::ShopUpgradeSO
+  displayName: Lighting
+  description: How the shop is lit, day and night.
+  group: 1
+  order: 0
+  levels:
+  - name: Tallow candles
+    features: 'A few candles in the windows
+
+      Dim, smoky, everything in shadow'
+    cost: 0
+    prestige: 0
+    preview: {fileID: 21300000, guid: 6261dace747d0554dbbe013a0ae24ec6, type: 3}
+  - name: Hanging oil lamps
+    features: 'Four oil lamps under the beams
+
+      You can see what you sell'
+    cost: 80
+    prestige: 3
+    preview: {fileID: 21300000, guid: 340b289fad596f8479272fdbd8032b8a, type: 3}
+  - name: Brass sconces
+    features: 'Brass wall lamps on top of the oil lamps
+
+      Warm light into every
+      corner'
+    cost: 240
+    prestige: 6
+    preview: {fileID: 21300000, guid: 758948c86ddc5d14c924c4dce8420376, type: 3}
+  - name: Chandelier
+    features: 'A six arm chandelier in the middle
+
+      The brightest room in the
+      village'
+    cost: 600
+    prestige: 9
+    preview: {fileID: 21300000, guid: d788bfbce5e58b149a0183d7e9852557, type: 3}
+  clearsMess: 0
+  buildSound: {fileID: 8300000, guid: 395858519c305344dbd727ddd6b4729f, type: 3}

@@ -60,3 +60,10 @@ MonoBehaviour:
   counterStep: 0.4
   coins: {fileID: 8300000, guid: 3f4b1da8bb3237d4f8827f2841967df8, type: 3}
   walkOut: {fileID: 8300000, guid: 44713d40bf1eb4848838f3dcf307b98c, type: 3}
+  priceTick:
+  - {fileID: 8300000, guid: 303a80906406e3c4c80f0f4e7de06628, type: 3}
+  - {fileID: 8300000, guid: eaf657b793d53d341b2e21fb9cf37293, type: 3}
+  - {fileID: 8300000, guid: f67d6ba658a81994a8840d6aa86048a9, type: 3}
+  ask:
+  - {fileID: 8300000, guid: 76a33db35a6c0a7419bc4c4f2a40969c, type: 3}
+  - {fileID: 8300000, guid: ac138db36749baf4bb9029ac499e877f, type: 3}

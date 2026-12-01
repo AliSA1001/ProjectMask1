@@ -33,6 +33,12 @@ public class CustomerTypeSO : ScriptableObject
     [Tooltip("Leave empty for 'anything on the shelves'. Fill it for quest items etc")]
     public ProductSO[] wantedProducts;
 
+    [Header("Sound")]
+    [Tooltip("soft shoes instead of heavy boots on the floorboards")]
+    public bool lightFootsteps;
+    [Tooltip("1 = as recorded. Lower for a deep old voice, higher for a young one")]
+    [Range(0.7f, 1.4f)] public float voicePitch = 1f;
+
     [Header("Look (placeholder until we get real characters)")]
     [Tooltip("Optional. Replaces the capsule on the customer prefab")]
     public GameObject visualPrefab;

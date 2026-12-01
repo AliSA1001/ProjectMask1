@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c2eca5730287d94d8804737f5423314, type: 3}
+  m_Name: Rug
+  m_EditorClassIdentifier: Assembly-CSharp::ShopUpgradeSO
+  displayName: Runner rug
+  description: A long rug down the middle of the shop.
+  group: 3
+  order: 0
+  levels:
+  - name: Bare floor
+    features: 
+    cost: 0
+    prestige: 0
+    preview: {fileID: 0}
+  - name: Persian runner
+    features: 'A long worn runner from the door
+
+      Softens every step'
+    cost: 70
+    prestige: 2
+    preview: {fileID: 21300000, guid: 90985044119548f44a1d41b19ab0a944, type: 3}
+  clearsMess: 0
+  buildSound: {fileID: 8300000, guid: 395858519c305344dbd727ddd6b4729f, type: 3}

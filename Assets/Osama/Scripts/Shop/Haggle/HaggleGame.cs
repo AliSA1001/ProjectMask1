@@ -11,6 +11,16 @@ public class HaggleGame : MinigameScreen
 {
     public static HaggleGame instance { get; private set; }
 
+    public enum Outcome
+    {
+        Pleased,   // they got a price they liked
+        Fair,      // paid up, nothing to talk about
+        WalkedOut  // no sale (the customer reports the storming out itself)
+    }
+
+    // how each haggle ended, the reputation listens to this
+    public static event System.Action<Outcome> Finished;
+
     [SerializeField] private HaggleSettingsSO settings;
 
     [Header("Customer")]
@@ -81,9 +91,11 @@ public class HaggleGame : MinigameScreen
         list = Mathf.Max(1, who.BasketTotal);
 
         Vector2 pay = type != null ? type.maxPay : new Vector2(0.95f, 1.3f);
+        // a shop with a good name gets away with more
+        pay *= ShopReputation.PayMultiplier;
         limit = Mathf.Max(1, Mathf.RoundToInt(list * Random.Range(pay.x, pay.y)));
         offer = Mathf.Clamp(Mathf.RoundToInt(list * Random.Range(settings.openingOffer.x, settings.openingOffer.y)), 1, Mathf.Max(1, limit - 1));
-        patience = Random.Range(settings.patience.x, settings.patience.y + 1) + (type != null ? type.hagglePatienceBonus : 0);
+        patience = Random.Range(settings.patience.x, settings.patience.y + 1) + (type != null ? type.hagglePatienceBonus : 0) + ShopReputation.PatienceBonus;
         ask = list;
 
         playerLock.Lock(true, true);
@@ -117,6 +129,8 @@ public class HaggleGame : MinigameScreen
                 sb.Append("  <color=#").Append(ColorUtility.ToHtmlStringRGB(ink)).Append(">").Append(rarity.DisplayName).Append("</color>");
             }
             if (condition != null) sb.Append("  ").Append(condition.DisplayName);
+            // short and a size down, or a cleaned item's line wraps on the card
+            if (item.IsCleaned) sb.Append(" <size=85%><color=#5d7d48>").Append(item.cleaned >= 100 ? "spotless" : "cleaned " + item.cleaned + "%").Append("</color></size>");
             if (item.IsAppraised) sb.Append("  ").Append(item.appraisal);
             sb.Append("  ").AppendLine(ShopManager.FormatMoney(price));
         }
@@ -147,7 +161,9 @@ public class HaggleGame : MinigameScreen
     {
         if (!playing) return;
         int stepMoney = Mathf.Max(1, Mathf.RoundToInt(list * settings.step));
+        int before = ask;
         ask = Mathf.Max(1, ask + dir * stepMoney);
+        if (ask != before) audioOut.Play(Sfx.Pick(settings.priceTick), 0.6f, dir > 0 ? Random.Range(1.04f, 1.1f) : Random.Range(0.9f, 0.96f));
         Refresh();
     }
 
@@ -168,11 +184,13 @@ public class HaggleGame : MinigameScreen
     private void Ask()
     {
         if (!playing) return;
+        audioOut.Play(Sfx.Pick(settings.ask), 0.7f);
 
         if (ask <= offer || ask <= limit)
         {
             HaggleSettingsSO.Mood mood = ask <= limit * 0.92f ? settings.pleased : settings.calm;
             SetMood(mood, settings.Line(mood, ask));
+            Finished?.Invoke(mood == settings.pleased ? Outcome.Pleased : Outcome.Fair);
             StartCoroutine(Deal(ask));
             return;
         }
@@ -200,6 +218,7 @@ public class HaggleGame : MinigameScreen
     {
         if (!playing) return;
         SetMood(settings.pleased, settings.Line(settings.pleased, offer));
+        Finished?.Invoke(Outcome.Pleased);
         StartCoroutine(Deal(offer));
     }
 
@@ -231,6 +250,7 @@ public class HaggleGame : MinigameScreen
     {
         playing = false;
         SetButtons(false);
+        Finished?.Invoke(Outcome.WalkedOut);
         audioOut.Play(settings.walkOut);
         Stamp("NO SALE", new Color(0.6f, 0.17f, 0.1f));
         if (customer != null) customer.WalkOut();

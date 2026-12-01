@@ -120,7 +120,7 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         {
             GameObject copy = Instantiate(Item.product.displayPrefab, anchor);
             foreach (Collider c in copy.GetComponentsInChildren<Collider>()) c.enabled = false;
-            if (Item.condition != null) Item.condition.ApplyTo(copy);
+            Item.ApplyLook(copy);
             visuals.Add(copy);
         }
 
@@ -137,7 +137,8 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
     // just the price, small, on a card in the rarity's colours. Nothing else on the shelf itself
     private void RefreshCard()
     {
-        if (priceCard != null) priceCard.SetActive(!IsEmpty);
+        bool forSale = Shelf == null || Shelf.ForSale;
+        if (priceCard != null) priceCard.SetActive(!IsEmpty && forSale);
         if (IsEmpty)
         {
             if (priceLabel != null) priceLabel.text = "";
@@ -168,10 +169,12 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         bool holding = carry != null && carry.HasSelected;
 
+        bool storage = Shelf != null && !Shelf.ForSale;
+        string empty = storage ? "Empty rack space" : "Empty slot";
         if (IsEmpty)
         {
-            if (!holding) return "Empty slot";
-            return "Empty slot\n>Place " + ItemLine(carry.Selected);
+            if (!holding) return empty;
+            return empty + "\n>" + (storage ? "Store " : "Place ") + ItemLine(carry.Selected);
         }
 
         string info = ItemLine(Item) + "\n" + (Count > 1 ? Count + " in stock" : "1 in stock") + "   (room for " + Capacity + ")";
@@ -196,6 +199,8 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         string line = item.DisplayName;
         if (rarity != null) line += "  " + rarity.Coloured(rarity.DisplayName);
         if (condition != null) line += "  " + condition.DisplayName;
+        string clean = ShopSettingsSO.CleanLabel(item);
+        if (clean.Length > 0) line += "  " + clean;
         if (item.IsAppraised) line += "  " + item.AppraisalLabel;
         return line + "  " + ShopManager.FormatMoney(price);
     }
@@ -208,11 +213,21 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         // holding something that fits here: put it down (on an empty slot or on top of the stack)
         if (carry.HasSelected && CanAccept(carry.Selected))
         {
-            if (TryPlace(carry.Selected)) carry.TakeSelected();
+            ShopItem placing = carry.Selected;
+            if (TryPlace(placing))
+            {
+                carry.TakeSelected();
+                ItemAudio.Place(placing, anchor.position);
+            }
             return;
         }
 
         // otherwise grab one back, as long as the hands have room
-        if (!IsEmpty && !carry.IsFull) carry.TryAdd(Take());
+        if (!IsEmpty && !carry.IsFull)
+        {
+            ShopItem taken = Take();
+            carry.TryAdd(taken);
+            ItemAudio.Pickup(taken, anchor.position);
+        }
     }
 }

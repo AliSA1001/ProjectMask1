@@ -1578,6 +1578,8 @@ GameObject:
   - component: {fileID: 4075627401895296230}
   - component: {fileID: 1237617793123601948}
   - component: {fileID: 8855094183895192892}
+  - component: {fileID: 1409652528199963536}
+  - component: {fileID: 4578550714635869643}
   m_Layer: 0
   m_Name: ShopPlayer
   m_TagString: Untagged
@@ -1933,6 +1935,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
   capacity: 6
+--- !u!114 &1409652528199963536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4542711408472180423}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 274742cf55b420240a14968bd28f529b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarryAudio
+  fallbackStepTime: 0.5
+--- !u!114 &4578550714635869643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4542711408472180423}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1a1160ba0d353c4fb8ad3b9047ef4d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CleaningHands
+  broomModel: {fileID: 919132149155446097, guid: b8167f1380f97b0458ae026b4b3a881e, type: 3}
+  ragModel: {fileID: 919132149155446097, guid: ebe9881b649eca24eab1f4788a797303, type: 3}
+  strokesPerSecond: 1.4
+  sweepWidth: 0.2
+  handsOffset: {x: 0.18, y: -0.42, z: 0.3}
 --- !u!1 &4548144849261017420
 GameObject:
   m_ObjectHideFlags: 0
@@ -3133,7 +3165,7 @@ MonoBehaviour:
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 1
-  m_Antialiasing: 0
+  m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0

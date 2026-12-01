@@ -32,12 +32,12 @@ MonoBehaviour:
   - displayName: Brush
     icon: {fileID: 21300000, guid: ce28c450204ee3c45834bd3a629c1f88, type: 3}
     radius: 0.04
-    strength: 3.4
+    strength: 9.5
     hardness: 0.6
   - displayName: Rag
     icon: {fileID: 21300000, guid: dee239d668b67aa4f8859c809da57c60, type: 3}
     radius: 0.085
-    strength: 1.5
+    strength: 4.2
     hardness: 0.15
   cleanEnough: 0.85
   dirtResolution: 256
@@ -48,3 +48,6 @@ MonoBehaviour:
   scrubLoop: {fileID: 8300000, guid: 24d72933faac3a248bcc71ce8729109b, type: 3}
   finished: {fileID: 8300000, guid: f648e855deb6e274c9fc6ff482336378, type: 3}
   failed: {fileID: 8300000, guid: 9b866b3c01f3f3e428163c6d40bb3a7f, type: 3}
+  stepChime: {fileID: 8300000, guid: af0db60dc9da7324ab641a93fb51f96c, type: 3}
+  toolSwitch: {fileID: 8300000, guid: e6b5ea7c1c067b4409836d7ef9ba1b97, type: 3}
+  turnLoop: {fileID: 8300000, guid: a8fd3000b19272e47a544d6c9cf5697e, type: 3}

@@ -29,6 +29,17 @@ public class AppraisalUI : MinigameScreen
     protected override void Awake()
     {
         base.Awake();
+        // a mark's name can be longer than the space under its picture: shrink it rather than spill over the next
+        if (noteLabels != null)
+            foreach (TMP_Text label in noteLabels)
+            {
+                if (label == null) continue;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                // one size for every name, so MAKER'S MARK does not come out smaller than INITIALS
+                label.fontSizeMax = Mathf.Min(label.fontSize, 17f);
+                label.fontSizeMin = Mathf.Min(label.fontSize, 12f);
+                label.enableAutoSizing = true;
+            }
         if (genuineButton != null) genuineButton.onClick.AddListener(() => OnVerdict?.Invoke(false));
         if (fakeButton != null) fakeButton.onClick.AddListener(() => OnVerdict?.Invoke(true));
     }
@@ -60,12 +71,38 @@ public class AppraisalUI : MinigameScreen
         }
     }
 
-    public void RevealNote(int index, Sprite mark)
+    // a mark the lens found: its picture in the slot and what it is under it (DATE LETTER, MAKER'S MARK, GLUE...)
+    public void RevealNote(int index, Sprite mark, string markName = "")
     {
         if (noteImages == null || index < 0 || index >= noteImages.Length) return;
         noteImages[index].sprite = mark;
         noteImages[index].enabled = mark != null;
-        if (noteLabels != null && index < noteLabels.Length && noteLabels[index] != null) noteLabels[index].text = "";
+        if (noteLabels != null && index < noteLabels.Length && noteLabels[index] != null)
+        {
+            noteLabels[index].text = markName ?? "";
+            noteLabels[index].color = new Color(0.3f, 0.22f, 0.15f);
+        }
+        if (mark != null)
+        {
+            if (pops == null || pops.Length != noteImages.Length) pops = new float[noteImages.Length];
+            pops[index] = 1f;
+        }
+    }
+
+    private float[] pops;
+
+    private void Update()
+    {
+        if (pops == null || noteImages == null) return;
+        for (int i = 0; i < pops.Length && i < noteImages.Length; i++)
+        {
+            if (noteImages[i] == null) continue;
+            if (pops[i] > 0f) pops[i] = Mathf.Max(0f, pops[i] - Time.unscaledDeltaTime * 3f);
+            // overshoots, then settles: 1.35 -> 0.95 -> 1
+            float t = 1f - pops[i];
+            float s = pops[i] > 0f ? 1f + 0.35f * Mathf.Cos(t * Mathf.PI * 1.5f) * pops[i] : 1f;
+            noteImages[i].transform.parent.localScale = Vector3.one * s;
+        }
     }
 
     // after the verdict: which marks were honest and which gave the forgery away

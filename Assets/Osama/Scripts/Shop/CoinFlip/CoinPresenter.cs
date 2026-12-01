@@ -72,6 +72,7 @@ public class CoinPresenter : MonoBehaviour, ICoinPresenter
         if (mainCameraToHide != null) mainCameraToHide.enabled = false;
         if (coinCamera != null)
         {
+            ViewCamera.MatchLook(coinCamera, mainCameraToHide);
             coinCamera.enabled = true;
             coinCamera.transform.position = CameraSpot();
         }

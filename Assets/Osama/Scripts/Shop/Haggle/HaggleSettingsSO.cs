@@ -40,6 +40,10 @@ public class HaggleSettingsSO : ScriptableObject
     [Header("Sound")]
     public AudioClip coins;
     public AudioClip walkOut;
+    [Tooltip("one click per step of the price, a random one of these")]
+    public AudioClip[] priceTick;
+    [Tooltip("putting your price to them")]
+    public AudioClip[] ask;
 
     public string Line(Mood mood, int offer)
     {

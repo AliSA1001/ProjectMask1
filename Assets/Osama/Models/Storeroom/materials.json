@@ -1,0 +1,744 @@
+{
+ "materials": [
+  {
+   "name": "Barrel_Iron",
+   "albedo": "Barrel_Iron_albedo.jpg",
+   "normal": "Barrel_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.4,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Barrel_Wood",
+   "albedo": "Barrel_Wood_albedo.jpg",
+   "normal": "Barrel_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Broom_Straw",
+   "albedo": "Broom_Straw_albedo.jpg",
+   "normal": "Broom_Straw_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Broom_Wood",
+   "albedo": "Broom_Wood_albedo.jpg",
+   "normal": "Broom_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Bucket_Rag_Cloth",
+   "albedo": "Bucket_Rag_Cloth_albedo.jpg",
+   "normal": "Bucket_Rag_Cloth_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Bucket_Rag_Iron",
+   "albedo": "Bucket_Rag_Iron_albedo.jpg",
+   "normal": "Bucket_Rag_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.55,
+   "smoothness": 0.4,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Bucket_Rag_Water",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.1645,
+    0.1682,
+    0.1458,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.95,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Bucket_Rag_Wood",
+   "albedo": "Bucket_Rag_Wood_albedo.jpg",
+   "normal": "Bucket_Rag_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Chair_Rush",
+   "albedo": "Chair_Rush_albedo.jpg",
+   "normal": "Chair_Rush_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Chair_Wood",
+   "albedo": "Chair_Wood_albedo.jpg",
+   "normal": "Chair_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Cot_Mattress",
+   "albedo": "Cot_Mattress_albedo.jpg",
+   "normal": "Cot_Mattress_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Cot_Pillow",
+   "albedo": "Cot_Pillow_albedo.jpg",
+   "normal": "Cot_Pillow_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Cot_Wood",
+   "albedo": "Cot_Wood_albedo.jpg",
+   "normal": "Cot_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Cot_Wool",
+   "albedo": "Cot_Wool_albedo.jpg",
+   "normal": "Cot_Wool_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Crate_Large_Wood",
+   "albedo": "Crate_Large_Wood_albedo.jpg",
+   "normal": "Crate_Large_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Crate_Open_Straw",
+   "albedo": "Crate_Open_Straw_albedo.jpg",
+   "normal": "Crate_Open_Straw_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Crate_Open_Wood",
+   "albedo": "Crate_Open_Wood_albedo.jpg",
+   "normal": "Crate_Open_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Crate_Small_Wood",
+   "albedo": "Crate_Small_Wood_albedo.jpg",
+   "normal": "Crate_Small_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "DustBunnies_Fluff",
+   "albedo": "DustBunnies_Fluff_albedo.png",
+   "normal": "DustBunnies_Fluff_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": true
+  },
+  {
+   "name": "LedgerDesk_Ink",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.051,
+    0.0627,
+    0.098,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.92,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "LedgerDesk_Inkwell",
+   "albedo": "LedgerDesk_Inkwell_albedo.jpg",
+   "normal": "LedgerDesk_Inkwell_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.75,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "LedgerDesk_Metal",
+   "albedo": "LedgerDesk_Metal_albedo.jpg",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.85,
+   "smoothness": 0.58,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "LedgerDesk_Wood",
+   "albedo": "LedgerDesk_Wood_albedo.jpg",
+   "normal": "LedgerDesk_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Litter_Glass_Glass",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.07,
+    0.14,
+    0.05,
+    0.38
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.95,
+   "emission": null,
+   "transparent": true,
+   "alphaClip": false
+  },
+  {
+   "name": "Litter_Glass_Stain",
+   "albedo": "Litter_Glass_Stain_albedo.png",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.12,
+   "emission": null,
+   "transparent": true,
+   "alphaClip": false
+  },
+  {
+   "name": "Litter_Leaves_Leaf",
+   "albedo": "Litter_Leaves_Leaf_albedo.png",
+   "normal": "Litter_Leaves_Leaf_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.25,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": true
+  },
+  {
+   "name": "Litter_Paper_Paper",
+   "albedo": "Litter_Paper_Paper_albedo.jpg",
+   "normal": "Litter_Paper_Paper_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.15,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Litter_Planks_Wood",
+   "albedo": "Litter_Planks_Wood_albedo.jpg",
+   "normal": "Litter_Planks_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Rag_Cloth",
+   "albedo": "Rag_Cloth_albedo.jpg",
+   "normal": "Rag_Cloth_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sack_Pile_Burlap",
+   "albedo": "Sack_Pile_Burlap_albedo.jpg",
+   "normal": "Sack_Pile_Burlap_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Sack_Single_Burlap",
+   "albedo": "Sack_Single_Burlap_albedo.jpg",
+   "normal": "Sack_Single_Burlap_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.08,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "StorageRack_Wood",
+   "albedo": "StorageRack_Wood_albedo.jpg",
+   "normal": "StorageRack_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Store_Iron",
+   "albedo": "Store_Iron_albedo.jpg",
+   "normal": "Store_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.5,
+   "smoothness": 0.38,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Store_Straw",
+   "albedo": "Store_Straw_albedo.png",
+   "normal": "Store_Straw_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": true
+  },
+  {
+   "name": "Stove_Fire",
+   "albedo": null,
+   "normal": null,
+   "color": [
+    1.0,
+    0.42,
+    0.12,
+    1.0
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "emission": [
+    4.0,
+    1.6,
+    0.4
+   ],
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Stove_Iron",
+   "albedo": "Stove_Iron_albedo.jpg",
+   "normal": "Stove_Iron_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.45,
+   "smoothness": 0.45,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "Stove_Pipe",
+   "albedo": "Stove_Pipe_albedo.jpg",
+   "normal": "Stove_Pipe_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.5,
+   "smoothness": 0.4,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "ToolRack_Wall_Metal",
+   "albedo": "ToolRack_Wall_Metal_albedo.jpg",
+   "normal": "ToolRack_Wall_Metal_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.7,
+   "smoothness": 0.5,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "ToolRack_Wall_Rope",
+   "albedo": "ToolRack_Wall_Rope_albedo.jpg",
+   "normal": "ToolRack_Wall_Rope_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.1,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "ToolRack_Wall_Wood",
+   "albedo": "ToolRack_Wall_Wood_albedo.jpg",
+   "normal": "ToolRack_Wall_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WallShelf_Jars_Glass",
+   "albedo": "WallShelf_Jars_Glass_albedo.png",
+   "normal": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.88,
+   "emission": null,
+   "transparent": true,
+   "alphaClip": false
+  },
+  {
+   "name": "WallShelf_Jars_Stuff",
+   "albedo": "WallShelf_Jars_Stuff_albedo.jpg",
+   "normal": "WallShelf_Jars_Stuff_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WallShelf_Jars_Wood",
+   "albedo": "WallShelf_Jars_Wood_albedo.jpg",
+   "normal": "WallShelf_Jars_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.18,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WashBasin_Enamel",
+   "albedo": "WashBasin_Enamel_albedo.jpg",
+   "normal": "WashBasin_Enamel_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.82,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WashBasin_Towel",
+   "albedo": "WashBasin_Towel_albedo.jpg",
+   "normal": "WashBasin_Towel_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.05,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  },
+  {
+   "name": "WashBasin_Wood",
+   "albedo": "WashBasin_Wood_albedo.jpg",
+   "normal": "WashBasin_Wood_normal.jpg",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "emission": null,
+   "transparent": false,
+   "alphaClip": false
+  }
+ ]
+}

@@ -29,6 +29,12 @@ public class ProductSO : ScriptableObject
     [Tooltip("chance that a looted one is a forgery")]
     [Range(0f, 1f)] public float fakeChance = 0.2f;
 
+    [Header("Sound")]
+    [Tooltip("what it sounds like when picked up, carried and put down (ItemSounds in ShopSettings)")]
+    public ItemSoundKind soundKind = ItemSoundKind.Generic;
+    [Tooltip("there is a little liquid inside, it sloshes in your hands while you walk")]
+    public bool sloshes;
+
     // NOTE: when the inventory (ItemSO) gets merged this is where the two get linked,
     // either add an ItemSO reference here or make ProductSO inherit from ItemSO
 

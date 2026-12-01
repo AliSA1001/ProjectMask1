@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 // what the appraisal desk decided about an item. None = nobody looked at it yet
 public enum Appraisal
@@ -20,13 +21,17 @@ public struct ShopItem
     // hidden truth, only the appraisal desk shows it. The player never sees this flag directly
     public bool fake;
     public Appraisal appraisal;
+    // how much of its grime came off at the cleaning bench, 0 to 100 in steps of 10. 0 = never cleaned.
+    // Every 10% adds 10% to the price, so a spotless item sells for double (ShopSettings.GetSellPrice)
+    public int cleaned;
 
-    public ShopItem(ProductSO product, ConditionSO condition, bool fake = false, Appraisal appraisal = Appraisal.None)
+    public ShopItem(ProductSO product, ConditionSO condition, bool fake = false, Appraisal appraisal = Appraisal.None, int cleaned = 0)
     {
         this.product = product;
         this.condition = condition;
         this.fake = fake;
         this.appraisal = appraisal;
+        this.cleaned = cleaned;
     }
 
     public static readonly ShopItem None = default;
@@ -35,12 +40,48 @@ public struct ShopItem
     public RaritySO Rarity => product != null ? product.rarity : null;
     public string DisplayName => product != null ? product.DisplayName : "";
     public bool IsAppraised => appraisal != Appraisal.None;
+    public bool IsCleaned => cleaned > 0;
+    // the condition the shop prices it with: its own, or the shop's default when it never got one
+    public ConditionSO Condition
+    {
+        get
+        {
+            if (condition != null) return condition;
+            ShopManager shop = ShopManager.instance;
+            return shop != null && shop.Settings != null ? shop.Settings.defaultCondition : null;
+        }
+    }
+    // a pristine item came in without a speck on it: it counts as fully cleaned
+    public bool IsSpotless
+    {
+        get
+        {
+            ConditionSO c = Condition;
+            return cleaned >= 100 || (c != null && !c.CanBeCleaned);
+        }
+    }
+    // 0..1, how much of the cleaning bonus this item has
+    public float CleanFraction => IsSpotless ? 1f : Mathf.Clamp01(cleaned / 100f);
 
     public ShopItem WithCondition(ConditionSO newCondition)
     {
         ShopItem copy = this;
         copy.condition = newCondition;
         return copy;
+    }
+
+    public ShopItem WithCleaned(int percent)
+    {
+        ShopItem copy = this;
+        copy.cleaned = Mathf.Clamp(percent, 0, 100);
+        return copy;
+    }
+
+    // the condition's grime on a spawned model, minus whatever the bench already took off
+    public void ApplyLook(GameObject model)
+    {
+        ConditionSO c = Condition;
+        if (model != null && c != null) c.ApplyTo(model, 1f - CleanFraction);
     }
 
     public ShopItem WithAppraisal(Appraisal result)
@@ -50,11 +91,12 @@ public struct ShopItem
         return copy;
     }
 
-    // same product, same condition, same appraisal stamp. The hidden fake flag is left out on purpose:
+    // same product, same condition, same appraisal stamp, cleaned as far. The hidden fake flag is left out on purpose:
     // if fakes refused to stack the player could spot them for free
     public bool StacksWith(ShopItem other)
     {
-        return product != null && product == other.product && condition == other.condition && appraisal == other.appraisal;
+        return product != null && product == other.product && condition == other.condition && appraisal == other.appraisal
+               && cleaned == other.cleaned;
     }
 
     // "Certified" / "Forgery" / "Doubtful", empty when not appraised
