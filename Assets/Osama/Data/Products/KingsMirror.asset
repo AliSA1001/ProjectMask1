@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductSO
   productName: King's Mirror
   category: 5
-  rarity: 3
+  rarity: {fileID: 11400000, guid: 1a3ff6f0ac0d1d84ebeb3205de7df72a, type: 2}
   basePrice: 100
   icon: {fileID: 0}
   displayPrefab: {fileID: 3056794179921358363, guid: 812e5ed4dba04e346aa31cbb9f7d6d1a, type: 3}

@@ -5,11 +5,14 @@ using UnityEngine;
 public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 {
     [SerializeField] private ProductSO product;
+    [Tooltip("how dirty it is when found. Empty = the default condition from ShopSettings")]
+    [SerializeField] private ConditionSO condition;
     [Tooltip("Optional. If empty the model gets spawned from product.displayPrefab on Start")]
     [SerializeField] private Transform visual;
     [SerializeField] private float minColliderSize = 0.35f; // small stuff is a pain to aim at otherwise
 
     public ProductSO Product => product;
+    public ShopItem Item => new ShopItem(product, condition);
 
     private void Start()
     {
@@ -17,9 +20,10 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         else FitCollider();
     }
 
-    public void SetProduct(ProductSO newProduct)
+    public void SetItem(ShopItem item)
     {
-        product = newProduct;
+        product = item.product;
+        condition = item.condition;
         BuildVisual();
     }
 
@@ -43,6 +47,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 
         // the model's own colliders would block the raycast / fight with ours
         foreach (Collider c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+        if (condition != null) condition.ApplyTo(go);
 
         FitCollider();
     }
@@ -70,8 +75,15 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         if (product == null) return null;
 
-        int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(product) : product.basePrice;
-        string info = $"{product.DisplayName} ({product.category}) - {ShopManager.FormatMoney(price)}";
+        ShopSettingsSO settings = ShopManager.instance != null ? ShopManager.instance.Settings : null;
+        RaritySO rarity = settings != null ? settings.RarityOf(product) : product.rarity;
+        ConditionSO shown = settings != null ? settings.ConditionOf(Item) : condition;
+        int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(Item) : product.basePrice;
+
+        string info = product.DisplayName;
+        if (rarity != null) info += "  " + rarity.Coloured(rarity.DisplayName);
+        if (shown != null) info += "  " + shown.DisplayName;
+        info += "  " + ShopManager.FormatMoney(price);
 
         PlayerCarry carry = PlayerCarry.instance;
         if (carry != null && carry.IsFull) return info + "\nHands full";
@@ -84,7 +96,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || product == null) return;
 
-        if (carry.TryAdd(product))
+        if (carry.TryAdd(Item))
             Destroy(gameObject);
     }
 

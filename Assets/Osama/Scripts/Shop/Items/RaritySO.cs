@@ -1,0 +1,33 @@
+using UnityEngine;
+
+// one asset per rarity: Common, Rare, Epic, Legendary.
+// everything about a tier lives in here, the price it adds and every bit of art that shows it.
+// want a fifth tier one day? make another asset, no code
+[CreateAssetMenu(fileName = "Rarity", menuName = "Shop/Rarity")]
+public class RaritySO : ScriptableObject
+{
+    public string displayName = "Common";
+    [Tooltip("0 for the most common one. Only used to sort and compare tiers")]
+    [Min(0)] public int tier;
+    [Tooltip("the tier colour, for names in menus and the glow on the shelf")]
+    public Color color = Color.white;
+    [Tooltip("how much this tier multiplies the base price")]
+    [Min(0f)] public float priceMultiplier = 1f;
+
+    [Header("Art")]
+    [Tooltip("frame around the item picture in menus")]
+    public Sprite frame;
+    [Tooltip("the little gem that marks the tier")]
+    public Sprite badge;
+    [Tooltip("price tag hanging under the item on the shelf")]
+    public Sprite shelfTag;
+    [Tooltip("colour of the price written on that tag")]
+    public Color tagTextColor = new Color(0.16f, 0.11f, 0.07f);
+
+    public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
+
+    // for TMP rich text, "<color=" + ColorTag + ">Rare</color>"
+    public string ColorTag => "#" + ColorUtility.ToHtmlStringRGB(color);
+
+    public string Coloured(string text) => "<color=" + ColorTag + ">" + text + "</color>";
+}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductSO
   productName: Amethyst
   category: 4
-  rarity: 2
+  rarity: {fileID: 11400000, guid: 93ef98a0b49aeb24a97641b7f354d6cd, type: 2}
   basePrice: 40
   icon: {fileID: 0}
   displayPrefab: {fileID: 551176944874243581, guid: f2fe60cbf1912c544ac680799f69d4f3, type: 3}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductSO
   productName: Pistol Ammo
   category: 2
-  rarity: 0
+  rarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
   basePrice: 12
   icon: {fileID: 0}
   displayPrefab: {fileID: 4253027212275947889, guid: d1916e7eee9f6de45949cb64d4d06ae9, type: 3}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductSO
   productName: Snake Venom
   category: 1
-  rarity: 2
+  rarity: {fileID: 11400000, guid: 93ef98a0b49aeb24a97641b7f354d6cd, type: 2}
   basePrice: 30
   icon: {fileID: 0}
   displayPrefab: {fileID: 2537779178595104184, guid: 62f7cb65adb7c7b419ef78c4a59c0a78, type: 3}

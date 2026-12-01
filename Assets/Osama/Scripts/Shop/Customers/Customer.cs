@@ -32,7 +32,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
 
     public CustomerTypeSO Type => customerType;
     public State CurrentState { get; private set; }
-    public IReadOnlyList<ProductSO> Basket => basket;
+    public IReadOnlyList<ShopItem> Basket => basket;
     public int BasketCount => basket.Count;
     public int BasketTotal { get; private set; }
     public bool Paid { get; private set; }
@@ -46,7 +46,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     private Transform entrancePoint;
     private Transform exitPoint;
 
-    private readonly List<ProductSO> basket = new List<ProductSO>();
+    private readonly List<ShopItem> basket = new List<ShopItem>();
     private ShelfSlot targetSlot;
     private int itemsWanted;
     private int browseTries;
@@ -193,12 +193,12 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         if (targetSlot != null && !targetSlot.IsEmpty)
         {
             int price = targetSlot.Price; // read it before Take() clears it
-            ProductSO product = targetSlot.Take();
-            if (product != null)
+            ShopItem item = targetSlot.Take();
+            if (item.IsValid)
             {
-                basket.Add(product);
+                basket.Add(item);
                 BasketTotal += price;
-                ShowInHand(product);
+                ShowInHand(item);
             }
         }
 
@@ -212,13 +212,14 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         targetSlot = null;
     }
 
-    private void ShowInHand(ProductSO product)
+    private void ShowInHand(ShopItem item)
     {
-        if (handPoint == null || product.displayPrefab == null) return;
+        if (handPoint == null || item.product.displayPrefab == null) return;
 
         if (handVisual != null) Destroy(handVisual);
-        handVisual = Instantiate(product.displayPrefab, handPoint.position, handPoint.rotation, handPoint);
+        handVisual = Instantiate(item.product.displayPrefab, handPoint.position, handPoint.rotation, handPoint);
         foreach (Collider c in handVisual.GetComponentsInChildren<Collider>()) c.enabled = false;
+        if (item.condition != null) item.condition.ApplyTo(handVisual);
     }
 
     // ---------- checkout ----------

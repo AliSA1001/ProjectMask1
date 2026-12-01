@@ -84,15 +84,32 @@ public class ShopHUD : MonoBehaviour
             return;
         }
 
-        // group the same products together: "Old Jar x2, Pistol Ammo"
-        Dictionary<ProductSO, int> counts = new Dictionary<ProductSO, int>();
-        foreach (ProductSO p in carry.Items)
-            counts[p] = counts.TryGetValue(p, out int n) ? n + 1 : 1;
+        // group the same items together: "Old Jar x2, Pistol Ammo". A dirty jar and a clean jar
+        // are different items, they sell for different money, so they get their own entry
+        List<ShopItem> order = new List<ShopItem>();
+        List<int> counts = new List<int>();
+        foreach (ShopItem item in carry.Items)
+        {
+            int at = order.FindIndex(o => o.StacksWith(item));
+            if (at >= 0) counts[at]++;
+            else
+            {
+                order.Add(item);
+                counts.Add(1);
+            }
+        }
 
         List<string> parts = new List<string>();
-        foreach (KeyValuePair<ProductSO, int> kv in counts)
-            parts.Add(kv.Value > 1 ? $"{kv.Key.DisplayName} x{kv.Value}" : kv.Key.DisplayName);
+        for (int i = 0; i < order.Count; i++)
+            parts.Add(counts[i] > 1 ? Name(order[i]) + " x" + counts[i] : Name(order[i]));
 
-        carryText.text = $"Hands ({carry.Count}/{carry.Capacity}): {string.Join(", ", parts)}\nNext to place: {carry.Selected.DisplayName}";
+        carryText.text = $"Hands ({carry.Count}/{carry.Capacity}): {string.Join(", ", parts)}\nNext to place: {Name(carry.Selected)}";
+    }
+
+    // the name in its rarity colour, so a Legendary in your hands stands out
+    private static string Name(ShopItem item)
+    {
+        RaritySO rarity = ShopManager.instance != null ? ShopManager.instance.Settings.RarityOf(item.product) : item.Rarity;
+        return rarity != null ? rarity.Coloured(item.DisplayName) : item.DisplayName;
     }
 }

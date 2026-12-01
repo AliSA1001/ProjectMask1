@@ -31,6 +31,7 @@ public static class ShopTestSceneBuilder
     private const string NavMeshDir = SceneDir + "/ShopTest";
     private const string PlayerActionsPath = "Assets/Ali/playerMapController/Player.inputactions";
     private const string ArtDir = Root + "/Art/HUD";
+    private const string NoticeFontPath = Root + "/Art/Fonts/NoticeArabic SDF.asset";
     private const string AliScenePath = "Assets/Scenes/AliS.unity";
     private const string AliPlayerName = "Player";
 
@@ -44,19 +45,19 @@ public static class ShopTestSceneBuilder
     {
         public string name;
         public ProductCategory category;
-        public ProductRarity rarity;
+        public int tier; // 0 Common, 1 Rare, 2 Epic, 3 Legendary
         public int basePrice;
         public Color color;
         public PrimitiveType shape;
         public Vector3 size;
         public float yaw;
 
-        public ProductDef(string name, ProductCategory category, ProductRarity rarity, int basePrice,
+        public ProductDef(string name, ProductCategory category, int tier, int basePrice,
             Color color, PrimitiveType shape, Vector3 size, float yaw = 0f)
         {
             this.name = name;
             this.category = category;
-            this.rarity = rarity;
+            this.tier = tier;
             this.basePrice = basePrice;
             this.color = color;
             this.shape = shape;
@@ -68,13 +69,13 @@ public static class ShopTestSceneBuilder
     // sample products, a few of them are the quest items from the GDD
     private static readonly ProductDef[] ProductDefs =
     {
-        new ProductDef("Old Jar", ProductCategory.Junk, ProductRarity.Common, 10, new Color(0.72f, 0.48f, 0.30f), PrimitiveType.Cylinder, new Vector3(0.22f, 0.30f, 0.22f)),
-        new ProductDef("Rusty Can", ProductCategory.Junk, ProductRarity.Common, 5, new Color(0.45f, 0.38f, 0.32f), PrimitiveType.Cylinder, new Vector3(0.14f, 0.20f, 0.14f)),
-        new ProductDef("Bandages", ProductCategory.Medicine, ProductRarity.Uncommon, 20, new Color(0.92f, 0.92f, 0.88f), PrimitiveType.Cube, new Vector3(0.25f, 0.12f, 0.18f)),
-        new ProductDef("Snake Venom", ProductCategory.Medicine, ProductRarity.Rare, 30, new Color(0.25f, 0.75f, 0.30f), PrimitiveType.Sphere, new Vector3(0.18f, 0.18f, 0.18f)),
-        new ProductDef("Pistol Ammo", ProductCategory.Ammo, ProductRarity.Common, 12, new Color(0.35f, 0.40f, 0.25f), PrimitiveType.Cube, new Vector3(0.20f, 0.14f, 0.14f)),
-        new ProductDef("Amethyst", ProductCategory.Material, ProductRarity.Rare, 40, new Color(0.60f, 0.30f, 0.85f), PrimitiveType.Cube, new Vector3(0.16f, 0.24f, 0.16f), 45f),
-        new ProductDef("King's Mirror", ProductCategory.Relic, ProductRarity.Legendary, 100, new Color(0.95f, 0.80f, 0.35f), PrimitiveType.Cube, new Vector3(0.30f, 0.40f, 0.04f)),
+        new ProductDef("Old Jar", ProductCategory.Junk, 0, 10, new Color(0.72f, 0.48f, 0.30f), PrimitiveType.Cylinder, new Vector3(0.22f, 0.30f, 0.22f)),
+        new ProductDef("Rusty Can", ProductCategory.Junk, 0, 5, new Color(0.45f, 0.38f, 0.32f), PrimitiveType.Cylinder, new Vector3(0.14f, 0.20f, 0.14f)),
+        new ProductDef("Bandages", ProductCategory.Medicine, 1, 20, new Color(0.92f, 0.92f, 0.88f), PrimitiveType.Cube, new Vector3(0.25f, 0.12f, 0.18f)),
+        new ProductDef("Snake Venom", ProductCategory.Medicine, 2, 30, new Color(0.25f, 0.75f, 0.30f), PrimitiveType.Sphere, new Vector3(0.18f, 0.18f, 0.18f)),
+        new ProductDef("Pistol Ammo", ProductCategory.Ammo, 0, 12, new Color(0.35f, 0.40f, 0.25f), PrimitiveType.Cube, new Vector3(0.20f, 0.14f, 0.14f)),
+        new ProductDef("Amethyst", ProductCategory.Material, 2, 40, new Color(0.60f, 0.30f, 0.85f), PrimitiveType.Cube, new Vector3(0.16f, 0.24f, 0.16f), 45f),
+        new ProductDef("King's Mirror", ProductCategory.Relic, 3, 100, new Color(0.95f, 0.80f, 0.35f), PrimitiveType.Cube, new Vector3(0.30f, 0.40f, 0.04f)),
     };
 
     [MenuItem("Tools/Shop/Build Test Scene")]
@@ -97,6 +98,15 @@ public static class ShopTestSceneBuilder
         EnsureFolder(SceneDir);
         EnsureFolder(NavMeshDir);
 
+        // rarities, conditions, the shelf and its four looks, the ledger. Goes first because it saves
+        // and reimports a lot, and everything below reads those assets fresh from disk anyway
+        ShopContentBuilder.BuildAll();
+
+        // the cup game writes its own settings asset and materials, get that out of the way first
+        // for the same reason as the font right below
+        CupGameBuilder.BuildAssets();
+        BuildNoticeFont();
+
         // the font first: making it saves assets, and saving mid-build reloads the ScriptableObjects
         // we'd still be holding references to (they come back as null in the scene)
         TMP_FontAsset hudFont = BuildHudFont();
@@ -108,13 +118,12 @@ public static class ShopTestSceneBuilder
         DaySettingsSO daySettings = BuildDaySettings();
         List<CustomerTypeSO> types = BuildCustomerTypes(products);
 
-        GameObject shelfPrefab = BuildShelfPrefab(mats);
         GameObject customerPrefab = BuildCustomerPrefab(mats);
         GameObject checkoutPrefab = BuildCheckoutPrefab(mats);
         GameObject playerPrefab = BuildPlayerPrefab();
         GameObject hudPrefab = BuildDayHudPrefab(hudFont, hudTextMaterial);
 
-        BuildScene(mats, products, settings, daySettings, types, shelfPrefab, customerPrefab, checkoutPrefab, playerPrefab, hudPrefab, hudFont, hudTextMaterial);
+        BuildScene(mats, products, settings, daySettings, types, customerPrefab, checkoutPrefab, playerPrefab, hudPrefab, hudFont, hudTextMaterial);
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -186,7 +195,7 @@ public static class ShopTestSceneBuilder
         };
 
         foreach (ProductDef def in ProductDefs)
-            m.products[def.name] = MakeMaterial("Product_" + SafeName(def.name), def.color, def.rarity >= ProductRarity.Rare ? 0.7f : 0.3f);
+            m.products[def.name] = MakeMaterial("Product_" + SafeName(def.name), def.color, def.tier >= 2 ? 0.7f : 0.3f);
 
         return m;
     }
@@ -245,7 +254,7 @@ public static class ShopTestSceneBuilder
             ProductSO so = LoadOrCreate<ProductSO>(ProductsDir + "/" + safe + ".asset");
             so.productName = def.name;
             so.category = def.category;
-            so.rarity = def.rarity;
+            so.rarity = ShopContentBuilder.Rarity(def.tier);
             so.basePrice = def.basePrice;
             so.displayPrefab = prefab;
             EditorUtility.SetDirty(so);
@@ -267,8 +276,10 @@ public static class ShopTestSceneBuilder
     {
         ShopSettingsSO s = LoadOrCreate<ShopSettingsSO>(DataDir + "/ShopSettings.asset");
         s.currencySymbol = "$";
-        s.startingMoney = 0;
-        s.rarityMultipliers = new[] { 1f, 1.5f, 2.5f, 5f };
+        s.startingMoney = 50; // enough to sit down at the cup table right away
+        // the price multipliers live on the Rarity and Condition assets now, these are only the fallbacks
+        s.defaultRarity = ShopContentBuilder.Rarity(0);
+        s.defaultCondition = ShopContentBuilder.Condition(2);
         EditorUtility.SetDirty(s);
         return s;
     }
@@ -349,59 +360,7 @@ public static class ShopTestSceneBuilder
 
     // ---------------------------------------------------------------- prefabs
 
-    private static GameObject BuildShelfPrefab(Materials mats)
-    {
-        GameObject shelf = new GameObject("Shelf");
-        Shelf shelfComp = shelf.AddComponent<Shelf>();
-
-        GameObject frame = new GameObject("Frame");
-        frame.transform.SetParent(shelf.transform, false);
-        Box(frame, "Back", new Vector3(0f, 0.9f, 0.2f), new Vector3(1.6f, 1.8f, 0.05f), mats.wood);
-        Box(frame, "SideL", new Vector3(-0.8f, 0.9f, 0f), new Vector3(0.05f, 1.8f, 0.45f), mats.wood);
-        Box(frame, "SideR", new Vector3(0.8f, 0.9f, 0f), new Vector3(0.05f, 1.8f, 0.45f), mats.wood);
-        Box(frame, "Base", new Vector3(0f, 0.02f, 0f), new Vector3(1.6f, 0.04f, 0.45f), mats.wood);
-        Box(frame, "Board1", new Vector3(0f, 0.60f, 0f), new Vector3(1.6f, 0.04f, 0.45f), mats.wood);
-        Box(frame, "Board2", new Vector3(0f, 1.20f, 0f), new Vector3(1.6f, 0.04f, 0.45f), mats.wood);
-
-        GameObject slots = new GameObject("Slots");
-        slots.transform.SetParent(shelf.transform, false);
-
-        float[] rows = { 0.62f, 1.22f };
-        float[] cols = { -0.5f, 0f, 0.5f };
-        int index = 0;
-        foreach (float y in rows)
-        {
-            foreach (float x in cols)
-            {
-                GameObject slotGo = new GameObject("Slot_" + index++);
-                slotGo.transform.SetParent(slots.transform, false);
-                slotGo.transform.localPosition = new Vector3(x, y, 0f);
-
-                // trigger so it never blocks anyone, the raycast still hits it
-                BoxCollider trigger = slotGo.AddComponent<BoxCollider>();
-                trigger.isTrigger = true;
-                trigger.center = new Vector3(0f, 0.25f, 0f);
-                trigger.size = new Vector3(0.45f, 0.5f, 0.4f);
-
-                GameObject anchor = new GameObject("Anchor");
-                anchor.transform.SetParent(slotGo.transform, false);
-
-                // price tag hanging under the front edge of the board
-                TextMeshPro label = MakeWorldText(slotGo.transform, "PriceTag", new Vector3(0f, -0.075f, -0.235f), new Vector2(0.45f, 0.12f), 1.4f);
-
-                ShelfSlot slot = slotGo.AddComponent<ShelfSlot>();
-                SetRef(slot, "anchor", anchor.transform);
-                SetRef(slot, "priceLabel", label);
-            }
-        }
-
-        GameObject stand = new GameObject("CustomerStandPoint");
-        stand.transform.SetParent(shelf.transform, false);
-        stand.transform.localPosition = new Vector3(0f, 0f, -0.9f);
-        SetRef(shelfComp, "customerStandPoint", stand.transform);
-
-        return SavePrefab(shelf, PrefabDir + "/Shelf.prefab");
-    }
+    // the shelf lives in ShopContentBuilder now (Prefabs/Shop/Shelf), with its four looks
 
     private static GameObject BuildCustomerPrefab(Materials mats)
     {
@@ -653,6 +612,67 @@ public static class ShopTestSceneBuilder
         return fontAsset;
     }
 
+    // GhostShadow has no arabic letters in it, so the test notice gets its own font. We copy a system
+    // font in, bake the arabic block into an atlas and delete the ttf again - only the baked asset stays
+    private static TMP_FontAsset BuildNoticeFont()
+    {
+        TMP_FontAsset existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NoticeFontPath);
+        if (existing != null) return existing;
+
+        string system = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Fonts), "arial.ttf");
+        if (!File.Exists(system))
+        {
+            Debug.LogWarning("No arabic capable system font found, the test notice falls back to english");
+            return null;
+        }
+
+        string temp = Root + "/Art/Fonts/_NoticeSource.ttf";
+        File.Copy(system, temp, true);
+        AssetDatabase.ImportAsset(temp);
+
+        Font font = AssetDatabase.LoadAssetAtPath<Font>(temp);
+        if (font == null)
+        {
+            AssetDatabase.DeleteAsset(temp);
+            return null;
+        }
+
+        // small point size and a 1024 atlas on purpose: SDF text stays sharp when it is scaled up and
+        // the whole arabic block at 64 made an 8 MB asset, which has no business sitting in the repo
+        TMP_FontAsset fontAsset = TMP_FontAsset.CreateFontAsset(font, 36, 4, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+        if (fontAsset == null)
+        {
+            AssetDatabase.DeleteAsset(temp);
+            return null;
+        }
+        fontAsset.name = "NoticeArabic SDF";
+
+        // the arabic letters themselves plus the joined shapes TextMeshPro picks from while writing
+        System.Text.StringBuilder chars = new System.Text.StringBuilder(" !?.,-");
+        for (int c = 0x0600; c <= 0x06FF; c++) chars.Append((char)c);
+        for (int c = 0xFE70; c <= 0xFEFF; c++) chars.Append((char)c);
+
+        fontAsset.TryAddCharacters(chars.ToString(), out string _);
+        fontAsset.atlasPopulationMode = AtlasPopulationMode.Static;
+
+        AssetDatabase.CreateAsset(fontAsset, NoticeFontPath);
+        fontAsset.material.name = fontAsset.name + " Material";
+        AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
+
+        Texture2D[] atlases = fontAsset.atlasTextures;
+        for (int i = 0; i < atlases.Length; i++)
+        {
+            if (atlases[i] == null) continue;
+            atlases[i].name = fontAsset.name + " Atlas " + i;
+            AssetDatabase.AddObjectToAsset(atlases[i], fontAsset);
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.DeleteAsset(temp); // the font file itself has no business sitting in the repo
+        Debug.Log("Notice font: " + fontAsset.characterTable.Count + " characters in " + atlases.Length + " atlas texture(s)");
+        return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NoticeFontPath);
+    }
+
     // imports a png from Art/HUD as a UI sprite. Returns null when the file isn't there yet
     private static Sprite LoadHudSprite(string file, bool sliced)
     {
@@ -796,6 +816,8 @@ public static class ShopTestSceneBuilder
 
         if (player.GetComponent<PlayerCarry>() == null) player.AddComponent<PlayerCarry>();
 
+        RemoveGun(player);
+
         foreach (PlayerInput input in player.GetComponentsInChildren<PlayerInput>(true))
         {
             // read the asset through the serialized field, the actions getter would clone it
@@ -817,6 +839,23 @@ public static class ShopTestSceneBuilder
                     UnityEventTools.AddPersistentListener(e, (UnityAction<InputAction.CallbackContext>)interaction.OnInteract);
             }
             EditorUtility.SetDirty(input);
+        }
+    }
+
+    // the shop player doesn't walk around with a pistol in his hands. The gun hangs in the hand of the
+    // arms rig under the camera, so we climb up from it and throw the whole rig out of OUR copy of the
+    // player (Ali's scene and prefab are not touched, this only runs on the ShopPlayer prefab)
+    private static void RemoveGun(GameObject player)
+    {
+        foreach (Pistol gun in player.GetComponentsInChildren<Pistol>(true))
+        {
+            if (gun == null) continue;
+
+            Transform rig = gun.transform;
+            while (rig.parent != null && rig.parent != player.transform && rig.parent.GetComponent<Camera>() == null)
+                rig = rig.parent;
+
+            Object.DestroyImmediate(rig.gameObject);
         }
     }
 
@@ -926,7 +965,7 @@ public static class ShopTestSceneBuilder
     // ---------------------------------------------------------------- scene
 
     private static void BuildScene(Materials mats, List<ProductSO> products, ShopSettingsSO settings, DaySettingsSO daySettings,
-        List<CustomerTypeSO> types, GameObject shelfPrefab, GameObject customerPrefab, GameObject checkoutPrefab, GameObject playerPrefab,
+        List<CustomerTypeSO> types, GameObject customerPrefab, GameObject checkoutPrefab, GameObject playerPrefab,
         GameObject hudPrefab, TMP_FontAsset hudFont, Material hudTextMaterial)
     {
         // re-fetch the data assets from disk. If anything got saved and reimported on the way here the
@@ -966,7 +1005,10 @@ public static class ShopTestSceneBuilder
         building.transform.SetParent(env.transform, false);
         Box(building, "Floor", new Vector3(0f, 0.01f, 1f), new Vector3(12f, 0.02f, 10f), mats.floor, "Wood");
         Box(building, "WallBack", new Vector3(0f, 1.5f, 6f), new Vector3(12.2f, 3f, 0.2f), mats.wall);
-        Box(building, "WallLeft", new Vector3(-6f, 1.5f, 1f), new Vector3(0.2f, 3f, 10f), mats.wall);
+        // left wall has a doorway through to the storeroom, z 4 to 5.2
+        Box(building, "WallLeft", new Vector3(-6f, 1.5f, 0f), new Vector3(0.2f, 3f, 8f), mats.wall);
+        Box(building, "WallLeftBack", new Vector3(-6f, 1.5f, 5.6f), new Vector3(0.2f, 3f, 0.8f), mats.wall);
+        Box(building, "StoreDoorTop", new Vector3(-6f, 2.6f, 4.6f), new Vector3(0.2f, 0.8f, 1.2f), mats.wall);
         Box(building, "WallRight", new Vector3(6f, 1.5f, 1f), new Vector3(0.2f, 3f, 10f), mats.wall);
         Box(building, "WallFrontLeft", new Vector3(-3.6f, 1.5f, -4f), new Vector3(4.8f, 3f, 0.2f), mats.wall);
         Box(building, "WallFrontRight", new Vector3(3.6f, 1.5f, -4f), new Vector3(4.8f, 3f, 0.2f), mats.wall);
@@ -1044,13 +1086,17 @@ public static class ShopTestSceneBuilder
         Box(bed, "Pillow", new Vector3(0f, 0.36f, 0.7f), new Vector3(0.6f, 0.12f, 0.4f), mats.mask);
         bed.AddComponent<SleepSpot>();
 
-        GameObject shelves = new GameObject("Shelves");
-        shelves.transform.SetParent(env.transform, false);
-        Place(shelfPrefab, shelves.transform, new Vector3(-3.5f, 0f, 5.6f), Quaternion.identity);
-        Place(shelfPrefab, shelves.transform, new Vector3(0f, 0f, 5.6f), Quaternion.identity);
-        Place(shelfPrefab, shelves.transform, new Vector3(3.5f, 0f, 5.6f), Quaternion.identity);
-        Place(shelfPrefab, shelves.transform, new Vector3(-5.6f, 0f, 0.5f), Quaternion.Euler(0f, -90f, 0f));
-        Place(shelfPrefab, shelves.transform, new Vector3(-5.6f, 0f, 2.5f), Quaternion.Euler(0f, -90f, 0f));
+        // ---- shelf spots. Owned ones put their shelf up on Start, the rest wait in the ledger.
+        // kept out of Environment on purpose: shelves cut themselves out of the navmesh at runtime,
+        // so one bought in the middle of a day still blocks the customers properly
+        GameObject spotRoot = new GameObject("ShelfSpots");
+        MakeSpot(spotRoot, "Back wall, left", new Vector3(-3.5f, 0f, 5.6f), Quaternion.identity, true);
+        MakeSpot(spotRoot, "Back wall, middle", new Vector3(0f, 0f, 5.6f), Quaternion.identity, true);
+        MakeSpot(spotRoot, "Back wall, right", new Vector3(3.5f, 0f, 5.6f), Quaternion.identity, false);
+        MakeSpot(spotRoot, "Left wall, front", new Vector3(-5.6f, 0f, 0.5f), Quaternion.Euler(0f, -90f, 0f), false);
+        MakeSpot(spotRoot, "Left wall, back", new Vector3(-5.6f, 0f, 2.5f), Quaternion.Euler(0f, -90f, 0f), false);
+
+        BuildStoreroom(env, mats);
 
         // counter on the right, the line forms along the room towards the door
         GameObject checkoutGo = Place(checkoutPrefab, env.transform, new Vector3(4.3f, 0f, 0f), Quaternion.Euler(0f, 90f, 0f));
@@ -1086,9 +1132,24 @@ public static class ShopTestSceneBuilder
             new Vector2(-4f, -13.5f), new Vector2(3f, -7f), new Vector2(5f, -9f), new Vector2(6.5f, -12f),
             new Vector2(2.5f, -11f), new Vector2(4f, -13.5f), new Vector2(-1.8f, -15f), new Vector2(1.8f, -15f),
         };
-        for (int i = 0; i < spots.Length; i++)
+        // what got dragged back from the night: mostly filthy or dirty. Three dirty jars on purpose,
+        // so the stacking on an upgraded shelf can be tried straight away. Product index into the
+        // list above, then the condition grade (0 Filthy, 1 Dirty, 2 Clean, 3 Pristine)
+        int[,] loot =
         {
-            ProductSO product = products[i % products.Count];
+            { 0, 1 }, { 0, 1 }, { 0, 1 },   // Old Jar, dirty x3
+            { 1, 0 }, { 1, 0 },             // Rusty Can, filthy x2
+            { 2, 2 },                       // Bandages, clean
+            { 3, 1 },                       // Snake Venom, dirty
+            { 4, 0 }, { 4, 0 },             // Pistol Ammo, filthy x2
+            { 5, 1 },                       // Amethyst, dirty
+            { 6, 0 },                       // King's Mirror, filthy (a legendary nobody cleaned)
+            { 0, 3 },                       // one pristine jar, does not stack with the dirty ones
+        };
+
+        for (int i = 0; i < spots.Length && i < loot.GetLength(0); i++)
+        {
+            ProductSO product = products[loot[i, 0]];
             GameObject go = new GameObject(product.DisplayName);
             go.transform.SetParent(pickups.transform, false);
             go.transform.position = new Vector3(spots[i].x, 0f, spots[i].y);
@@ -1096,13 +1157,22 @@ public static class ShopTestSceneBuilder
 
             PickupItem pickup = go.AddComponent<PickupItem>();
             SetRef(pickup, "product", product);
+            SetRef(pickup, "condition", ShopContentBuilder.Condition(loot[i, 1]));
             pickup.BuildVisual();
         }
+
+        // ---- the cup game, outside next to the door. The dealer has his back to the shop wall and
+        // the player plays facing the shop. Off to the left so the way in stays clear for the customers ----
+        CupGameTable cupGame = CupGameBuilder.Build(env.transform, new Vector3(-4.2f, 0f, -5.5f), Quaternion.identity);
 
         // ---- player, outside facing the door ----
         Place(playerPrefab, null, new Vector3(0f, 1f, -8f), Quaternion.identity);
 
-        BuildUi(hudPrefab, hudFont, hudTextMaterial);
+        BuildUi(hudPrefab, hudFont, hudTextMaterial, cupGame);
+
+        // ---- the ledger: full screen book, opened from the LedgerBook in the storeroom ----
+        if (ShopContentBuilder.LedgerPrefab != null)
+            PrefabUtility.InstantiatePrefab(ShopContentBuilder.LedgerPrefab);
 
         // ---- navmesh ----
         NavMeshSurface surface = env.AddComponent<NavMeshSurface>();
@@ -1117,7 +1187,73 @@ public static class ShopTestSceneBuilder
         EditorSceneManager.SaveScene(scene, ScenePath);
     }
 
-    private static void BuildUi(GameObject hudPrefab, TMP_FontAsset hudFont, Material hudTextMaterial)
+    private static ShelfSpot MakeSpot(GameObject root, string label, Vector3 position, Quaternion rotation, bool owned)
+    {
+        GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(ShopContentBuilder.ShelfSpotPrefab);
+        go.name = "Spot - " + label;
+        go.transform.SetParent(root.transform, false);
+        go.transform.SetPositionAndRotation(position, rotation);
+
+        ShelfSpot spot = go.GetComponent<ShelfSpot>();
+        SetString(spot, "label", label);
+        SetBool(spot, "ownedAtStart", owned);
+        return spot;
+    }
+
+    // a small back room off the left wall: crates, a lamp, and the desk with the ledger on it
+    private static void BuildStoreroom(GameObject env, Materials mats)
+    {
+        GameObject room = new GameObject("Storeroom");
+        room.transform.SetParent(env.transform, false);
+
+        Box(room, "Floor", new Vector3(-7.9f, 0.01f, 4.3f), new Vector3(3.8f, 0.02f, 3.4f), mats.floor, "Wood");
+        Box(room, "WallBack", new Vector3(-7.9f, 1.5f, 6f), new Vector3(4f, 3f, 0.2f), mats.wall);
+        Box(room, "WallFront", new Vector3(-7.9f, 1.5f, 2.6f), new Vector3(4f, 3f, 0.2f), mats.wall);
+        Box(room, "WallFar", new Vector3(-9.9f, 1.5f, 4.3f), new Vector3(0.2f, 3f, 3.6f), mats.wall);
+        Box(room, "Roof", new Vector3(-7.9f, 3.1f, 4.3f), new Vector3(4.2f, 0.2f, 3.8f), mats.wall);
+
+        // crates stacked in the corners, so it reads as a storeroom
+        Box(room, "Crate", new Vector3(-9.4f, 0.3f, 5.5f), new Vector3(0.6f, 0.6f, 0.6f), mats.darkWood);
+        Box(room, "Crate", new Vector3(-8.75f, 0.25f, 5.55f), new Vector3(0.5f, 0.5f, 0.5f), mats.darkWood);
+        Box(room, "Crate", new Vector3(-9.4f, 0.8f, 5.45f), new Vector3(0.45f, 0.4f, 0.45f), mats.darkWood);
+        Box(room, "Crate", new Vector3(-9.35f, 0.3f, 3.1f), new Vector3(0.6f, 0.6f, 0.6f), mats.darkWood);
+
+        // the desk against the far wall, the player walks up to it from the doorway
+        GameObject desk = new GameObject("Desk");
+        desk.transform.SetParent(room.transform, false);
+        desk.transform.localPosition = new Vector3(-9.3f, 0f, 4.3f);
+        Box(desk, "Top", new Vector3(0f, 0.78f, 0f), new Vector3(0.75f, 0.05f, 1.4f), mats.darkWood);
+        foreach (float x in new[] { -0.3f, 0.3f })
+            foreach (float z in new[] { -0.62f, 0.62f })
+                Box(desk, "Leg", new Vector3(x, 0.38f, z), new Vector3(0.05f, 0.76f, 0.05f), mats.darkWood);
+
+        if (ShopContentBuilder.LedgerBookPrefab != null)
+        {
+            GameObject book = (GameObject)PrefabUtility.InstantiatePrefab(ShopContentBuilder.LedgerBookPrefab);
+            book.transform.SetParent(desk.transform, false);
+            book.transform.localPosition = new Vector3(0.02f, 0.805f, 0f);
+            book.transform.localRotation = Quaternion.Euler(0f, 90f, 0f); // pages face the doorway
+        }
+
+        GameObject lamp = new GameObject("StoreroomLight");
+        lamp.transform.SetParent(room.transform, false);
+        lamp.transform.localPosition = new Vector3(-8.2f, 2.7f, 4.3f);
+        Light light = lamp.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 6f;
+        light.intensity = 2.2f;
+        light.color = new Color(1f, 0.86f, 0.68f);
+        light.shadows = LightShadows.None;
+
+        GameObject bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        bulb.name = "Bulb";
+        bulb.transform.SetParent(lamp.transform, false);
+        bulb.transform.localScale = Vector3.one * 0.22f;
+        StripCollider(bulb);
+        bulb.GetComponent<Renderer>().sharedMaterial = mats.lamp;
+    }
+
+    private static void BuildUi(GameObject hudPrefab, TMP_FontAsset hudFont, Material hudTextMaterial, CupGameTable cupGame)
     {
         GameObject canvasGo = new GameObject("ShopUI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasGo.layer = LayerMask.NameToLayer("UI");
@@ -1190,6 +1326,39 @@ public static class ShopTestSceneBuilder
         Anchor(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(700f, 40f));
         hint.color = new Color(1f, 1f, 1f, 0.5f);
         hint.text = "WASD move   |   Mouse look   |   E interact   |   Shift run   |   C crouch";
+
+        // the dealer's lines, the round result and the pick hint. Hidden until the player starts a round
+        if (cupGame != null) CupGameBuilder.BuildUi(canvasGo.transform, cupGame, hudFont, hudTextMaterial);
+
+        BuildTestNotice(canvasGo.transform, cupGame);
+    }
+
+    // the red "this is only a test" line, it flashes when the player sits down at the cup table.
+    // Its own object so switching it off takes nothing else with it
+    private static void BuildTestNotice(Transform canvas, CupGameTable cupGame)
+    {
+        GameObject notice = new GameObject("TestNotice", typeof(RectTransform));
+        notice.transform.SetParent(canvas, false);
+        Anchor((RectTransform)notice.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100f, 100f));
+
+        // sits in the upper half so the cups stay visible under it
+        TextMeshProUGUI text = MakeUiText(notice.transform, "NoticeText", 46f, TextAlignmentOptions.Center);
+        Anchor(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), new Vector2(1500f, 320f));
+        text.color = new Color(0.9f, 0.12f, 0.12f);
+        text.fontStyle = FontStyles.Bold;
+
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NoticeFontPath);
+        if (font != null) text.font = font;
+
+        TestNoticeUI ui = notice.AddComponent<TestNoticeUI>();
+        SetRef(ui, "text", text);
+        SetRef(ui, "table", cupGame);
+
+        // without an arabic font the atlas has no letters to show, so say it in english instead
+        SetString(ui, "message", font != null
+            ? "هذا فقط تجريبي، ما راح تكون كذا في اللعبة"
+            : "This is only a test, the game will not look like this");
+        SetBool(ui, "rightToLeft", font != null);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -1341,6 +1510,34 @@ public static class ShopTestSceneBuilder
     {
         SerializedObject so = new SerializedObject(target);
         SetProp(so, field, value);
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetString(Object target, string field, string value)
+    {
+        SerializedObject so = new SerializedObject(target);
+        SerializedProperty prop = so.FindProperty(field);
+        if (prop == null)
+        {
+            Debug.LogWarning("No field " + field + " on " + target.GetType().Name);
+            return;
+        }
+
+        prop.stringValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetBool(Object target, string field, bool value)
+    {
+        SerializedObject so = new SerializedObject(target);
+        SerializedProperty prop = so.FindProperty(field);
+        if (prop == null)
+        {
+            Debug.LogWarning("No field " + field + " on " + target.GetType().Name);
+            return;
+        }
+
+        prop.boolValue = value;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

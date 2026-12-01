@@ -13,9 +13,6 @@ MonoBehaviour:
   m_Name: ShopSettings
   m_EditorClassIdentifier: Assembly-CSharp::ShopSettingsSO
   currencySymbol: $
-  startingMoney: 0
-  rarityMultipliers:
-  - 1
-  - 1.5
-  - 2.5
-  - 5
+  startingMoney: 50
+  defaultRarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
+  defaultCondition: {fileID: 11400000, guid: c1b265679168e0b4f9adee252e17f491, type: 2}

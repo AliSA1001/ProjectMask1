@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductSO
   productName: Rusty Can
   category: 0
-  rarity: 0
+  rarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
   basePrice: 5
   icon: {fileID: 0}
   displayPrefab: {fileID: 6936270205359939060, guid: cd8f2750740da6b42898d891a5916289, type: 3}

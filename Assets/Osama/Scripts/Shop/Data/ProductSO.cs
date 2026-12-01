@@ -10,21 +10,13 @@ public enum ProductCategory
     Relic
 }
 
-// rarity is what actually drives the final price, see ShopSettingsSO for the multipliers
-public enum ProductRarity
-{
-    Common,
-    Uncommon,
-    Rare,
-    Legendary
-}
-
 [CreateAssetMenu(fileName = "Product", menuName = "Shop/Product")]
 public class ProductSO : ScriptableObject
 {
     public string productName;
     public ProductCategory category;
-    public ProductRarity rarity;
+    [Tooltip("drag in Common, Rare, Epic or Legendary from Data/Rarities. Empty counts as the default in ShopSettings")]
+    public RaritySO rarity;
     [Min(0)] public int basePrice = 10;
     public Sprite icon;
 
