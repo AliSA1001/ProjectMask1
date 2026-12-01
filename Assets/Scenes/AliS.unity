@@ -10024,6 +10024,38 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.1618852, y: 0.010940291, z: -0.00000011920929}
     m_Extent: {x: 0.07807256, y: 0.073386565, z: 0.61987853}
   m_DirtyAABB: 0
+--- !u!1 &847770980
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 847770981}
+  m_Layer: 0
+  m_Name: Pistol_Wheel(Pivot)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &847770981
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 847770980}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.035205856, y: 0.040615305, z: -0.000050663948}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2027826976297790900}
+  m_Father: {fileID: 6533490600097314056}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &853400096
 GameObject:
   m_ObjectHideFlags: 0
@@ -10718,8 +10750,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d04b909111e83314199a507522f0bd20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PistolWheel
-  PisolWheelTransform: {fileID: 2027826976297790900}
-  wheelSpeed: 10
+  PisolWheelTransform: {fileID: 847770981}
+  wheelSpeed: 20
   bullets:
   - {fileID: 6373903020396884193}
   - {fileID: 1149230406450518868}
@@ -27820,8 +27852,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 442257532527387885}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.035205856, y: 0.04061531, z: -0.00005066395}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27836,7 +27868,7 @@ Transform:
   - {fileID: 5861298035356068901}
   - {fileID: 4544412849588758478}
   - {fileID: 8343174465091531210}
-  m_Father: {fileID: 6533490600097314056}
+  m_Father: {fileID: 847770981}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &2028517132246350727
 Transform:
@@ -33258,8 +33290,8 @@ MonoBehaviour:
   gunDamage: 10
   fireRate: 0.5
   bulletSpeed: 300
-  gunAmmo: 999
-  maxAmmo: 80
+  gunAmmo: 5
+  maxAmmo: 5
   UnAimDownSightSpeed: 2
   recoilX: -5
   recoilY: 5
@@ -33294,6 +33326,7 @@ MonoBehaviour:
   ammoTypeNumber: 1
   container: {fileID: 482452506}
   combineInventoryContainer: {fileID: 203838483}
+  ChamberBulletsStates: 0000000000
 --- !u!114 &5476583815906988494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35277,7 +35310,7 @@ Transform:
   - {fileID: 1432411756165780211}
   - {fileID: 4259952305500214637}
   - {fileID: 6278433077734566995}
-  - {fileID: 2027826976297790900}
+  - {fileID: 847770981}
   m_Father: {fileID: 5476583815906988492}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6538576395522915000

@@ -106,7 +106,7 @@ public class MasterGun : MonoBehaviour
     public static Action OnAmmoUse;
 
 
-    private void Awake()
+    protected void Awake()
     {
         recoilData = new float[8] { recoilX, recoilY, recoilZ, aimRecoilX, aimRecoilY, aimRecoilZ, snappiness, returnSpeed };
         gunAudioSource = GetComponent<AudioSource>();
@@ -154,12 +154,12 @@ public class MasterGun : MonoBehaviour
 
     }
 
-    private void OnMagAdd()
+    private void OnMagAdd()// for sounds
     {
         gunAudioSource.PlayOneShot(magAdded);
     }
 
-    private void OnMagRemove()
+    private void OnMagRemove() //for sounds
     {
         gunAudioSource.PlayOneShot(magRemove);
     }

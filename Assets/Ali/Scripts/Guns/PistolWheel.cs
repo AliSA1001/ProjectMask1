@@ -18,8 +18,9 @@ public class PistolWheel : MonoBehaviour
     public void OnShotingGun()
     {
         targetRotation *= Quaternion.Euler(0, 90, 0);
+        Debug.Log($"Shot fired! New target euler: {targetRotation.eulerAngles}, index: {wheelIndex}");
 
-        if(wheelIndex >= bullets.Length)
+        if (wheelIndex >= bullets.Length)
         {
             wheelIndex = 0;
         }
