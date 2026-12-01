@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26d1d4e9e695d954fbe612f85f0631ea, type: 3}
+  m_Name: NightLoot
+  m_EditorClassIdentifier: Assembly-CSharp::LootTableSO
+  entries:
+  - product: {fileID: 11400000, guid: a2b0bcd26dd6b914ea7c67cbe756c7fb, type: 2}
+    weight: 3
+  - product: {fileID: 11400000, guid: dade751e62195ea4f8a16130abf15967, type: 2}
+    weight: 3
+  - product: {fileID: 11400000, guid: 94c3799ce67f0c24a9379462b4a7da1a, type: 2}
+    weight: 2
+  - product: {fileID: 11400000, guid: 11a2a0376a1aff542964c328ddd29290, type: 2}
+    weight: 1.2
+  - product: {fileID: 11400000, guid: 3f2166c769f2777488b53c7f78436e9d, type: 2}
+    weight: 2
+  - product: {fileID: 11400000, guid: aff32f5e3d81fe547898da18b33d708b, type: 2}
+    weight: 0.8
+  - product: {fileID: 11400000, guid: 7cb82b0d36ce92d4f8c914fd58a702e9, type: 2}
+    weight: 0.25
+  itemCount: {x: 2, y: 4}
+  conditions:
+  - condition: {fileID: 11400000, guid: 8f7c31b05b8152d488dd6305d11ded64, type: 2}
+    weight: 3
+  - condition: {fileID: 11400000, guid: d3dfb8c7b68cb2f429f0e7e3beee2020, type: 2}
+    weight: 4
+  - condition: {fileID: 11400000, guid: c1b265679168e0b4f9adee252e17f491, type: 2}
+    weight: 1.5
+  - condition: {fileID: 11400000, guid: 7df272ff0ae54a64b86b12038c674fe1, type: 2}
+    weight: 0.3

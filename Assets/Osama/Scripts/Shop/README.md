@@ -25,6 +25,11 @@ or the price tags / HUD stay invisible.
 | `Ledger/ShelfTypeSO` | a kind of shelf and its upgrade levels: look, stack size, cost, features text |
 | `Ledger/ShelfSpot` | a place a shelf can stand. Owned at start or bought from the ledger |
 | `Ledger/LedgerBook` + `Ledger/LedgerUI` | the book in the storeroom and the full screen ledger it opens |
+| `Cleaning/*` | cleaning bench: scrub a grime layer off the item's model, condition goes one step up |
+| `Appraisal/*` | appraisal desk: find hallmarks under a lens, call genuine or fake (`ShopItem.fake` / `appraisal`) |
+| `Haggle/*` | haggling at the till (`HaggleOffer` on the customer, `HaggleGame` on the screens canvas) |
+| `Lockpick/*` | locked strongboxes: pick by sound and feel, loot from a `LootTableSO` |
+| `Stations/*` | shared bits: `StationView` (camera swap + player lock), `StationAudio`, `MinigameScreen` |
 | `World/CheckoutCounter` | the queue and the actual sale |
 | `Customers/Customer` | state machine: enter -> shelf -> take -> checkout -> leave |
 | `Customers/ICustomerMover` + `NavMeshCustomerMover` | movement, Customer only talks to the interface |
@@ -41,6 +46,9 @@ or the price tags / HUD stay invisible.
 - Shelves for another scene: drop `Prefabs/Shop/ShelfSpot` where a shelf can go, `Prefabs/Shop/LedgerBook` on a table,
   and one `Prefabs/Shop/Ledger` anywhere. They wire themselves. Arabic guide: `Assets/Osama/Docs/Ledger_Rarity_AR.md`.
 - Shelf looks, previews, rarity and condition assets are rebuilt with Tools > Shop > Build Shop Content.
+- Mini-games: drop `Prefabs/Minigames/MinigameScreens` once, then `CleaningBench`, `AppraisalDesk`, `Lockbox` where you want them.
+  Tools > Shop > Build Minigames. Arabic guide: `Assets/Osama/Docs/Minigames_AR.md`.
+- 3D models come from Blender into `Assets/Osama/Models/*` with a `materials.json` per folder; `ModelLibrary` turns that into URP materials.
 
 ## Day / night
 

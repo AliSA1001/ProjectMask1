@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c25b6fa3c69ffc2438fb6368499ed170, type: 3}
+  m_Name: HaggleSettings
+  m_EditorClassIdentifier: Assembly-CSharp::HaggleSettingsSO
+  pleased:
+    name: Pleased
+    portrait: {fileID: 21300000, guid: f55a6b52bf6ba35499e4bfd650c299ba, type: 3}
+    lines:
+    - Done. A fair price for a fair piece.
+    - Yes. Wrap it.
+    - I was hoping you'd say that.
+    sound: {fileID: 8300000, guid: 523ded5ab049fe8498eb2fa34c8242f5, type: 3}
+  calm:
+    name: Calm
+    portrait: {fileID: 21300000, guid: 9ebb810c0914f924cb6e2bd2ae9e58f0, type: 3}
+    lines:
+    - I'll give you {offer} for it.
+    - '{offer}. That is what it is worth.'
+    - Shall we say {offer}?
+    sound: {fileID: 0}
+  uneasy:
+    name: Uneasy
+    portrait: {fileID: 21300000, guid: 05c31404dc9c7934bbfb9562bfc94874, type: 3}
+    lines:
+    - Hm. {offer}, and that is generous.
+    - You are close. {offer}.
+    - I could stretch to {offer}.
+    sound: {fileID: 8300000, guid: 99a7e64e3f7920a4784c6c3c27f15925, type: 3}
+  annoyed:
+    name: Annoyed
+    portrait: {fileID: 21300000, guid: a6d3c2dfe49c5134eb476e0f33acba57, type: 3}
+    lines:
+    - Do not test me. {offer}.
+    - '{offer}. My patience is thinner than your shelves.'
+    - That is robbery. {offer}, last time.
+    sound: {fileID: 8300000, guid: a4532cc79cc3ea24383ea35aaf8327a3, type: 3}
+  angry:
+    name: Angry
+    portrait: {fileID: 21300000, guid: fe700b68c0e1ab24bbef2199b33c0157, type: 3}
+    lines:
+    - Keep your junk.
+    - Thief. I'm done here.
+    - Enough.
+    sound: {fileID: 8300000, guid: bacc6403dc35290429a1e08a48c4c1bf, type: 3}
+  openingOffer: {x: 0.65, y: 0.85}
+  step: 0.05
+  uneasyUpTo: 1.1
+  angryAbove: 1.3
+  patience: {x: 3, y: 5}
+  counterStep: 0.4
+  coins: {fileID: 8300000, guid: 3f4b1da8bb3237d4f8827f2841967df8, type: 3}
+  walkOut: {fileID: 8300000, guid: 44713d40bf1eb4848838f3dcf307b98c, type: 3}

@@ -46,6 +46,8 @@ public class CoinFlipOffer : MonoBehaviour, ICheckoutInterceptor
         if (IsCheater && maskRenderer != null) maskRenderer.material.color = cheaterMaskTint;
     }
 
+    public string PromptLine => "He wants to make a bet";
+
     public void Intercept(Customer customer, CheckoutCounter counter)
     {
         used = true;

@@ -20,6 +20,9 @@ MonoBehaviour:
   maxItems: 1
   pickDelay: 2
   patience: 120
+  haggleChance: 0.3
+  maxPay: {x: 1.1, y: 1.6}
+  hagglePatienceBonus: 2
   wantedProducts:
   - {fileID: 11400000, guid: 7cb82b0d36ce92d4f8c914fd58a702e9, type: 2}
   visualPrefab: {fileID: 0}

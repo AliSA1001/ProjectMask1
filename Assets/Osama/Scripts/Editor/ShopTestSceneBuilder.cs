@@ -73,9 +73,9 @@ public static class ShopTestSceneBuilder
         new ProductDef("Rusty Can", ProductCategory.Junk, 0, 5, new Color(0.45f, 0.38f, 0.32f), PrimitiveType.Cylinder, new Vector3(0.14f, 0.20f, 0.14f)),
         new ProductDef("Bandages", ProductCategory.Medicine, 1, 20, new Color(0.92f, 0.92f, 0.88f), PrimitiveType.Cube, new Vector3(0.25f, 0.12f, 0.18f)),
         new ProductDef("Snake Venom", ProductCategory.Medicine, 2, 30, new Color(0.25f, 0.75f, 0.30f), PrimitiveType.Sphere, new Vector3(0.18f, 0.18f, 0.18f)),
-        new ProductDef("Pistol Ammo", ProductCategory.Ammo, 0, 12, new Color(0.35f, 0.40f, 0.25f), PrimitiveType.Cube, new Vector3(0.20f, 0.14f, 0.14f)),
-        new ProductDef("Amethyst", ProductCategory.Material, 2, 40, new Color(0.60f, 0.30f, 0.85f), PrimitiveType.Cube, new Vector3(0.16f, 0.24f, 0.16f), 45f),
-        new ProductDef("King's Mirror", ProductCategory.Relic, 3, 100, new Color(0.95f, 0.80f, 0.35f), PrimitiveType.Cube, new Vector3(0.30f, 0.40f, 0.04f)),
+        new ProductDef("Pistol Ammo", ProductCategory.Ammo, 1, 12, new Color(0.35f, 0.40f, 0.25f), PrimitiveType.Cube, new Vector3(0.20f, 0.14f, 0.14f)),
+        new ProductDef("Amethyst", ProductCategory.Material, 3, 40, new Color(0.60f, 0.30f, 0.85f), PrimitiveType.Cube, new Vector3(0.16f, 0.24f, 0.16f), 45f),
+        new ProductDef("King's Mirror", ProductCategory.Relic, 4, 100, new Color(0.95f, 0.80f, 0.35f), PrimitiveType.Cube, new Vector3(0.30f, 0.40f, 0.04f)),
     };
 
     [MenuItem("Tools/Shop/Build Test Scene")]
@@ -101,6 +101,7 @@ public static class ShopTestSceneBuilder
         // rarities, conditions, the shelf and its four looks, the ledger. Goes first because it saves
         // and reimports a lot, and everything below reads those assets fresh from disk anyway
         ShopContentBuilder.BuildAll();
+        MinigameBuilder.BuildAll();
 
         // the cup game writes its own settings asset and materials, get that out of the way first
         // for the same reason as the font right below
@@ -109,7 +110,8 @@ public static class ShopTestSceneBuilder
 
         // the font first: making it saves assets, and saving mid-build reloads the ScriptableObjects
         // we'd still be holding references to (they come back as null in the scene)
-        TMP_FontAsset hudFont = BuildHudFont();
+        // one type for the whole shop: IM Fell small caps on the HUD too (Ghost Shadow only if IM Fell is missing)
+        TMP_FontAsset hudFont = ShopFonts.Header != null ? ShopFonts.Header : BuildHudFont();
         Material hudTextMaterial = BuildHudTextMaterial(hudFont);
 
         Materials mats = BuildMaterials();
@@ -251,12 +253,18 @@ public static class ShopTestSceneBuilder
             model.GetComponent<Renderer>().sharedMaterial = mats.products[def.name];
             GameObject prefab = SavePrefab(root, ProductPrefabDir + "/" + safe + ".prefab");
 
+            GameObject modelled = MinigameBuilder.ItemPrefab(safe);
+            if (modelled != null) prefab = modelled;
+
             ProductSO so = LoadOrCreate<ProductSO>(ProductsDir + "/" + safe + ".asset");
             so.productName = def.name;
             so.category = def.category;
             so.rarity = ShopContentBuilder.Rarity(def.tier);
             so.basePrice = def.basePrice;
             so.displayPrefab = prefab;
+            // which maker's stamp the appraisal desk expects, and how often the night brings a forgery
+            so.hallmark = MinigameBuilder.Hallmark(def.tier >= 3 ? "Crown" : def.category == ProductCategory.Medicine ? "Serpent" : "Sun");
+            so.fakeChance = def.tier >= 3 ? 0.4f : def.tier >= 1 ? 0.25f : 0.1f;
             EditorUtility.SetDirty(so);
             list.Add(so);
         }
@@ -280,6 +288,7 @@ public static class ShopTestSceneBuilder
         // the price multipliers live on the Rarity and Condition assets now, these are only the fallbacks
         s.defaultRarity = ShopContentBuilder.Rarity(0);
         s.defaultCondition = ShopContentBuilder.Condition(2);
+        s.appraisal = MinigameBuilder.AppraisalSettings;
         EditorUtility.SetDirty(s);
         return s;
     }
@@ -320,6 +329,9 @@ public static class ShopTestSceneBuilder
         villager.wantedProducts = new ProductSO[0];
         villager.bodyColor = new Color(0.45f, 0.45f, 0.50f);
         villager.maskColor = new Color(0.90f, 0.90f, 0.85f);
+        villager.haggleChance = 0.45f;
+        villager.maxPay = new Vector2(0.95f, 1.25f);
+        villager.hagglePatienceBonus = 0;
         EditorUtility.SetDirty(villager);
         list.Add(villager);
 
@@ -335,6 +347,9 @@ public static class ShopTestSceneBuilder
         stranger.wantedProducts = new ProductSO[0];
         stranger.bodyColor = new Color(0.15f, 0.15f, 0.18f);
         stranger.maskColor = new Color(0.60f, 0.10f, 0.10f);
+        stranger.haggleChance = 0.7f;
+        stranger.maxPay = new Vector2(0.85f, 1.45f);
+        stranger.hagglePatienceBonus = -1;
         EditorUtility.SetDirty(stranger);
         list.Add(stranger);
 
@@ -352,6 +367,9 @@ public static class ShopTestSceneBuilder
         oldMan.wantedProducts = mirror != null ? new[] { mirror } : new ProductSO[0];
         oldMan.bodyColor = new Color(0.35f, 0.30f, 0.25f);
         oldMan.maskColor = new Color(0.80f, 0.70f, 0.50f);
+        oldMan.haggleChance = 0.3f;
+        oldMan.maxPay = new Vector2(1.1f, 1.6f);
+        oldMan.hagglePatienceBonus = 2;
         EditorUtility.SetDirty(oldMan);
         list.Add(oldMan);
 
@@ -405,6 +423,7 @@ public static class ShopTestSceneBuilder
 
         go.AddComponent<NavMeshCustomerMover>();
         Customer customer = go.AddComponent<Customer>();
+        go.AddComponent<HaggleOffer>();
         SetRef(customer, "handPoint", hand.transform);
         SetRef(customer, "visualRoot", visual.transform);
         SetRef(customer, "bodyRenderer", body.GetComponent<Renderer>());
@@ -543,6 +562,7 @@ public static class ShopTestSceneBuilder
         foreach (TextMeshProUGUI t in new[] { dayText, timeText, phaseText })
         {
             if (hudFont != null) t.font = hudFont;
+            if (hudFont != null && hudFont.name.StartsWith("IMFell")) t.fontSize *= 1.2f; // sizes were picked for Ghost Shadow; the clock line is tight, so a little less
             if (textMaterial != null) t.fontSharedMaterial = textMaterial;
             t.color = woodText;
             t.textWrappingMode = TextWrappingModes.NoWrap;
@@ -1170,6 +1190,20 @@ public static class ShopTestSceneBuilder
 
         BuildUi(hudPrefab, hudFont, hudTextMaterial, cupGame);
 
+        // ---- mini-games ----
+        MinigameBuilder.FillLoot(products, new[] { 3f, 3f, 2f, 1.2f, 2f, 0.8f, 0.25f });
+        if (MinigameBuilder.BenchPrefab != null)
+            Place(MinigameBuilder.BenchPrefab, env.transform, new Vector3(-7.55f, 0f, 5.55f), Quaternion.identity);
+        if (MinigameBuilder.DeskPrefab != null)
+            Place(MinigameBuilder.DeskPrefab, env.transform, new Vector3(5.25f, 0f, -2.7f), Quaternion.Euler(0f, 90f, 0f)); // front (-Z) faces into the room
+        if (MinigameBuilder.LockboxPrefab != null)
+        {
+            Place(MinigameBuilder.LockboxPrefab, null, new Vector3(-0.9f, 0f, -10.6f), Quaternion.Euler(0f, 180f, 0f));
+            Place(MinigameBuilder.LockboxPrefab, null, new Vector3(1.4f, 0f, -13.4f), Quaternion.Euler(0f, 160f, 0f));
+        }
+        if (MinigameBuilder.ScreensPrefab != null)
+            PrefabUtility.InstantiatePrefab(MinigameBuilder.ScreensPrefab);
+
         // ---- the ledger: full screen book, opened from the LedgerBook in the storeroom ----
         if (ShopContentBuilder.LedgerPrefab != null)
             PrefabUtility.InstantiatePrefab(ShopContentBuilder.LedgerPrefab);
@@ -1277,6 +1311,7 @@ public static class ShopTestSceneBuilder
         panel.GetComponent<Image>().raycastTarget = false;
 
         TextMeshProUGUI prompt = MakeUiText(panel.transform, "PromptText", 30f, TextAlignmentOptions.Center);
+        ShopType(prompt, false);
         prompt.rectTransform.anchorMin = Vector2.zero;
         prompt.rectTransform.anchorMax = Vector2.one;
         prompt.rectTransform.offsetMin = new Vector2(16f, 8f);
@@ -1292,6 +1327,7 @@ public static class ShopTestSceneBuilder
 
         // money sits under the plank, to the right of the medallion
         TextMeshProUGUI money = MakeUiText(canvasGo.transform, "MoneyText", 34f, TextAlignmentOptions.TopLeft);
+        ShopType(money, true);
         Anchor(money.rectTransform, new Vector2(0f, 1f), new Vector2(182f, -190f), new Vector2(400f, 56f));
         if (hudFont != null) money.font = hudFont;
         if (hudTextMaterial != null) money.fontSharedMaterial = hudTextMaterial;
@@ -1299,6 +1335,7 @@ public static class ShopTestSceneBuilder
         money.textWrappingMode = TextWrappingModes.NoWrap;
 
         TextMeshProUGUI carry = MakeUiText(canvasGo.transform, "CarryText", 26f, TextAlignmentOptions.BottomRight);
+        ShopType(carry, false);
         Anchor(carry.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 24f), new Vector2(800f, 80f));
 
         InteractionPromptUI promptUi = canvasGo.AddComponent<InteractionPromptUI>();
@@ -1310,6 +1347,7 @@ public static class ShopTestSceneBuilder
         SetRef(hud, "carryText", carry);
 
         TextMeshProUGUI state = MakeUiText(canvasGo.transform, "ShopStateText", 30f, TextAlignmentOptions.TopRight);
+        ShopType(state, true);
         Anchor(state.rectTransform, new Vector2(1f, 1f), new Vector2(-32f, -44f), new Vector2(400f, 50f));
         if (hudFont != null) state.font = hudFont;
         if (hudTextMaterial != null) state.fontSharedMaterial = hudTextMaterial;
@@ -1318,11 +1356,13 @@ public static class ShopTestSceneBuilder
         SetRef(hud, "shopStateText", state);
 
         TextMeshProUGUI sale = MakeUiText(canvasGo.transform, "SaleText", 34f, TextAlignmentOptions.Top);
+        ShopType(sale, true);
         Anchor(sale.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(800f, 60f));
         sale.color = new Color(0.55f, 1f, 0.55f);
         SetRef(hud, "saleText", sale);
 
         TextMeshProUGUI hint = MakeUiText(canvasGo.transform, "ControlsHint", 18f, TextAlignmentOptions.Top);
+        ShopType(hint, false);
         Anchor(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(700f, 40f));
         hint.color = new Color(1f, 1f, 1f, 0.5f);
         hint.text = "WASD move   |   Mouse look   |   E interact   |   Shift run   |   C crouch";
@@ -1481,6 +1521,15 @@ public static class ShopTestSceneBuilder
         text.color = Color.black;
         text.text = "";
         return text;
+    }
+
+    // the shop's own type (IM Fell) on the shop HUD, so it matches the ledger, the mini-games and the price cards
+    private static void ShopType(TextMeshProUGUI text, bool header)
+    {
+        TMP_FontAsset font = header ? ShopFonts.Header : ShopFonts.Body;
+        if (font == null) return;
+        text.font = font;
+        text.fontSize *= header ? ShopFonts.HeaderScale : ShopFonts.BodyScale;
     }
 
     private static TextMeshProUGUI MakeUiText(Transform parent, string name, float fontSize, TextAlignmentOptions alignment)

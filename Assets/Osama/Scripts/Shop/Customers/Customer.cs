@@ -254,6 +254,39 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         Leave();
     }
 
+    // stormed off without paying (haggling went too far). The goods go back on a shelf that takes them,
+    // whatever does not fit lands on the floor by the counter so nothing is lost
+    public void WalkOut()
+    {
+        Vector3 drop = checkout != null ? checkout.transform.position + checkout.transform.forward * 0.8f : transform.position;
+        foreach (ShopItem item in basket)
+        {
+            bool placed = false;
+            foreach (Shelf shelf in Shelf.All)
+            {
+                foreach (ShelfSlot slot in shelf.Slots)
+                {
+                    if (!slot.CanAccept(item)) continue;
+                    placed = slot.TryPlace(item);
+                    if (placed) break;
+                }
+                if (placed) break;
+            }
+
+            if (!placed)
+            {
+                Vector2 jitter = UnityEngine.Random.insideUnitCircle * 0.3f;
+                PickupItem.Spawn(item, drop + new Vector3(jitter.x, 0.05f, jitter.y), Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f));
+            }
+        }
+
+        basket.Clear();
+        BasketTotal = 0;
+        if (handVisual != null) Destroy(handVisual);
+        if (checkout != null) checkout.Leave(this);
+        Leave();
+    }
+
     private void GiveUp()
     {
         // ran out of patience. Right now they just walk off with the stuff,

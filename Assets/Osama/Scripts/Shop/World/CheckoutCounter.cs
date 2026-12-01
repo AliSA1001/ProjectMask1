@@ -54,8 +54,8 @@ public class CheckoutCounter : MonoBehaviour, IInteractable, IInteractionPrompt
 
         // something may want to butt in before the money changes hands (the double or nothing coin).
         // whoever takes over finishes the sale itself, so we just get out of the way
-        ICheckoutInterceptor interceptor = customer.GetComponent<ICheckoutInterceptor>();
-        if (interceptor != null && interceptor.WantsToIntercept)
+        ICheckoutInterceptor interceptor = FindInterceptor(customer);
+        if (interceptor != null)
         {
             interceptor.Intercept(customer, this);
             return true;
@@ -77,8 +77,8 @@ public class CheckoutCounter : MonoBehaviour, IInteractable, IInteractionPrompt
         string line = $"Checkout - {c.BasketCount} item(s) - {ShopManager.FormatMoney(c.BasketTotal)}";
 
         // give the player a heads up that this one is not a normal sale
-        ICheckoutInterceptor interceptor = c.GetComponent<ICheckoutInterceptor>();
-        if (interceptor != null && interceptor.WantsToIntercept) return line + "\n>He wants to make a bet";
+        ICheckoutInterceptor interceptor = FindInterceptor(c);
+        if (interceptor != null) return line + "\n>" + interceptor.PromptLine;
 
         return line + "\n>Complete sale";
     }
@@ -86,6 +86,14 @@ public class CheckoutCounter : MonoBehaviour, IInteractable, IInteractionPrompt
     public void Interact()
     {
         TryServe(Front);
+    }
+
+    // a customer can carry several (the coin bet, haggling). The first one that wants in gets the sale
+    private static ICheckoutInterceptor FindInterceptor(Customer customer)
+    {
+        foreach (ICheckoutInterceptor interceptor in customer.GetComponents<ICheckoutInterceptor>())
+            if (interceptor.WantsToIntercept) return interceptor;
+        return null;
     }
 
     private void OnDrawGizmos()

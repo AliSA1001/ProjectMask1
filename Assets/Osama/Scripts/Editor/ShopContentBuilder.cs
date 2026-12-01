@@ -36,10 +36,10 @@ public static class ShopContentBuilder
     public const string LedgerPrefabPath = ShopPrefabDir + "/Ledger.prefab";
     public const string LedgerBookPrefabPath = ShopPrefabDir + "/LedgerBook.prefab";
 
-    private const string HeaderFontPath = Root + "/Art/Fonts/GhostShadow SDF.asset";
+    internal const string HeaderFontPath = ShopFonts.HeaderPath;
 
     // tier order, so index = tier everywhere
-    private static readonly string[] RarityNames = { "Common", "Rare", "Epic", "Legendary" };
+    private static readonly string[] RarityNames = { "Common", "Uncommon", "Rare", "Epic", "Legendary" };
     private static readonly string[] ConditionNames = { "Filthy", "Dirty", "Clean", "Pristine" };
     private static readonly string[] LevelNames = { "Plain Shelf", "Braced Shelf", "Merchant's Shelf", "Collector's Cabinet" };
 
@@ -50,7 +50,20 @@ public static class ShopContentBuilder
     private class LookMaterials
     {
         public Material plain, stained, varnished, lacquer, iron, brass, velvet, lampGlow;
+
+        // the names the Blender shelves use for their slots
+        public Dictionary<string, Material> ByName()
+        {
+            return new Dictionary<string, Material>
+            {
+                { "Shelf_Plain", plain }, { "Shelf_Stained", stained }, { "Shelf_Varnished", varnished }, { "Shelf_Lacquer", lacquer },
+                { "Shelf_Iron", iron }, { "Shelf_Brass", brass }, { "Shelf_Velvet", velvet }, { "Shelf_LampGlow", lampGlow },
+            };
+        }
     }
+
+    public static string ShelfFbx(int level) => ModelLibrary.Root + "/Shelves/ShelfLevel_" + level + ".fbx";
+    public const string PriceCardFbx = ModelLibrary.Root + "/Products/PriceCard.fbx";
 
     // ---------------------------------------------------------------- entry points
 
@@ -69,6 +82,7 @@ public static class ShopContentBuilder
     {
         foreach (string dir in new[] { RarityDir, ConditionDir, ShelfTypeDir, ShopPrefabDir, LookDir, MaterialDir, ArtRarity, ArtCondition, ArtLedger, ArtTextures, PreviewDir })
             EnsureFolder(dir);
+        ShopFonts.EnsureAll();
 
         ImportArt();
 
@@ -77,6 +91,13 @@ public static class ShopContentBuilder
         AssetDatabase.SaveAssets();
 
         LookMaterials mats = BuildLookMaterials();
+
+        // Blender models: the shelves wear the shared shelf materials above, the price card comes with the items
+        ModelLibrary.ImportFolder(ModelLibrary.Root + "/Shelves", false, mats.ByName());
+        ModelLibrary.ImportFolder(ModelLibrary.Root + "/Products", true);
+        BuildPriceCardMaterials();
+        AssetDatabase.SaveAssets();
+
         GameObject[] looks = BuildShelfLooks(mats);
         GameObject shelf = BuildShelfPrefab();
 
@@ -123,7 +144,7 @@ public static class ShopContentBuilder
 
     // sprites that live in the 3D world need a real size, the rest are UI and 100 is fine.
     // shelf tags: 1200 px a metre, so a 384 px tag is about 32 cm. Chalk outline: 400, so it matches the shelf
-    private static float PixelsPerUnit(string file)
+    internal static float PixelsPerUnit(string file)
     {
         if (file.StartsWith("tag_")) return 1200f;
         if (file.StartsWith("chalk_")) return 400f;
@@ -131,7 +152,7 @@ public static class ShopContentBuilder
     }
 
     // every png in the folder becomes a sprite
-    private static void ImportFolder(string folder)
+    internal static void ImportFolder(string folder)
     {
         if (!AssetDatabase.IsValidFolder(folder)) return;
 
@@ -188,12 +209,12 @@ public static class ShopContentBuilder
         }
     }
 
-    private static Sprite Art(string folder, string file)
+    internal static Sprite Art(string folder, string file)
     {
         return AssetDatabase.LoadAssetAtPath<Sprite>(folder + "/" + file);
     }
 
-    private static Texture2D Tex(string file)
+    internal static Texture2D Tex(string file)
     {
         return AssetDatabase.LoadAssetAtPath<Texture2D>(ArtTextures + "/" + file);
     }
@@ -206,14 +227,16 @@ public static class ShopContentBuilder
         Color[] colors =
         {
             new Color(0.73f, 0.70f, 0.64f), // pewter
+            new Color(0.45f, 0.78f, 0.45f), // verdigris green
             new Color(0.36f, 0.62f, 0.95f), // cobalt
             new Color(0.70f, 0.42f, 0.95f), // amethyst
             new Color(0.96f, 0.69f, 0.27f), // old gold
         };
-        float[] multipliers = { 1f, 1.6f, 2.6f, 4.5f };
+        float[] multipliers = { 1f, 1.25f, 1.6f, 2.6f, 4.5f };
         Color[] tagText =
         {
             new Color(0.17f, 0.12f, 0.08f),
+            new Color(0.12f, 0.24f, 0.13f),
             new Color(0.10f, 0.15f, 0.28f),
             new Color(0.96f, 0.90f, 1.00f),
             new Color(1.00f, 0.86f, 0.55f),
@@ -225,10 +248,11 @@ public static class ShopContentBuilder
             RaritySO r = LoadOrCreate<RaritySO>(RarityDir + "/" + RarityNames[i] + ".asset", out bool created);
 
             // numbers only on a fresh asset: whatever someone tuned in the inspector stays tuned
+            // the order is structure, not tuning: Uncommon slid in at 1, so the tiers always follow the list
+            r.tier = i;
             if (created)
             {
                 r.displayName = RarityNames[i];
-                r.tier = i;
                 r.color = colors[i];
                 r.priceMultiplier = multipliers[i];
                 r.tagTextColor = tagText[i];
@@ -289,7 +313,7 @@ public static class ShopContentBuilder
             plain = Mat("Shelf_Plain", Tex("wood_plain.png"), new Color(1f, 1f, 1f), 0.18f, 0f),
             stained = Mat("Shelf_Stained", Tex("wood_stained.png"), Color.white, 0.25f, 0f),
             varnished = Mat("Shelf_Varnished", Tex("wood_varnished.png"), Color.white, 0.32f, 0f),
-            lacquer = Mat("Shelf_Lacquer", Tex("wood_lacquer.png"), Color.white, 0.38f, 0f),
+            lacquer = Mat("Shelf_Lacquer", Tex("wood_lacquer.png"), new Color(0.55f, 0.55f, 0.55f), 0.38f, 0f), // darker: reads as black lacquer
             iron = Mat("Shelf_Iron", Tex("iron.png"), Color.white, 0.38f, 0.85f),
             brass = Mat("Shelf_Brass", Tex("brass.png"), Color.white, 0.62f, 1f),
             velvet = Mat("Shelf_Velvet", Tex("velvet.png"), Color.white, 0.12f, 0f),
@@ -297,7 +321,7 @@ public static class ShopContentBuilder
         };
     }
 
-    private static Material Mat(string name, Texture2D tex, Color tint, float smoothness, float metallic, Color? emission = null)
+    internal static Material Mat(string name, Texture2D tex, Color tint, float smoothness, float metallic, Color? emission = null)
     {
         string path = MaterialDir + "/" + name + ".mat";
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -346,6 +370,14 @@ public static class ShopContentBuilder
 
         for (int level = 0; level < 4; level++)
         {
+            // the Blender shelf when there is one, the box version below otherwise
+            GameObject model = ModelLibrary.Model(ShelfFbx(level));
+            if (model != null)
+            {
+                looks[level] = BuildModelLook(level, model);
+                continue;
+            }
+
             GameObject root = new GameObject("Look_" + level);
             Material wood = level == 0 ? m.plain : level == 1 ? m.stained : level == 2 ? m.varnished : m.lacquer;
 
@@ -438,6 +470,158 @@ public static class ShopContentBuilder
         return looks;
     }
 
+    private static GameObject BuildModelLook(int level, GameObject model)
+    {
+        GameObject root = new GameObject("Look_" + level);
+        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+        instance.transform.SetParent(root.transform, false);
+        instance.transform.localPosition = Vector3.zero;
+        instance.transform.localRotation = ModelFix;
+
+        // the collector's cabinet has a picture light: the model marks the spot, the light is ours
+        Transform lampPoint = ModelLibrary.Find(instance.transform, "LampLight");
+        if (lampPoint != null)
+        {
+            GameObject lamp = new GameObject("Lamp");
+            lamp.transform.SetParent(root.transform, false);
+            lamp.transform.position = lampPoint.position;
+            lamp.transform.rotation = Quaternion.Euler(80f, 0f, 0f);
+            Light light = lamp.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.spotAngle = 125f;
+            light.range = 2.3f;
+            light.intensity = 2.4f;
+            light.color = new Color(1f, 0.82f, 0.6f);
+            light.shadows = LightShadows.Soft;
+        }
+
+        return SavePrefab(root, LookDir + "/ShelfLook_" + level + ".prefab");
+    }
+
+    // turns a Blender export so its front faces the shop (-Z). Set once after checking an import
+    internal static readonly Quaternion ModelFix = Quaternion.Euler(0f, 180f, 0f); // Blender front (-Y) lands on Unity +Z with our FBX settings
+
+    // ---------------------------------------------------------------- price cards
+
+    // the card's face wears the rarity's tag art: one material per rarity
+    private static void BuildPriceCardMaterials()
+    {
+        for (int i = 0; i < RarityNames.Length; i++)
+        {
+            RaritySO r = Rarity(i);
+            if (r == null) continue;
+            Texture2D tex = r.shelfTag != null ? r.shelfTag.texture : AssetDatabase.LoadAssetAtPath<Texture2D>(ArtRarity + "/tag_" + RarityNames[i].ToLowerInvariant() + ".png");
+            Material m = ModelLibrary.MakeLit(MaterialDir + "/PriceCard_" + RarityNames[i] + ".mat", tex, Color.white, 0.12f, 0f, null, null, false, true);
+            if (r.priceCardMaterial == null)
+            {
+                r.priceCardMaterial = m;
+                EditorUtility.SetDirty(r);
+            }
+        }
+    }
+
+    // a small folded card standing on the board in front of the item, the price printed on its face
+    private static GameObject BuildPriceCard(Transform slot, TMP_FontAsset font, out Renderer renderer, out int faceIndex, out TextMeshPro label)
+    {
+        GameObject card = new GameObject("PriceCard");
+        card.transform.SetParent(slot, false);
+        card.transform.localPosition = new Vector3(0f, 0f, -0.185f);
+
+        Vector3 faceCenter, faceNormal;
+        GameObject model = ModelLibrary.Model(PriceCardFbx);
+        if (model != null)
+        {
+            GameObject body = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            body.transform.SetParent(card.transform, false);
+            renderer = body.GetComponentInChildren<Renderer>();
+            faceIndex = FaceIndex(renderer);
+
+            // whatever way the card was exported, turn it so the printed face looks out of the shelf
+            FaceFrame(renderer, faceIndex, out faceCenter, out faceNormal);
+            Vector3 flat = Vector3.ProjectOnPlane(faceNormal, Vector3.up);
+            // turn about the vertical only, so the card never ends up on its back
+            if (flat.sqrMagnitude > 1e-6f) body.transform.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(flat.normalized, Vector3.back, Vector3.up), Vector3.up) * body.transform.rotation;
+            FaceFrame(renderer, faceIndex, out faceCenter, out faceNormal);
+        }
+        else
+        {
+            // no model yet: a plain leaning card
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(card.transform, false);
+            body.transform.localScale = new Vector3(0.096f, 0.036f, 1f);
+            body.transform.localPosition = new Vector3(0f, 0.018f, 0f);
+            body.transform.localRotation = Quaternion.Euler(15f, 0f, 0f);
+            renderer = body.GetComponent<Renderer>();
+            RaritySO common = Rarity(0);
+            if (common != null) renderer.sharedMaterial = common.priceCardMaterial;
+            faceIndex = 0;
+            faceCenter = body.transform.position;
+            faceNormal = body.transform.rotation * Vector3.back;
+        }
+        renderer.shadowCastingMode = ShadowCastingMode.On;
+
+        GameObject textGo = new GameObject("Price");
+        textGo.transform.SetParent(card.transform, false);
+        textGo.transform.position = faceCenter + faceNormal * 0.0006f;
+        Vector3 up = Vector3.ProjectOnPlane(Vector3.up, faceNormal);
+        textGo.transform.rotation = Quaternion.LookRotation(-faceNormal, up.sqrMagnitude > 1e-6f ? up.normalized : Vector3.up);
+
+        label = textGo.AddComponent<TextMeshPro>();
+        if (font != null) label.font = font;
+        label.rectTransform.sizeDelta = new Vector2(0.074f, 0.022f);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 0.05f;
+        label.fontSizeMax = 0.24f;
+        label.fontSize = 0.24f;
+        label.fontStyle = FontStyles.Normal;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.text = "";
+        return card;
+    }
+
+    private static int FaceIndex(Renderer r)
+    {
+        if (r == null) return 0;
+        Material[] mats = r.sharedMaterials;
+        for (int i = 0; i < mats.Length; i++)
+            if (mats[i] != null && mats[i].name.Contains("Face")) return i;
+        return 0;
+    }
+
+    // middle and outward direction of one material's part of a mesh, in world space
+    private static void FaceFrame(Renderer r, int sub, out Vector3 center, out Vector3 normal)
+    {
+        center = r.transform.position;
+        normal = Vector3.back;
+        MeshFilter mf = r.GetComponent<MeshFilter>();
+        Mesh mesh = mf != null ? mf.sharedMesh : null;
+        if (mesh == null || sub >= mesh.subMeshCount) return;
+
+        Vector3[] v = mesh.vertices;
+        int[] tris = mesh.GetTriangles(sub);
+        Vector3 sum = Vector3.zero, n = Vector3.zero;
+        float area = 0f;
+        for (int i = 0; i + 2 < tris.Length; i += 3)
+        {
+            Vector3 a = r.transform.TransformPoint(v[tris[i]]);
+            Vector3 b = r.transform.TransformPoint(v[tris[i + 1]]);
+            Vector3 c = r.transform.TransformPoint(v[tris[i + 2]]);
+            Vector3 cross = Vector3.Cross(b - a, c - a);
+            float w = cross.magnitude;
+            sum += (a + b + c) / 3f * w;
+            n += cross;
+            area += w;
+        }
+        if (area <= 0f) return;
+        center = sum / area;
+        // the side of the face that points away from the middle of the card is the printed one
+        normal = n.sqrMagnitude > 1e-12f ? n.normalized : Vector3.back;
+        Vector3 bodyCenter = r.bounds.center;
+        if (Vector3.Dot(normal, center - bodyCenter) < 0f) normal = -normal;
+    }
+
     // ---------------------------------------------------------------- the shelf itself
 
     // logic only: the Shelf, its six slots, the customer spot and an empty Look Root.
@@ -460,9 +644,10 @@ public static class ShopContentBuilder
         GameObject slots = new GameObject("Slots");
         slots.transform.SetParent(shelf.transform, false);
 
-        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
+        TMP_FontAsset font = ShopFonts.Header != null ? ShopFonts.Header : TMP_Settings.defaultFontAsset;
         int index = 0;
-        foreach (float y in SlotRows)
+        float[] rows = ModelLibrary.Model(ShelfFbx(0)) != null ? new[] { 0.60f, 1.20f } : SlotRows;
+        foreach (float y in rows)
         {
             foreach (float x in SlotCols)
             {
@@ -479,34 +664,15 @@ public static class ShopContentBuilder
                 GameObject anchor = new GameObject("Anchor");
                 anchor.transform.SetParent(slotGo.transform, false);
 
-                // the tag hangs off the board's front edge, the price sits on top of it
-                GameObject tagGo = new GameObject("Tag");
-                tagGo.transform.SetParent(slotGo.transform, false);
-                tagGo.transform.localPosition = new Vector3(0f, -0.07f, -0.236f);
-                SpriteRenderer tag = tagGo.AddComponent<SpriteRenderer>();
-                tag.sortingOrder = 0;
-                tag.enabled = false;
-
-                GameObject textGo = new GameObject("Price");
-                textGo.transform.SetParent(slotGo.transform, false);
-                textGo.transform.localPosition = new Vector3(0f, -0.072f, -0.24f);
-                TextMeshPro label = textGo.AddComponent<TextMeshPro>();
-                if (font != null) label.font = font;
-                label.rectTransform.sizeDelta = new Vector2(0.25f, 0.068f);
-                label.enableAutoSizing = true;
-                label.fontSizeMin = 0.3f;
-                label.fontSizeMax = 0.85f;
-                label.fontSize = 0.85f;
-                label.fontStyle = FontStyles.Bold;
-                label.alignment = TextAlignmentOptions.Center;
-                label.textWrappingMode = TextWrappingModes.NoWrap;
-                label.text = "";
-                label.sortingOrder = 1;
+                // a small price card on the board in front of the item; details only when the player looks at it
+                GameObject card = BuildPriceCard(slotGo.transform, font, out Renderer cardRenderer, out int faceIndex, out TextMeshPro label);
 
                 ShelfSlot slot = slotGo.AddComponent<ShelfSlot>();
                 SetRef(slot, "anchor", anchor.transform);
+                SetRef(slot, "priceCard", card);
+                SetRef(slot, "priceCardRenderer", cardRenderer);
+                SetInt(slot, "priceCardFaceIndex", faceIndex);
                 SetRef(slot, "priceLabel", label);
-                SetRef(slot, "tagRenderer", tag);
             }
         }
 
@@ -870,6 +1036,13 @@ public static class ShopContentBuilder
         SetRef(ui, "buyLabel", buyLabel);
         SetRef(ui, "statusText", status);
         SetRef(ui, "emptySpotPicture", Art(ArtLedger, "ledger_empty_spot.png"));
+        foreach (string clip in new[] { "open", "page", "buy", "close" })
+        {
+            AudioClip c = null;
+            foreach (string ext in new[] { ".wav", ".mp3", ".ogg" })
+                if (c == null) c = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/Ledger/ledger_" + clip + ext);
+            if (c != null) SetRef(ui, clip + "Sound", c);
+        }
 
         book.SetActive(false);
         SavePrefab(canvasGo, LedgerPrefabPath);
@@ -951,7 +1124,7 @@ public static class ShopContentBuilder
         Place(caption.rectTransform, x0, y0, x1, y0 + 0.08f);
     }
 
-    private static Button MakeButton(string name, Transform parent, float x0, float y0, float x1, float y1, string art,
+    internal static Button MakeButton(string name, Transform parent, float x0, float y0, float x1, float y1, string art,
         string text, float size, TMP_FontAsset font, out TextMeshProUGUI label)
     {
         GameObject go = Ui(name, parent);
@@ -976,7 +1149,7 @@ public static class ShopContentBuilder
 
     // ---------------------------------------------------------------- small helpers
 
-    private static GameObject Ui(string name, Transform parent)
+    internal static GameObject Ui(string name, Transform parent)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.layer = LayerMask.NameToLayer("UI");
@@ -984,7 +1157,7 @@ public static class ShopContentBuilder
         return go;
     }
 
-    private static void Stretch(GameObject go)
+    internal static void Stretch(GameObject go)
     {
         RectTransform rt = (RectTransform)go.transform;
         rt.anchorMin = Vector2.zero;
@@ -993,7 +1166,7 @@ public static class ShopContentBuilder
         rt.offsetMax = Vector2.zero;
     }
 
-    private static RectTransform Area(string name, Transform parent, float x0, float y0, float x1, float y1)
+    internal static RectTransform Area(string name, Transform parent, float x0, float y0, float x1, float y1)
     {
         RectTransform rt = (RectTransform)Ui(name, parent).transform;
         Place(rt, x0, y0, x1, y1);
@@ -1001,7 +1174,7 @@ public static class ShopContentBuilder
     }
 
     // anchors as fractions of the parent, no pixel offsets, so it scales with the book
-    private static void Place(RectTransform rt, float x0, float y0, float x1, float y1)
+    internal static void Place(RectTransform rt, float x0, float y0, float x1, float y1)
     {
         rt.anchorMin = new Vector2(x0, y0);
         rt.anchorMax = new Vector2(x1, y1);
@@ -1009,7 +1182,7 @@ public static class ShopContentBuilder
         rt.offsetMax = Vector2.zero;
     }
 
-    private static void PlacePx(RectTransform rt, float anchorX, float anchorY, Vector2 position, Vector2 size)
+    internal static void PlacePx(RectTransform rt, float anchorX, float anchorY, Vector2 position, Vector2 size)
     {
         rt.anchorMin = rt.anchorMax = new Vector2(anchorX, anchorY);
         rt.pivot = new Vector2(anchorX, anchorY);
@@ -1017,15 +1190,26 @@ public static class ShopContentBuilder
         rt.sizeDelta = size;
     }
 
-    private static TextMeshProUGUI Text(string name, Transform parent, string text, float size, Color color,
+    internal static TextMeshProUGUI Text(string name, Transform parent, string text, float size, Color color,
         TextAlignmentOptions alignment, TMP_FontAsset font)
     {
         TextMeshProUGUI t = Ui(name, parent).AddComponent<TextMeshProUGUI>();
-        if (font != null)
+        // no font given = reading text in the shop's roman; the small caps header gets its own size scale
+        if (font == null)
         {
-            t.font = font;
-            // the header font (Ghost Shadow) has no lower case at all, so let TMP capitalise for it
+            font = ShopFonts.Body;
+            size *= ShopFonts.BodyScale;
+        }
+        else if (font.name.StartsWith("IMFell"))
+        {
+            size *= ShopFonts.HeaderScale;
+        }
+        if (font != null) t.font = font;
+        if (font != null && font.name.Contains("GhostShadow"))
+        {
+            // the old title font had no lower case and hair-thin spaces
             t.fontStyle |= FontStyles.UpperCase;
+            t.wordSpacing = 45f;
         }
         t.text = text;
         t.fontSize = size;
@@ -1033,11 +1217,12 @@ public static class ShopContentBuilder
         t.alignment = alignment;
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.Normal;
-        t.overflowMode = TextOverflowModes.Ellipsis;
+        // a title a touch too tall for its box still shows; long reading text gets an ellipsis instead
+        t.overflowMode = font != null && font == ShopFonts.Body ? TextOverflowModes.Ellipsis : TextOverflowModes.Overflow;
         return t;
     }
 
-    private static GameObject Box(GameObject parent, string name, Vector3 localPos, Vector3 size, Material mat)
+    internal static GameObject Box(GameObject parent, string name, Vector3 localPos, Vector3 size, Material mat)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
@@ -1052,19 +1237,19 @@ public static class ShopContentBuilder
         return go;
     }
 
-    private static GameObject SavePrefab(GameObject temp, string path)
+    internal static GameObject SavePrefab(GameObject temp, string path)
     {
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
         Object.DestroyImmediate(temp);
         return prefab;
     }
 
-    private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+    internal static T LoadOrCreate<T>(string path) where T : ScriptableObject
     {
         return LoadOrCreate<T>(path, out _);
     }
 
-    private static T LoadOrCreate<T>(string path, out bool created) where T : ScriptableObject
+    internal static T LoadOrCreate<T>(string path, out bool created) where T : ScriptableObject
     {
         T asset = AssetDatabase.LoadAssetAtPath<T>(path);
         created = asset == null;
@@ -1076,7 +1261,7 @@ public static class ShopContentBuilder
         return asset;
     }
 
-    private static void EnsureFolder(string path)
+    internal static void EnsureFolder(string path)
     {
         if (AssetDatabase.IsValidFolder(path)) return;
 
@@ -1085,7 +1270,20 @@ public static class ShopContentBuilder
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
-    private static void SetRef(Object target, string field, Object value)
+    internal static void SetInt(Object target, string field, int value)
+    {
+        SerializedObject so = new SerializedObject(target);
+        SerializedProperty prop = so.FindProperty(field);
+        if (prop == null)
+        {
+            Debug.LogWarning("No field " + field + " on " + target);
+            return;
+        }
+        prop.intValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    internal static void SetRef(Object target, string field, Object value)
     {
         SerializedObject so = new SerializedObject(target);
         SerializedProperty prop = so.FindProperty(field);

@@ -328,11 +328,13 @@ public static class CupGameBuilder
         Anchor(dealer.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(1000f, 60f));
         dealer.color = new Color(0.93f, 0.82f, 0.60f);
         if (font != null) dealer.font = font;
+        if (font != null && font.name.StartsWith("IMFell")) dealer.fontSize *= ShopFonts.HeaderScale; // sizes were picked for Ghost Shadow
         if (textMaterial != null) dealer.fontSharedMaterial = textMaterial;
 
         TextMeshProUGUI result = MakeUiText(panel.transform, "ResultText", 64f);
         Anchor(result.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(600f, 90f));
         if (font != null) result.font = font;
+        if (font != null && font.name.StartsWith("IMFell")) result.fontSize *= ShopFonts.HeaderScale;
         if (textMaterial != null) result.fontSharedMaterial = textMaterial;
 
         TextMeshProUGUI hint = MakeUiText(panel.transform, "HintText", 28f);

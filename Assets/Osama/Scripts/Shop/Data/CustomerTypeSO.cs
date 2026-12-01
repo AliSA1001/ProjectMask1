@@ -21,6 +21,14 @@ public class CustomerTypeSO : ScriptableObject
     [Tooltip("Seconds they wait in the checkout line before giving up. 0 = wait forever")]
     [Min(0f)] public float patience = 60f;
 
+    [Header("Haggling at the till")]
+    [Tooltip("chance this customer wants to haggle instead of paying the shelf price")]
+    [Range(0f, 1f)] public float haggleChance = 0.4f;
+    [Tooltip("the most they will pay, as a part of the shelf price, rolled between x and y. Above 1 = pays over the shelf")]
+    public Vector2 maxPay = new Vector2(0.95f, 1.3f);
+    [Tooltip("extra refusals they put up with")]
+    public int hagglePatienceBonus;
+
     [Header("What they want")]
     [Tooltip("Leave empty for 'anything on the shelves'. Fill it for quest items etc")]
     public ProductSO[] wantedProducts;

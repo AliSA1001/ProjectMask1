@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2933498ec31b4498386f9120d68b09, type: 3}
+  m_Name: CleaningSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CleaningSettingsSO
+  grades:
+  - condition: {fileID: 11400000, guid: 8f7c31b05b8152d488dd6305d11ded64, type: 2}
+    seconds: 40
+    coverage: 0.95
+    thickness: 2.2
+    dirtColor: {r: 0.3, g: 0.23, b: 0.15, a: 1}
+  - condition: {fileID: 11400000, guid: d3dfb8c7b68cb2f429f0e7e3beee2020, type: 2}
+    seconds: 30
+    coverage: 0.8
+    thickness: 1.3
+    dirtColor: {r: 0.38, g: 0.31, b: 0.22, a: 1}
+  - condition: {fileID: 11400000, guid: c1b265679168e0b4f9adee252e17f491, type: 2}
+    seconds: 22
+    coverage: 0.6
+    thickness: 0.6
+    dirtColor: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+  tools:
+  - displayName: Brush
+    icon: {fileID: 21300000, guid: ce28c450204ee3c45834bd3a629c1f88, type: 3}
+    radius: 0.04
+    strength: 3.4
+    hardness: 0.6
+  - displayName: Rag
+    icon: {fileID: 21300000, guid: dee239d668b67aa4f8859c809da57c60, type: 3}
+    radius: 0.085
+    strength: 1.5
+    hardness: 0.15
+  cleanEnough: 0.85
+  dirtResolution: 256
+  dirtOffset: 0.0012
+  turnSpeed: 120
+  dirtMaterial: {fileID: 2100000, guid: 90ab4d446f83ad74c95c55ebd261ff88, type: 2}
+  foamMaterial: {fileID: 2100000, guid: cae5f79f5b20b7b4d8122140947e49e8, type: 2}
+  scrubLoop: {fileID: 8300000, guid: 24d72933faac3a248bcc71ce8729109b, type: 3}
+  finished: {fileID: 8300000, guid: f648e855deb6e274c9fc6ff482336378, type: 3}
+  failed: {fileID: 8300000, guid: 9b866b3c01f3f3e428163c6d40bb3a7f, type: 3}

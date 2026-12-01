@@ -11,6 +11,10 @@ public class ShopSettingsSO : ScriptableObject
     public RaritySO defaultRarity;
     public ConditionSO defaultCondition;
 
+    [Header("Appraisal desk")]
+    [Tooltip("how much a Certified / Forgery / Doubtful stamp changes the price. Empty = appraisal does not touch prices")]
+    public AppraisalSettingsSO appraisal;
+
     public RaritySO RarityOf(ProductSO product)
     {
         return product != null && product.rarity != null ? product.rarity : defaultRarity;
@@ -21,7 +25,7 @@ public class ShopSettingsSO : ScriptableObject
         return item.condition != null ? item.condition : defaultCondition;
     }
 
-    // what a customer pays: base price, times how rare it is, times how clean it is.
+    // what a customer pays: base price, times how rare it is, times how clean it is, times the appraisal stamp.
     // the multipliers live on the Rarity and Condition assets, not in here
     public int GetSellPrice(ShopItem item)
     {
@@ -31,6 +35,8 @@ public class ShopSettingsSO : ScriptableObject
         ConditionSO condition = ConditionOf(item);
 
         float multiplier = (rarity != null ? rarity.priceMultiplier : 1f) * (condition != null ? condition.priceMultiplier : 1f);
+        // only what the player found out counts. An unchecked fake sells like the real thing
+        if (appraisal != null) multiplier *= appraisal.PriceMultiplier(item.appraisal);
         return Mathf.Max(1, Mathf.RoundToInt(item.product.basePrice * multiplier));
     }
 

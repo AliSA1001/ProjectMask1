@@ -3,32 +3,41 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// one spot on a shelf. Holds a stack of the exact same item (same product, same condition),
-// as many as the shelf's expansion level allows. Shows a model for every copy and a price tag under it
+// one spot on a shelf. Holds a stack of the same item (same product, condition and appraisal stamp),
+// as many as the shelf's expansion level allows. Shows a model for every copy and a small price card in front.
+// the full details (rarity, condition, how many) only show up when the player looks at the slot
 public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
 {
     [Tooltip("Where the model gets spawned. Defaults to this transform")]
     [SerializeField] private Transform anchor;
-    [SerializeField] private TMP_Text priceLabel; // optional
-    [Tooltip("the tag art behind the price, swapped to the rarity's own tag. Optional")]
-    [SerializeField] private SpriteRenderer tagRenderer;
     [Tooltip("where each extra copy goes, front to back like a real shop shelf")]
     [SerializeField] private Vector3 stackStep = new Vector3(0.035f, 0f, 0.09f); // back and a little sideways, so the ones behind peek out
 
+    [Header("Price card (all optional)")]
+    [Tooltip("the little folded card, hidden while the slot is empty")]
+    [SerializeField] private GameObject priceCard;
+    [Tooltip("renderer of the card. Its face material is swapped to the rarity's card")]
+    [SerializeField] private Renderer priceCardRenderer;
+    [Tooltip("which material slot on the card is the printed face")]
+    [SerializeField] private int priceCardFaceIndex;
+    [SerializeField] private TMP_Text priceLabel;
+
     public Shelf Shelf { get; private set; }
-    public ShopItem Item { get; private set; }
-    public int Count { get; private set; }
+    public ShopItem Item => stack.Count > 0 ? stack[0] : ShopItem.None;
+    public int Count => stack.Count;
     public int Price { get; private set; } // per item, locked in when the first one goes down
     public Customer ReservedBy { get; private set; }
 
     public int Capacity => Shelf != null ? Shelf.SlotCapacity : 1;
-    public bool IsEmpty => Count == 0;
+    public bool IsEmpty => stack.Count == 0;
     public bool IsFull => Count >= Capacity;
     public bool IsReserved => ReservedBy != null;
     public ProductSO Product => Item.product; // older code reads slot.Product, leave it working
 
     public event Action<ShelfSlot> OnChanged;
 
+    // every copy is kept on its own: two jars that look the same can still be one real and one fake
+    private readonly List<ShopItem> stack = new List<ShopItem>();
     private readonly List<GameObject> visuals = new List<GameObject>();
 
     private void Awake()
@@ -50,32 +59,23 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         if (!CanAccept(item)) return false;
 
-        if (IsEmpty)
-        {
-            Item = item;
-            Price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
-        }
+        if (IsEmpty) Price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
 
-        Count++;
+        stack.Add(item);
         RefreshLook();
         OnChanged?.Invoke(this);
         return true;
     }
 
-    // takes one off the stack and hands it back. Used by the player and by customers
+    // takes the front one off the stack and hands it back. Used by the player and by customers
     public ShopItem Take()
     {
         if (IsEmpty) return ShopItem.None;
 
-        ShopItem taken = Item;
-        Count--;
+        ShopItem taken = stack[stack.Count - 1];
+        stack.RemoveAt(stack.Count - 1);
         ReservedBy = null;
-
-        if (Count == 0)
-        {
-            Item = ShopItem.None;
-            Price = 0;
-        }
+        if (IsEmpty) Price = 0;
 
         RefreshLook();
         OnChanged?.Invoke(this);
@@ -97,11 +97,11 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         if (ReservedBy == customer) ReservedBy = null;
     }
 
-    // models, tag and price. The shelf calls this too after an expansion
+    // models and price card. The shelf calls this too after an expansion
     public void RefreshLook()
     {
         RefreshVisuals();
-        RefreshLabel();
+        RefreshCard();
     }
 
     private void RefreshVisuals()
@@ -134,26 +134,30 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         }
     }
 
-    private void RefreshLabel()
+    // just the price, small, on a card in the rarity's colours. Nothing else on the shelf itself
+    private void RefreshCard()
     {
-        RaritySO rarity = IsEmpty ? null : ShopManager.instance != null ? ShopManager.instance.Settings.RarityOf(Item.product) : Item.Rarity;
-
-        if (tagRenderer != null)
-        {
-            Sprite tag = rarity != null ? rarity.shelfTag : null;
-            tagRenderer.sprite = tag;
-            tagRenderer.enabled = tag != null;
-        }
-
-        if (priceLabel == null) return;
-
+        if (priceCard != null) priceCard.SetActive(!IsEmpty);
         if (IsEmpty)
         {
-            priceLabel.text = "";
+            if (priceLabel != null) priceLabel.text = "";
             return;
         }
 
-        priceLabel.text = Count > 1 ? ShopManager.FormatMoney(Price) + "  x" + Count : ShopManager.FormatMoney(Price);
+        RaritySO rarity = ShopManager.instance != null ? ShopManager.instance.Settings.RarityOf(Item.product) : Item.Rarity;
+
+        if (priceCardRenderer != null && rarity != null && rarity.priceCardMaterial != null)
+        {
+            Material[] mats = priceCardRenderer.sharedMaterials;
+            if (priceCardFaceIndex >= 0 && priceCardFaceIndex < mats.Length && mats[priceCardFaceIndex] != rarity.priceCardMaterial)
+            {
+                mats[priceCardFaceIndex] = rarity.priceCardMaterial;
+                priceCardRenderer.sharedMaterials = mats;
+            }
+        }
+
+        if (priceLabel == null) return;
+        priceLabel.text = ShopManager.FormatMoney(Price);
         if (rarity != null) priceLabel.color = rarity.tagTextColor;
     }
 
@@ -170,7 +174,7 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
             return "Empty slot\n>Place " + ItemLine(carry.Selected);
         }
 
-        string info = ItemLine(Item) + "   " + Count + "/" + Capacity;
+        string info = ItemLine(Item) + "\n" + (Count > 1 ? Count + " in stock" : "1 in stock") + "   (room for " + Capacity + ")";
 
         if (holding && CanAccept(carry.Selected)) return info + "\n>Add another";
         if (holding && Item.StacksWith(carry.Selected)) return info + "\nShelf is full, expand it in the ledger";
@@ -179,8 +183,8 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         return info + "\n>Take one back";
     }
 
-    // "Old Jar  Rare  Dirty  $12"
-    private static string ItemLine(ShopItem item)
+    // "Old Jar  Rare  Dirty  Certified  $12"
+    public static string ItemLine(ShopItem item)
     {
         if (!item.IsValid) return "";
 
@@ -192,6 +196,7 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         string line = item.DisplayName;
         if (rarity != null) line += "  " + rarity.Coloured(rarity.DisplayName);
         if (condition != null) line += "  " + condition.DisplayName;
+        if (item.IsAppraised) line += "  " + item.AppraisalLabel;
         return line + "  " + ShopManager.FormatMoney(price);
     }
 

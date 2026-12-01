@@ -4,6 +4,9 @@ public interface ICheckoutInterceptor
 {
     bool WantsToIntercept { get; }
 
+    // shown under the checkout line, like "He wants to make a bet"
+    string PromptLine { get; }
+
     // called instead of the normal sale. Whoever takes over has to finish the sale itself
     void Intercept(Customer customer, CheckoutCounter counter);
 }

@@ -1,0 +1,552 @@
+{
+  "materials": [
+    {
+      "name": "Bench_Bristle",
+      "albedo": "Bench_Bristle_albedo.png",
+      "normal": "Bench_Bristle_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_BrushWood",
+      "albedo": "Bench_BrushWood_albedo.png",
+      "normal": "Bench_BrushWood_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.4,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Glass",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.78,
+        0.86,
+        0.82,
+        0.22
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.96,
+      "emission": null,
+      "transparent": true,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Iron",
+      "albedo": "Bench_Iron_albedo.png",
+      "normal": "Bench_Iron_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.6,
+      "smoothness": 0.45,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Label",
+      "albedo": "Bench_Label_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Liquid",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.42,
+        0.62,
+        0.55,
+        0.55
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.95,
+      "emission": null,
+      "transparent": true,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Rag",
+      "albedo": "Bench_Rag_albedo.png",
+      "normal": "Bench_Rag_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Rubber",
+      "albedo": "Bench_Rubber_albedo.png",
+      "normal": "Bench_Rubber_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Sprayer",
+      "albedo": "Bench_Sprayer_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.65,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Tin",
+      "albedo": "Bench_Tin_albedo.png",
+      "normal": "Bench_Tin_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.75,
+      "smoothness": 0.5,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Top",
+      "albedo": "Bench_Top_albedo.png",
+      "normal": "Bench_Top_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Towel",
+      "albedo": "Bench_Towel_albedo.png",
+      "normal": "Bench_Towel_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.05,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Water",
+      "albedo": "Bench_Water_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.95,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bench_Wood",
+      "albedo": "Bench_Wood_albedo.png",
+      "normal": "Bench_Wood_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Black",
+      "albedo": "Desk_Black_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.3,
+      "smoothness": 0.6,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Book",
+      "albedo": "Desk_Book_albedo.png",
+      "normal": "Desk_Book_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Brass",
+      "albedo": "Desk_Brass_albedo.png",
+      "normal": "Desk_Brass_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.9,
+      "smoothness": 0.62,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Bulb",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        0.86,
+        0.66,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.9,
+      "emission": [
+        4.0,
+        2.7,
+        1.45
+      ],
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Card",
+      "albedo": "Desk_Card_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Cord",
+      "albedo": "Desk_Cord_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Enamel",
+      "albedo": "Desk_Enamel_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.7,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Glass",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.85,
+        0.9,
+        0.88,
+        0.18
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.97,
+      "emission": null,
+      "transparent": true,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Horn",
+      "albedo": "Desk_Horn_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.7,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Leather",
+      "albedo": "Desk_Leather_albedo.png",
+      "normal": "Desk_Leather_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.45,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Paper",
+      "albedo": "Desk_Paper_albedo.png",
+      "normal": "Desk_Paper_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Velvet",
+      "albedo": "Desk_Velvet_albedo.png",
+      "normal": "Desk_Velvet_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.05,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Desk_Wood",
+      "albedo": "Desk_Wood_albedo.png",
+      "normal": "Desk_Wood_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.58,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Lockbox_Brass",
+      "albedo": "Lockbox_Brass_albedo.png",
+      "normal": "Lockbox_Brass_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.9,
+      "smoothness": 0.6,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Lockbox_Iron",
+      "albedo": "Lockbox_Iron_albedo.png",
+      "normal": "Lockbox_Iron_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.5,
+      "smoothness": 0.38,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Lockbox_Lining",
+      "albedo": "Lockbox_Lining_albedo.png",
+      "normal": "Lockbox_Lining_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Lockbox_Wood",
+      "albedo": "Lockbox_Wood_albedo.png",
+      "normal": "Lockbox_Wood_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Lockpick_Steel",
+      "albedo": "Lockpick_Steel_albedo.png",
+      "normal": "Lockpick_Steel_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 1.0,
+      "smoothness": 0.72,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Lockpick_Wrap",
+      "albedo": "Lockpick_Wrap_albedo.png",
+      "normal": "Lockpick_Wrap_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.28,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "TensionWrench_Steel",
+      "albedo": "TensionWrench_Steel_albedo.png",
+      "normal": "TensionWrench_Steel_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.85,
+      "smoothness": 0.58,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    }
+  ]
+}

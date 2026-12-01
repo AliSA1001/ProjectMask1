@@ -45,6 +45,12 @@ public class LedgerUI : MonoBehaviour
     [Tooltip("shown in the NOW photo of a spot that has no shelf yet (the chalk outline)")]
     [SerializeField] private Sprite emptySpotPicture;
 
+    [Header("Sound (all optional)")]
+    [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip pageSound;
+    [SerializeField] private AudioClip buySound;
+    [SerializeField] private AudioClip closeSound;
+
     [Header("Colours")]
     [SerializeField] private Color okColor = new Color(0.22f, 0.42f, 0.2f);
     [SerializeField] private Color badColor = new Color(0.62f, 0.14f, 0.1f);
@@ -86,8 +92,11 @@ public class LedgerUI : MonoBehaviour
 
     private Entry Current => selected >= 0 && selected < entries.Count ? entries[selected] : null;
 
+    private StationAudio sound;
+
     private void Awake()
     {
+        sound = new StationAudio(gameObject);
         if (book != null) book.SetActive(false);
         if (entryTemplate != null) entryTemplate.gameObject.SetActive(false);
         if (buyButton != null) buyButton.onClick.AddListener(DoSelected);
@@ -111,6 +120,7 @@ public class LedgerUI : MonoBehaviour
 
         playerLock.Lock(true, true);
         if (book != null) book.SetActive(true);
+        sound.Play(openSound);
 
         ShopLedger.OnChanged += Rebuild;
         if (ShopManager.instance != null) ShopManager.instance.OnMoneyChanged += HandleMoney;
@@ -128,6 +138,7 @@ public class LedgerUI : MonoBehaviour
         if (ShopManager.instance != null) ShopManager.instance.OnMoneyChanged -= HandleMoney;
 
         if (book != null) book.SetActive(false);
+        sound.Play(closeSound, 0.8f);
         playerLock.Release();
     }
 
@@ -299,7 +310,9 @@ public class LedgerUI : MonoBehaviour
     {
         if (entries.Count == 0) return;
 
+        int before = selected;
         selected = (index + entries.Count) % entries.Count; // wraps around at both ends
+        if (selected != before) sound.Play(pageSound, 0.7f, UnityEngine.Random.Range(0.95f, 1.05f));
         ShowStatus("", okColor);
         SyncRows();
         ShowDetail();
@@ -359,6 +372,7 @@ public class LedgerUI : MonoBehaviour
         }
 
         // TryBuy / TryExpand already rebuilt the page through OnChanged
+        sound.Play(buySound);
         ShowStatus(e.spot != null ? "Shelf bought" : "Shelf upgraded", okColor);
     }
 

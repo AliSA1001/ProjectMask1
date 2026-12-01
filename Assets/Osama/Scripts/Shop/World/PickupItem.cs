@@ -7,12 +7,37 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     [SerializeField] private ProductSO product;
     [Tooltip("how dirty it is when found. Empty = the default condition from ShopSettings")]
     [SerializeField] private ConditionSO condition;
+    [Tooltip("a forgery. Nobody can tell until the appraisal desk")]
+    [SerializeField] private bool fake;
+    [Tooltip("ignore the box above and roll it from the product's fake chance when the game starts")]
+    [SerializeField] private bool rollFake = true;
+    [SerializeField] private Appraisal appraisal;
     [Tooltip("Optional. If empty the model gets spawned from product.displayPrefab on Start")]
     [SerializeField] private Transform visual;
     [SerializeField] private float minColliderSize = 0.35f; // small stuff is a pain to aim at otherwise
 
     public ProductSO Product => product;
-    public ShopItem Item => new ShopItem(product, condition);
+    public ShopItem Item => new ShopItem(product, condition, fake, appraisal);
+
+    private bool rolled;
+
+    private void Awake()
+    {
+        if (rollFake && !rolled && product != null) fake = Random.value < product.fakeChance;
+        rolled = true;
+    }
+
+    // drops an item on the floor, used by loot boxes and by customers who storm out
+    public static PickupItem Spawn(ShopItem item, Vector3 position, Quaternion rotation)
+    {
+        GameObject go = new GameObject(item.DisplayName);
+        go.transform.SetPositionAndRotation(position, rotation);
+        go.AddComponent<BoxCollider>();
+        PickupItem pickup = go.AddComponent<PickupItem>();
+        pickup.rolled = true; // the item already knows if it is fake
+        pickup.SetItem(item);
+        return pickup;
+    }
 
     private void Start()
     {
@@ -24,6 +49,9 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         product = item.product;
         condition = item.condition;
+        fake = item.fake;
+        appraisal = item.appraisal;
+        rolled = true;
         BuildVisual();
     }
 
@@ -83,6 +111,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         string info = product.DisplayName;
         if (rarity != null) info += "  " + rarity.Coloured(rarity.DisplayName);
         if (shown != null) info += "  " + shown.DisplayName;
+        if (appraisal != Appraisal.None) info += "  " + Item.AppraisalLabel;
         info += "  " + ShopManager.FormatMoney(price);
 
         PlayerCarry carry = PlayerCarry.instance;

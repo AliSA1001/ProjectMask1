@@ -15,13 +15,19 @@ public class ProductSO : ScriptableObject
 {
     public string productName;
     public ProductCategory category;
-    [Tooltip("drag in Common, Rare, Epic or Legendary from Data/Rarities. Empty counts as the default in ShopSettings")]
+    [Tooltip("drag in Common, Uncommon, Rare, Epic or Legendary from Data/Rarities. Empty counts as the default in ShopSettings")]
     public RaritySO rarity;
     [Min(0)] public int basePrice = 10;
     public Sprite icon;
 
     [Tooltip("Visual only. Gets spawned on the ground, on the shelf and in the customer's hand")]
     public GameObject displayPrefab;
+
+    [Header("Appraisal")]
+    [Tooltip("the maker's stamp the appraisal desk shows as reference. Empty = the default in AppraisalSettings")]
+    public HallmarkSO hallmark;
+    [Tooltip("chance that a looted one is a forgery")]
+    [Range(0f, 1f)] public float fakeChance = 0.2f;
 
     // NOTE: when the inventory (ItemSO) gets merged this is where the two get linked,
     // either add an ItemSO reference here or make ProductSO inherit from ItemSO

@@ -35,15 +35,24 @@ public class ConditionSO : ScriptableObject
         MaterialPropertyBlock block = new MaterialPropertyBlock();
         foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
         {
-            Material shared = r.sharedMaterial;
-            if (shared == null) continue;
+            // every material on its own: a vial is glass + cork + label, each keeps its own colour
+            Material[] mats = r.sharedMaterials;
+            for (int m = 0; m < mats.Length; m++)
+            {
+                Material shared = mats[m];
+                if (shared == null) continue;
 
-            int id = shared.HasProperty(BaseColor) ? BaseColor : shared.HasProperty(LegacyColor) ? LegacyColor : -1;
-            if (id < 0) continue;
+                int id = shared.HasProperty(BaseColor) ? BaseColor : shared.HasProperty(LegacyColor) ? LegacyColor : -1;
+                if (id < 0) continue;
 
-            r.GetPropertyBlock(block);
-            block.SetColor(id, Color.Lerp(shared.GetColor(id), modelTint, tintStrength));
-            r.SetPropertyBlock(block);
+                Color original = shared.GetColor(id);
+                Color tinted = Color.Lerp(original, modelTint, tintStrength);
+                tinted.a = original.a; // glass stays see-through
+
+                r.GetPropertyBlock(block, m);
+                block.SetColor(id, tinted);
+                r.SetPropertyBlock(block, m);
+            }
         }
     }
 }

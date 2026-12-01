@@ -23,6 +23,8 @@ public class RaritySO : ScriptableObject
     public Sprite shelfTag;
     [Tooltip("colour of the price written on that tag")]
     public Color tagTextColor = new Color(0.16f, 0.11f, 0.07f);
+    [Tooltip("material for the face of the little price card on the shelf (the tag art on card stock)")]
+    public Material priceCardMaterial;
 
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
 
