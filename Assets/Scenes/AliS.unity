@@ -10465,6 +10465,7 @@ GameObject:
   - component: {fileID: 880805745}
   - component: {fileID: 880805744}
   - component: {fileID: 880805746}
+  - component: {fileID: 880805749}
   - component: {fileID: 880805748}
   - component: {fileID: 880805747}
   m_Layer: 6
@@ -10705,6 +10706,26 @@ MonoBehaviour:
   - m_Rig: {fileID: 1963662231}
     m_Active: 1
   m_Effectors: []
+--- !u!114 &880805749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880805742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d04b909111e83314199a507522f0bd20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PistolWheel
+  PisolWheelTransform: {fileID: 2027826976297790900}
+  wheelSpeed: 10
+  bullets:
+  - {fileID: 6373903020396884193}
+  - {fileID: 1149230406450518868}
+  - {fileID: 762705884862397996}
+  - {fileID: 7959542787849512080}
+  - {fileID: 4220059832007305248}
 --- !u!1 &887058982
 GameObject:
   m_ObjectHideFlags: 0
@@ -26589,7 +26610,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4f29135057d1aa948ac4d948cf7255d7, type: 2}
+  - {fileID: 2100000, guid: 1bdc0351a8b35df4a96f41df18ea6641, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27799,16 +27820,16 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 442257532527387885}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.03520585, y: 0.04061544, z: -0.000050662355}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.035205856, y: 0.040615305, z: -0.000050663948}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4220059832007305248}
   - {fileID: 6373903020396884193}
   - {fileID: 1149230406450518868}
   - {fileID: 762705884862397996}
   - {fileID: 7959542787849512080}
+  - {fileID: 4220059832007305248}
   - {fileID: 3444145372559576030}
   - {fileID: 317969826383370027}
   - {fileID: 1983257910301127356}
@@ -30626,6 +30647,7 @@ GameObject:
   - component: {fileID: 7959542787849512080}
   - component: {fileID: 6778450971074544047}
   - component: {fileID: 9029929467906350070}
+  - component: {fileID: 9029929467906350071}
   m_Layer: 0
   m_Name: Bullet8
   m_TagString: Untagged
@@ -33092,6 +33114,7 @@ GameObject:
   - component: {fileID: 1149230406450518868}
   - component: {fileID: 6595867262742339857}
   - component: {fileID: 1280493073402208448}
+  - component: {fileID: 6595867262742339858}
   m_Layer: 0
   m_Name: Bullet6
   m_TagString: Untagged
@@ -33234,7 +33257,7 @@ MonoBehaviour:
   gunRange: 100
   gunDamage: 10
   fireRate: 0.5
-  bulletSpeed: 100
+  bulletSpeed: 300
   gunAmmo: 999
   maxAmmo: 80
   UnAimDownSightSpeed: 2
@@ -35040,7 +35063,7 @@ Transform:
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0.01102213, y: 0.016435994, z: -0.011456922}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2027826976297790900}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -35359,6 +35382,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5411332857701421019}
   m_Mesh: {fileID: -2967414292475883577, guid: 3588e13c08ecb4842a9c097707d46754, type: 3}
+--- !u!54 &6595867262742339858
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5411332857701421019}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &6605826666760345150
 Transform:
   m_ObjectHideFlags: 0
@@ -35897,6 +35947,7 @@ GameObject:
   - component: {fileID: 762705884862397996}
   - component: {fileID: 8216305067298828830}
   - component: {fileID: 6153093050779218278}
+  - component: {fileID: 8216305067298828831}
   m_Layer: 0
   m_Name: Bullet7
   m_TagString: Untagged
@@ -37522,6 +37573,7 @@ GameObject:
   - component: {fileID: 4220059832007305248}
   - component: {fileID: 852693288398357723}
   - component: {fileID: 5006280083349169075}
+  - component: {fileID: 7937292870948557141}
   m_Layer: 0
   m_Name: Bullet4
   m_TagString: Untagged
@@ -37529,6 +37581,33 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!54 &7937292870948557141
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7937292870948557140}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &7939562154718440813
 GameObject:
   m_ObjectHideFlags: 0
@@ -37959,6 +38038,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6951276358859305509}
   m_Mesh: {fileID: -2062391061653680012, guid: 3588e13c08ecb4842a9c097707d46754, type: 3}
+--- !u!54 &8216305067298828831
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6951276358859305509}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &8216624465659043841
 Transform:
   m_ObjectHideFlags: 0
@@ -38418,6 +38524,7 @@ GameObject:
   - component: {fileID: 6373903020396884193}
   - component: {fileID: 8589387331322986109}
   - component: {fileID: 2203599448225680021}
+  - component: {fileID: 8589387331322986110}
   m_Layer: 0
   m_Name: Bullet5
   m_TagString: Untagged
@@ -38465,6 +38572,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8540615520121952257}
   m_Mesh: {fileID: -6457740607658339302, guid: 3588e13c08ecb4842a9c097707d46754, type: 3}
+--- !u!54 &8589387331322986110
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8540615520121952257}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &8597639457876777997
 Transform:
   m_ObjectHideFlags: 0
@@ -39071,7 +39205,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4f29135057d1aa948ac4d948cf7255d7, type: 2}
+  - {fileID: 2100000, guid: 1bdc0351a8b35df4a96f41df18ea6641, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -39095,6 +39229,33 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!54 &9029929467906350071
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3561948487527100869}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &9037648035249774005
 Transform:
   m_ObjectHideFlags: 0
