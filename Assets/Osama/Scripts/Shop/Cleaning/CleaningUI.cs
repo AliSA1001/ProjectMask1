@@ -13,6 +13,52 @@ public class CleaningUI : MinigameScreen
     [SerializeField] private TMP_Text[] toolLabels;
     [Tooltip("follows the mouse, shows the tool in hand")]
     [SerializeField] private Image cursor;
+    [Tooltip("what the tool in hand is for, under the tool column")]
+    [SerializeField] private TMP_Text toolTip;
+    [Tooltip("a thin ring on the item: the patch the tool works on, or where the spray lands")]
+    [SerializeField] private Image footprint;
+
+    [Header("Help card (first time at the bench, H any time)")]
+    [SerializeField] private GameObject helpRoot;
+    [SerializeField] private Image[] helpIcons;
+    [SerializeField] private TMP_Text[] helpNames;
+    [SerializeField] private TMP_Text[] helpTexts;
+
+    public bool HelpOpen => helpRoot != null && helpRoot.activeSelf;
+
+    public void ShowHelp(CleaningSettingsSO.Tool[] tools)
+    {
+        if (helpRoot == null) return;
+        helpRoot.SetActive(true);
+        for (int i = 0; helpIcons != null && i < helpIcons.Length; i++)
+        {
+            bool has = tools != null && i < tools.Length && tools[i] != null;
+            helpIcons[i].transform.parent.gameObject.SetActive(has);
+            if (!has) continue;
+            helpIcons[i].sprite = tools[i].icon;
+            helpIcons[i].enabled = tools[i].icon != null;
+            if (helpNames != null && i < helpNames.Length) helpNames[i].text = (i + 1) + "  " + tools[i].displayName.ToUpperInvariant();
+            if (helpTexts != null && i < helpTexts.Length) helpTexts[i].text = tools[i].tip;
+        }
+    }
+
+    public void HideHelp()
+    {
+        if (helpRoot != null) helpRoot.SetActive(false);
+    }
+
+    // screen = the aim in pixels, radius in pixels
+    public void SetFootprint(Vector2 screen, float radius, bool visible)
+    {
+        if (footprint == null) return;
+        bool show = visible && radius > 2f;
+        if (footprint.gameObject.activeSelf != show) footprint.gameObject.SetActive(show);
+        if (!show) return;
+        Canvas c = footprint.canvas;
+        float scale = c != null ? c.scaleFactor : 1f;
+        footprint.rectTransform.position = screen;
+        footprint.rectTransform.sizeDelta = Vector2.one * (radius * 2f / Mathf.Max(0.01f, scale));
+    }
 
     // share = how far towards spotless (fills the bar), percent = the 10% step the price uses, worth = "x1.3"
     private int shownPercent = -1;
@@ -49,6 +95,7 @@ public class CleaningUI : MinigameScreen
             if (toolLabels != null && i < toolLabels.Length && toolLabels[i] != null)
                 toolLabels[i].text = (i + 1) + "  " + tools[i].displayName.ToUpperInvariant();
         }
+        if (toolTip != null) toolTip.text = tools != null && selected < tools.Length && tools[selected] != null ? tools[selected].tip : "";
 
         if (cursor != null && tools != null && selected < tools.Length)
         {
@@ -57,14 +104,16 @@ public class CleaningUI : MinigameScreen
         }
     }
 
-    public void MoveCursor(Vector2 screen, bool visible, bool scrubbing)
+    // offset: the spray bottle is held back from where it aims, the brush and rag sit right on it
+    public void MoveCursor(Vector2 screen, bool visible, bool scrubbing, Vector2 offset = default)
     {
         if (cursor == null) return;
         cursor.gameObject.SetActive(visible);
-        cursor.rectTransform.position = screen;
-        // a little wobble while scrubbing so it feels like elbow grease
-        float wobble = scrubbing ? Mathf.Sin(Time.unscaledTime * 38f) * 6f : 0f;
-        cursor.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -25f + wobble);
+        cursor.rectTransform.position = screen + offset;
+        bool held = offset.sqrMagnitude > 1f;
+        // a little wobble while scrubbing so it feels like elbow grease; the bottle just leans in and kicks a little
+        float wobble = scrubbing ? Mathf.Sin(Time.unscaledTime * (held ? 18f : 38f)) * (held ? 2.5f : 6f) : 0f;
+        cursor.rectTransform.localRotation = Quaternion.Euler(0f, 0f, (held ? 12f : -25f) + wobble);
     }
 
     private void Update()
@@ -83,6 +132,8 @@ public class CleaningUI : MinigameScreen
 
     public override void Hide()
     {
+        HideHelp();
+        if (footprint != null) footprint.gameObject.SetActive(false);
         if (cursor != null) cursor.gameObject.SetActive(false);
         base.Hide();
     }

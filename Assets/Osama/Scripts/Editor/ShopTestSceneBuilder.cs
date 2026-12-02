@@ -338,6 +338,7 @@ public static class ShopTestSceneBuilder
         villager.maxPay = new Vector2(0.95f, 1.25f);
         villager.hagglePatienceBonus = 0;
         villager.lightFootsteps = true;
+        villager.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_Villager");
         villager.voicePitch = 1.06f;
         EditorUtility.SetDirty(villager);
         list.Add(villager);
@@ -358,6 +359,7 @@ public static class ShopTestSceneBuilder
         stranger.maxPay = new Vector2(0.85f, 1.45f);
         stranger.hagglePatienceBonus = -1;
         stranger.lightFootsteps = false;
+        stranger.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_Stranger");
         stranger.voicePitch = 0.9f;
         EditorUtility.SetDirty(stranger);
         list.Add(stranger);
@@ -380,6 +382,7 @@ public static class ShopTestSceneBuilder
         oldMan.maxPay = new Vector2(1.1f, 1.6f);
         oldMan.hagglePatienceBonus = 2;
         oldMan.lightFootsteps = false;
+        oldMan.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_OldMan");
         oldMan.voicePitch = 0.84f;
         EditorUtility.SetDirty(oldMan);
         list.Add(oldMan);
@@ -437,6 +440,13 @@ public static class ShopTestSceneBuilder
         go.AddComponent<HaggleOffer>();
         CustomerAudio voice = go.AddComponent<CustomerAudio>();
         SetRef(voice, "sounds", AssetDatabase.LoadAssetAtPath<CustomerSoundsSO>(ShopWorldBuilder.CustomerSoundsPath));
+        go.AddComponent<CustomerBody>();
+        CustomerBadge badge = go.AddComponent<CustomerBadge>();
+        SetRef(badge, "disc", ShopWorldBuilder.Sprite("badge_disc"));
+        SetRef(badge, "coins", ShopWorldBuilder.Sprite("badge_coins"));
+        SetRef(badge, "ring", ShopWorldBuilder.Sprite("hold_ring"));
+        SetRef(badge, "bubble", ShopWorldBuilder.Sprite("badge_bubble"));
+        SetRef(badge, "question", ShopWorldBuilder.Sprite("badge_question"));
         SetRef(customer, "handPoint", hand.transform);
         SetRef(customer, "visualRoot", visual.transform);
         SetRef(customer, "bodyRenderer", body.GetComponent<Renderer>());
@@ -1519,10 +1529,72 @@ public static class ShopTestSceneBuilder
         walkingHud.Add(hint.gameObject);
         SetRefArray(hud, "hideAtStations", walkingHud.ToArray());
 
+        BuildDaySummary(canvasGo);
+
         // the dealer's lines, the round result and the pick hint. Hidden until the player starts a round
         if (cupGame != null) CupGameBuilder.BuildUi(canvasGo.transform, cupGame, hudFont, hudTextMaterial);
 
         BuildTestNotice(canvasGo.transform, cupGame);
+    }
+
+    // the closing card: a page of the shop's books laid over the screen when the shop shuts for the night
+    private static void BuildDaySummary(GameObject canvasGo)
+    {
+        Sprite paper = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Osama/Art/Minigames/UI/ui_card.png");
+        GameObject cardGo = new GameObject("DaySummary", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        cardGo.transform.SetParent(canvasGo.transform, false);
+        Anchor((RectTransform)cardGo.transform, new Vector2(1f, 0.5f), new Vector2(-48f, 40f), new Vector2(660f, 520f));
+        Image img = cardGo.GetComponent<Image>();
+        img.sprite = paper;
+        img.type = paper != null ? Image.Type.Sliced : Image.Type.Simple;
+        img.color = paper != null ? Color.white : new Color(0.9f, 0.86f, 0.75f);
+        img.raycastTarget = false;
+        CanvasGroup group = cardGo.GetComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+
+        Color ink = new Color(0.25f, 0.18f, 0.12f);
+        TextMeshProUGUI title = MakeUiText(cardGo.transform, "Title", 30f, TextAlignmentOptions.Top);
+        ShopType(title, true);
+        title.enableAutoSizing = true;
+        title.fontSizeMin = 16f;
+        title.fontSizeMax = title.fontSize;
+        title.color = new Color(0.55f, 0.16f, 0.1f);
+        title.rectTransform.anchorMin = new Vector2(0f, 1f);
+        title.rectTransform.anchorMax = new Vector2(1f, 1f);
+        title.rectTransform.pivot = new Vector2(0.5f, 1f);
+        title.rectTransform.anchoredPosition = new Vector2(0f, -38f);
+        title.rectTransform.sizeDelta = new Vector2(-96f, 56f);
+        title.textWrappingMode = TextWrappingModes.NoWrap;
+
+        TextMeshProUGUI body = MakeUiText(cardGo.transform, "Body", 25f, TextAlignmentOptions.TopLeft);
+        ShopType(body, false);
+        body.color = ink;
+        body.lineSpacing = 12f;
+        body.rectTransform.anchorMin = new Vector2(0f, 0f);
+        body.rectTransform.anchorMax = new Vector2(1f, 1f);
+        body.rectTransform.offsetMin = new Vector2(52f, 86f);
+        body.rectTransform.offsetMax = new Vector2(-46f, -104f);
+        body.textWrappingMode = TextWrappingModes.NoWrap;
+        body.enableAutoSizing = true;
+        body.fontSizeMin = 16f;
+        body.fontSizeMax = body.fontSize;
+
+        TextMeshProUGUI footer = MakeUiText(cardGo.transform, "Footer", 22f, TextAlignmentOptions.Bottom);
+        footer.font = ShopFonts.Italic != null ? ShopFonts.Italic : footer.font;
+        footer.color = new Color(0.42f, 0.33f, 0.24f);
+        footer.rectTransform.anchorMin = new Vector2(0f, 0f);
+        footer.rectTransform.anchorMax = new Vector2(1f, 0f);
+        footer.rectTransform.pivot = new Vector2(0.5f, 0f);
+        footer.rectTransform.anchoredPosition = new Vector2(0f, 40f);
+        footer.rectTransform.sizeDelta = new Vector2(-80f, 40f);
+
+        DaySummary summary = canvasGo.AddComponent<DaySummary>();
+        SetRef(summary, "card", group);
+        SetRef(summary, "title", title);
+        SetRef(summary, "body", body);
+        SetRef(summary, "footer", footer);
+        SetRef(summary, "openSound", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Osama/Audio/Ledger/ledger_open.wav"));
     }
 
     // the red "this is only a test" line, it flashes when the player sits down at the cup table.

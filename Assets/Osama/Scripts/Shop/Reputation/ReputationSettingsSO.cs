@@ -33,8 +33,11 @@ public class ReputationSettingsSO : ScriptableObject
     public float gaveUpWaiting = -1.5f;
     [Tooltip("sold a forgery you stamped as genuine")]
     public float soldCertifiedForgery = -4f;
-    [Tooltip("sold a forgery without ever checking it")]
-    public float soldUncheckedForgery = -1f;
+    [Tooltip("the buyer of a forgery you never checked comes back the next morning. Lost per rarity step above "
+             + "Uncommon: Rare x1, Epic x2, Legendary x3")]
+    public float soldUncheckedForgery = -2.5f;
+    [Tooltip("that buyer also wants their money back")]
+    public bool refundFoundForgeries = true;
     [Tooltip("sold something you had checked and stamped genuine (and it was)")]
     public float soldCertifiedGenuine = 0.4f;
 

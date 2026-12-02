@@ -227,8 +227,9 @@ public static class MinigameBuilder
         {
             s.tools = new[]
             {
-                new CleaningSettingsSO.Tool { displayName = "Brush", radius = 0.04f, strength = 9.5f, hardness = 0.6f },
-                new CleaningSettingsSO.Tool { displayName = "Rag", radius = 0.085f, strength = 4.2f, hardness = 0.15f },
+                new CleaningSettingsSO.Tool { displayName = "Brush", radius = 0.04f, size = 0.025f, strength = 9.5f, hardness = 0.6f },
+                new CleaningSettingsSO.Tool { displayName = "Rag", radius = 0.085f, size = 0.05f, strength = 4.2f, hardness = 0.15f },
+                new CleaningSettingsSO.Tool { displayName = "Spray", radius = 0.11f, strength = 0f, hardness = 0.3f, sprays = true },
             };
         }
         if (s.tools.Length > 0 && s.tools[0].icon == null) s.tools[0].icon = Sprite(IconDir, "icon_brush.png");
@@ -241,6 +242,29 @@ public static class MinigameBuilder
         if (s.finished == null) s.finished = Clip("clean_done");
         if (s.failed == null) s.failed = Clip("clean_fail");
         if (s.stepChime == null) s.stepChime = Clip("clean_step");
+        // the spray bottle came later: add it to benches made before it
+        bool hasSpray = false;
+        if (s.tools != null) foreach (CleaningSettingsSO.Tool t in s.tools) if (t != null && t.sprays) hasSpray = true;
+        if (!hasSpray)
+        {
+            var list = new List<CleaningSettingsSO.Tool>(s.tools ?? new CleaningSettingsSO.Tool[0]);
+            list.Add(new CleaningSettingsSO.Tool { displayName = "Spray", radius = 0.11f, strength = 0f, hardness = 0.3f, sprays = true });
+            s.tools = list.ToArray();
+        }
+        foreach (CleaningSettingsSO.Tool t in s.tools)
+        {
+            if (t == null) continue;
+            if (t.sprays && t.icon == null) t.icon = Sprite(IconDir, "icon_spray.png");
+            if (string.IsNullOrEmpty(t.tip))
+                t.tip = t.sprays ? "Wets the grime. Wet grime comes off about four times faster: spray first, then scrub"
+                      : t.displayName == "Rag" ? "Wide and soft. Wipes the thin film off fast, barely touches crusted patches"
+                      : "Small and stiff. The one for crusted patches the rag cannot shift";
+            if (t.displayName == "Rag" && t.onCrust >= 0.999f) t.onCrust = 0.3f;
+            if (t.loop != null || t.sprays) continue;
+            t.loop = Clip(t.displayName == "Rag" ? "rag_wipe" : "brush_scrub");
+        }
+        if (NoClips(s.spraySounds)) s.spraySounds = ClipSet("spray");
+        if (NoClips(s.dripSounds)) s.dripSounds = ClipSet("drips");
         if (s.toolSwitch == null) s.toolSwitch = Clip("tool_switch");
         if (s.turnLoop == null) s.turnLoop = Clip("turntable");
         EditorUtility.SetDirty(s);
@@ -699,6 +723,19 @@ public static class MinigameBuilder
             labels.Add(label);
         }
 
+        // what the selected tool is for, under the column
+        TextMeshProUGUI tip = ShopContentBuilder.Text("ToolTip", root, "", 20f, Cream, TextAlignmentOptions.TopLeft, null);
+        ShopContentBuilder.PlacePx(tip.rectTransform, 0f, 0.5f, new Vector2(24f, -408f), new Vector2(330f, 110f));
+        tip.rectTransform.pivot = new Vector2(0f, 1f);
+
+        // the patch the tool works on, a thin ring at the mouse
+        Image ring = ShopContentBuilder.Ui("Footprint", root).AddComponent<Image>();
+        ring.sprite = Sprite(UiDir, "ui_ring_thin.png");
+        ring.color = new Color(0.98f, 0.92f, 0.75f, 0.55f);
+        ring.raycastTarget = false;
+        ring.rectTransform.sizeDelta = new Vector2(80f, 80f);
+        ring.gameObject.SetActive(false);
+
         TextMeshProUGUI hint = Hint(root);
         TextMeshProUGUI stamp = Stamp(root);
 
@@ -716,6 +753,54 @@ public static class MinigameBuilder
         SetArray(ui, "toolIcons", icons.ToArray());
         SetArray(ui, "toolLabels", labels.ToArray());
         ShopContentBuilder.SetRef(ui, "cursor", cursor);
+        ShopContentBuilder.SetRef(ui, "toolTip", tip);
+        ShopContentBuilder.SetRef(ui, "footprint", ring);
+        BuildCleaningHelp(root, ui);
+    }
+
+    // the help card: the three tools, what each is for, and the way to use them. Opens the first time, H after that
+    private static void BuildCleaningHelp(RectTransform root, CleaningUI ui)
+    {
+        RectTransform help = (RectTransform)ShopContentBuilder.Ui("Help", root).transform;
+        ShopContentBuilder.Stretch(help.gameObject);
+        Image shade = help.gameObject.AddComponent<Image>();
+        shade.color = new Color(0.03f, 0.02f, 0.015f, 0.72f);
+        shade.raycastTarget = false;
+
+        Image card = Card(help, "Card", 0.5f, 0.5f, new Vector2(0f, 10f), new Vector2(1080f, 760f));
+        TextMeshProUGUI head = ShopContentBuilder.Text("Head", card.transform, "THE CLEANING BENCH", 40f, RedInk, TextAlignmentOptions.Center, header);
+        ShopContentBuilder.PlacePx(head.rectTransform, 0.5f, 1f, new Vector2(0f, -40f), new Vector2(900f, 64f));
+        TextMeshProUGUI how = ShopContentBuilder.Text("How", card.transform,
+            "Spray the dirt, then scrub it off. Turn the item with A / D to reach every side.\nEvery 10% you get off adds 10% to its price: spotless sells for double.",
+            24f, Ink, TextAlignmentOptions.Center, null);
+        ShopContentBuilder.PlacePx(how.rectTransform, 0.5f, 1f, new Vector2(0f, -112f), new Vector2(940f, 90f));
+
+        var icons = new List<Image>();
+        var names = new List<TMP_Text>();
+        var texts = new List<TMP_Text>();
+        for (int i = 0; i < 3; i++)
+        {
+            float y = -230f - i * 150f;
+            Image icon = Slot(card.transform, "Tool" + (i + 1), 0f, 1f, new Vector2(70f, y), 124f, out Image frame);
+            icons.Add(icon);
+            TextMeshProUGUI name = ShopContentBuilder.Text("Name", card.transform, "", 30f, RedInk, TextAlignmentOptions.MidlineLeft, header);
+            ShopContentBuilder.PlacePx(name.rectTransform, 0f, 1f, new Vector2(220f, y - 8f), new Vector2(780f, 44f));
+            names.Add(name);
+            TextMeshProUGUI text = ShopContentBuilder.Text("Text", card.transform, "", 23f, Ink, TextAlignmentOptions.TopLeft, null);
+            ShopContentBuilder.PlacePx(text.rectTransform, 0f, 1f, new Vector2(220f, y - 52f), new Vector2(820f, 76f));
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
+            texts.Add(text);
+        }
+
+        TextMeshProUGUI go = ShopContentBuilder.Text("Go", card.transform, "CLICK OR SPACE TO START      H  OPENS THIS AGAIN", 22f, Faded, TextAlignmentOptions.Center, header);
+        ShopContentBuilder.PlacePx(go.rectTransform, 0.5f, 0f, new Vector2(0f, 34f), new Vector2(940f, 44f));
+
+        help.gameObject.SetActive(false);
+        ShopContentBuilder.SetRef(ui, "helpRoot", help.gameObject);
+        SetArray(ui, "helpIcons", icons.ToArray());
+        SetArray(ui, "helpNames", names.ToArray());
+        SetArray(ui, "helpTexts", texts.ToArray());
     }
 
     private static void BuildAppraisalScreen(Transform canvas)

@@ -26,8 +26,11 @@ public class ProductSO : ScriptableObject
     [Header("Appraisal")]
     [Tooltip("the maker's stamp the appraisal desk shows as reference. Empty = the default in AppraisalSettings")]
     public HallmarkSO hallmark;
-    [Tooltip("chance that a looted one is a forgery")]
+    [Tooltip("chance that a looted one is a forgery. Only counts when its rarity has Forgeries on")]
     [Range(0f, 1f)] public float fakeChance = 0.2f;
+
+    // worth forging: a rarity forgers bother with and a chance above zero. Everything else is always genuine
+    public bool CanBeFake => fakeChance > 0f && rarity != null && rarity.forgeries;
 
     [Header("Sound")]
     [Tooltip("what it sounds like when picked up, carried and put down (ItemSounds in ShopSettings)")]

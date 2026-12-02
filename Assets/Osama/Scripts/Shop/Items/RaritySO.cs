@@ -9,6 +9,9 @@ public class RaritySO : ScriptableObject
     public string displayName = "Common";
     [Tooltip("0 for the most common one. Only used to sort and compare tiers")]
     [Min(0)] public int tier;
+    [Tooltip("forgers bother with this rarity: such items can come in fake, and only these go to the appraisal desk. "
+             + "Nobody forges an old jar, so Common and Uncommon are always genuine")]
+    public bool forgeries;
     [Tooltip("the tier colour, for names in menus and the glow on the shelf")]
     public Color color = Color.white;
     [Tooltip("how much this tier multiplies the base price")]

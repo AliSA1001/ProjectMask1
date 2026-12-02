@@ -26,6 +26,6 @@ MonoBehaviour:
   wantedProducts: []
   lightFootsteps: 1
   voicePitch: 1.06
-  visualPrefab: {fileID: 0}
+  visualPrefab: {fileID: 919132149155446097, guid: 954dbdf427cc57940bffd0b8b840bc9c, type: 3}
   bodyColor: {r: 0.45, g: 0.45, b: 0.5, a: 1}
   maskColor: {r: 0.9, g: 0.9, b: 0.85, a: 1}

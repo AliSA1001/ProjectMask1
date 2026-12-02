@@ -1,0 +1,196 @@
+{
+  "materials": [
+    {
+      "name": "Cust_Mask_Cream",
+      "albedo": "Cust_Mask_Cream_albedo.jpg",
+      "normal": "Cust_Mask_Cream_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.62,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_Mask_Ivory",
+      "albedo": "Cust_Mask_Ivory_albedo.jpg",
+      "normal": "Cust_Mask_Ivory_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.58,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_Mask_Red",
+      "albedo": "Cust_Mask_Red_albedo.jpg",
+      "normal": "Cust_Mask_Red_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.68,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_OldMan_Coat",
+      "albedo": "Cust_OldMan_Coat_albedo.jpg",
+      "normal": "Cust_OldMan_Coat_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_OldMan_Felt",
+      "albedo": "Cust_OldMan_Felt_albedo.jpg",
+      "normal": "Cust_OldMan_Felt_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.1,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_OldMan_Leather",
+      "albedo": "Cust_OldMan_Leather_albedo.jpg",
+      "normal": "Cust_OldMan_Leather_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_OldMan_Wood",
+      "albedo": "Cust_OldMan_Wood_albedo.jpg",
+      "normal": "Cust_OldMan_Wood_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.35,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_Stranger_Cloak",
+      "albedo": "Cust_Stranger_Cloak_albedo.jpg",
+      "normal": "Cust_Stranger_Cloak_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_Stranger_Leather",
+      "albedo": "Cust_Stranger_Leather_albedo.jpg",
+      "normal": "Cust_Stranger_Leather_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_Villager_Coat",
+      "albedo": "Cust_Villager_Coat_albedo.jpg",
+      "normal": "Cust_Villager_Coat_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_Villager_Leather",
+      "albedo": "Cust_Villager_Leather_albedo.jpg",
+      "normal": "Cust_Villager_Leather_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Cust_Villager_Under",
+      "albedo": "Cust_Villager_Under_albedo.jpg",
+      "normal": "Cust_Villager_Under_normal.jpg",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    }
+  ]
+}

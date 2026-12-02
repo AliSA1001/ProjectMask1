@@ -16,7 +16,7 @@ MonoBehaviour:
   category: 0
   rarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
   basePrice: 5
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f29d365589989464ea2219b05b3260d5, type: 3}
   displayPrefab: {fileID: 2901057050771263685, guid: 49a452f24ee91ec4f97fd4863ad558aa, type: 3}
   hallmark: {fileID: 11400000, guid: c724fc45641660b40a7bc63fcb129b70, type: 2}
   fakeChance: 0.1

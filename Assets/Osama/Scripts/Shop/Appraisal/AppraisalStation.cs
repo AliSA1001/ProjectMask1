@@ -58,6 +58,9 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
     public bool IsBusy => view.IsActive;
 
+    // every verdict, for the day's books
+    public static event System.Action<Appraisal> Judged;
+
     private void Start()
     {
         if (viewCamera != null) viewCamera.enabled = false;
@@ -94,15 +97,23 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || !carry.HasSelected) return "Appraisal desk\nBring something to inspect";
         ShopItem held = carry.Selected;
+        if (!WorthChecking(held))
+            return "Appraisal desk\nNobody forges " + (held.Rarity != null ? held.Rarity.DisplayName + " " : "") + "goods. Rare and up come here";
         if (held.IsAppraised) return "Appraisal desk\n" + held.DisplayName + " is already " + held.AppraisalLabel;
         return "Appraisal desk\n>Inspect " + held.DisplayName;
+    }
+
+    // only the rarities forgers bother with come to the desk: no checking every jar and tin
+    private static bool WorthChecking(ShopItem item)
+    {
+        return item.IsValid && item.product.CanBeFake;
     }
 
     public void Interact()
     {
         if (IsBusy || settings == null) return;
         PlayerCarry carry = PlayerCarry.instance;
-        if (carry == null || !carry.HasSelected || carry.Selected.IsAppraised) return;
+        if (carry == null || !carry.HasSelected || carry.Selected.IsAppraised || !WorthChecking(carry.Selected)) return;
 
         item = carry.TakeSelected();
         Begin();
@@ -436,6 +447,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
             int before = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
             item = item.WithAppraisal(result);
+            Judged?.Invoke(result);
 
             if (result == Appraisal.Certified)
             {

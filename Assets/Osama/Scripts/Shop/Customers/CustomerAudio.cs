@@ -13,6 +13,17 @@ public class CustomerAudio : MonoBehaviour
     private float nextWaitNoise;
     private bool spokeOnLeaving;
 
+    // metres per footstep at this customer's pace; CustomerBody swings the legs to the same beat
+    public float Stride
+    {
+        get
+        {
+            float baseStride = sounds != null ? sounds.stride : 0.68f;
+            float speed = customer != null && customer.Type != null ? customer.Type.moveSpeed : 2.5f;
+            return baseStride * Mathf.Lerp(0.85f, 1.25f, Mathf.InverseLerp(1.5f, 4f, speed));
+        }
+    }
+
     private float Pitch => customer != null && customer.Type != null ? customer.Type.voicePitch : 1f;
     private bool LightSteps => customer != null && customer.Type != null && customer.Type.lightFootsteps;
 
@@ -57,8 +68,7 @@ public class CustomerAudio : MonoBehaviour
         float d = moved.magnitude;
         if (d > 0.5f) d = 0f; // a teleport (spawn, warp onto the navmesh), not a walk
         walked += d;
-        float speed = customer.Type != null ? customer.Type.moveSpeed : 2.5f;
-        float stride = sounds.stride * Mathf.Lerp(0.85f, 1.25f, Mathf.InverseLerp(1.5f, 4f, speed));
+        float stride = Stride;
         if (walked >= stride)
         {
             walked -= stride;

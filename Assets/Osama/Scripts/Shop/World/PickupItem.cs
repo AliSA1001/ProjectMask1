@@ -25,7 +25,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 
     private void Awake()
     {
-        if (rollFake && !rolled && product != null) fake = Random.value < product.fakeChance;
+        if (rollFake && !rolled && product != null) fake = product.CanBeFake && Random.value < product.fakeChance;
         rolled = true;
     }
 

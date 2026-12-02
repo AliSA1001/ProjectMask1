@@ -32,13 +32,51 @@ MonoBehaviour:
   - displayName: Brush
     icon: {fileID: 21300000, guid: ce28c450204ee3c45834bd3a629c1f88, type: 3}
     radius: 0.04
+    size: 0.025
     strength: 9.5
     hardness: 0.6
+    sprays: 0
+    onCrust: 1
+    tip: Small and stiff. The one for crusted patches the rag cannot shift
+    loop: {fileID: 8300000, guid: a519bebc501ab07488d6f094e806c2e0, type: 3}
+    loopVolume: 0.45
   - displayName: Rag
     icon: {fileID: 21300000, guid: dee239d668b67aa4f8859c809da57c60, type: 3}
     radius: 0.085
+    size: 0.05
     strength: 4.2
     hardness: 0.15
+    sprays: 0
+    onCrust: 0.3
+    tip: Wide and soft. Wipes the thin film off fast, barely touches crusted patches
+    loop: {fileID: 8300000, guid: a1d9950e383df0e469214b0782244280, type: 3}
+    loopVolume: 0.45
+  - displayName: Spray
+    icon: {fileID: 21300000, guid: 888a3fe7ad9a85949bf6884ce5a8f1d8, type: 3}
+    radius: 0.11
+    size: 0
+    strength: 0
+    hardness: 0.3
+    sprays: 1
+    onCrust: 1
+    tip: 'Wets the grime. Wet grime comes off about four times faster: spray first,
+      then scrub'
+    loop: {fileID: 0}
+    loopVolume: 0.45
+  dryScrub: 0.18
+  wetScrub: 1.8
+  drySeconds: 12
+  sprayRadius: 0.08
+  sprayRate: 6
+  spraySounds:
+  - {fileID: 8300000, guid: 9235bc490ce9dcf4e9876ea2ed38b441, type: 3}
+  - {fileID: 8300000, guid: e4e1f77f3b6d93e49be9d9ccc22642ac, type: 3}
+  - {fileID: 8300000, guid: e9b6f0c018b53764f9bbaea844c47236, type: 3}
+  dripSounds:
+  - {fileID: 8300000, guid: 28f9a3af33ae800428db618c068f940c, type: 3}
+  - {fileID: 8300000, guid: 03cf3d5466ba3b842859b23ab382dc67, type: 3}
+  - {fileID: 8300000, guid: c6d58371798104e49ad246fc89e81f55, type: 3}
+  mistMaterial: {fileID: 0}
   cleanEnough: 0.85
   dirtResolution: 256
   dirtOffset: 0.0012

@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 950069713746238018}
   - component: {fileID: 2614874738948253421}
   - component: {fileID: 1285150131705829370}
+  - component: {fileID: 5540573219438880755}
+  - component: {fileID: 1192008694759905561}
   m_Layer: 0
   m_Name: Customer
   m_TagString: Untagged
@@ -143,6 +145,42 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomerAudio
   sounds: {fileID: 11400000, guid: ef7555c09f0603c4fa1bf38dd62f07de, type: 2}
+--- !u!114 &5540573219438880755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065325296358267518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1f82c1bbb09b2243a9158410b2536a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerBody
+  legSwing: 22
+  armSwing: 14
+  bob: 0.024
+  lookDistance: 4
+--- !u!114 &1192008694759905561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065325296358267518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a734b44d2714c4db84d3ddf5c30ba4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerBadge
+  disc: {fileID: 21300000, guid: ff40e0f7f1e845042b1165300bb00427, type: 3}
+  coins: {fileID: 21300000, guid: 0155164a8db1fbd4fb1601765d7cdd3c, type: 3}
+  ring: {fileID: 21300000, guid: ff4152ceca9cc2d4b80c225c2ac2d16e, type: 3}
+  bubble: {fileID: 21300000, guid: c3dbdb29c284318408783148e5f407cf, type: 3}
+  question: {fileID: 21300000, guid: 09ba536427af9fa41a5bc6b75011b6bb, type: 3}
+  height: 2.1
+  size: 0.24
+  showWithin: 11
 --- !u!1 &4656835805383997300
 GameObject:
   m_ObjectHideFlags: 0

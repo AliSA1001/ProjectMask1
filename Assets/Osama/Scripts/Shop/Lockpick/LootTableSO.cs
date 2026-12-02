@@ -35,7 +35,7 @@ public class LootTableSO : ScriptableObject
             ProductSO product = Pick(entries, e => e.weight)?.product;
             if (product == null) continue;
             ConditionSO condition = Pick(conditions, c => c.weight)?.condition;
-            bool fake = UnityEngine.Random.value < product.fakeChance;
+            bool fake = product.CanBeFake && UnityEngine.Random.value < product.fakeChance;
             result.Add(new ShopItem(product, condition, fake));
         }
         return result;

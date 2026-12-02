@@ -29,6 +29,15 @@ public class ShopReputation : MonoBehaviour
     public event Action<string, bool> OnNotice;
 
     private bool dirty;
+
+    // fakes sold without a check: nobody notices at the till, the buyer finds out at home and is back next morning
+    private struct Complaint
+    {
+        public string item;
+        public int paid;
+        public int tier;
+    }
+    private readonly System.Collections.Generic.List<Complaint> complaints = new System.Collections.Generic.List<Complaint>();
     private int halfStars = -1;
     private int cleanBand = -1;
 
@@ -109,6 +118,10 @@ public class ShopReputation : MonoBehaviour
         {
             gain += settings.perExtraItem * Mathf.Max(0, customer.BasketCount - 1);
 
+            // what each item came to of the total, in case the price was haggled
+            int shelfSum = 0;
+            foreach (ShopItem item in customer.Basket) shelfSum += ShopManager.instance.GetSellPrice(item);
+
             foreach (ShopItem item in customer.Basket)
             {
                 if (item.fake && item.appraisal == Appraisal.Certified)
@@ -117,7 +130,13 @@ public class ShopReputation : MonoBehaviour
                 }
                 else if (item.fake && item.appraisal == Appraisal.None)
                 {
-                    AddGoodwill(settings.soldUncheckedForgery, "Someone grumbles about a fake");
+                    int share = shelfSum > 0 ? Mathf.RoundToInt(total * (float)ShopManager.instance.GetSellPrice(item) / shelfSum) : 0;
+                    complaints.Add(new Complaint
+                    {
+                        item = item.DisplayName,
+                        paid = share,
+                        tier = item.Rarity != null ? item.Rarity.tier : 2
+                    });
                 }
                 else if (!item.fake && item.appraisal == Appraisal.Certified)
                 {
@@ -155,6 +174,25 @@ public class ShopReputation : MonoBehaviour
     {
         Goodwill = Mathf.Lerp(Goodwill, settings.startGoodwill, settings.nightlyDrift);
         Recalculate(true);
+        Comeback();
+    }
+
+    // yesterday's buyers of unchecked fakes at the door: their money back, and the village hears about it
+    private void Comeback()
+    {
+        foreach (Complaint c in complaints)
+        {
+            int refund = 0;
+            if (settings.refundFoundForgeries && ShopManager.instance != null)
+            {
+                refund = Mathf.Min(c.paid, ShopManager.instance.Money);
+                if (refund > 0) ShopManager.instance.AddMoney(-refund);
+            }
+            float loss = settings.soldUncheckedForgery * Mathf.Max(1, c.tier - 1);
+            AddGoodwill(loss, "The " + c.item + " you sold was a fake. The buyer is back"
+                              + (refund > 0 ? ", refunded " + ShopManager.FormatMoney(refund) : ""));
+        }
+        complaints.Clear();
     }
 
     // ---------------------------------------------------------------- the score

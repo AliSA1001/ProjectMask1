@@ -24,6 +24,10 @@ internal static class ShopWorldBuilder
     private const string BuildingDir = ModelLibrary.Root + "/Building";
     private const string FurnishDir = ModelLibrary.Root + "/Furnish";
     private const string StoreDir = ModelLibrary.Root + "/Storeroom";
+    private const string CustomersDir = ModelLibrary.Root + "/Customers";
+
+    // the masked customers: Customer_Villager, Customer_Stranger, Customer_OldMan
+    public static GameObject CustomerModel(string name) => Model(CustomersDir, name);
     public const string DataDir = Root + "/Data/World";
     public const string UpgradeDir = Root + "/Data/Upgrades";
     private const string MatDir = Root + "/Materials/World";
@@ -60,6 +64,7 @@ internal static class ShopWorldBuilder
         ModelLibrary.ImportFolder(BuildingDir, false);
         ModelLibrary.ImportFolder(FurnishDir, false);
         ModelLibrary.ImportFolder(StoreDir, false);
+        ModelLibrary.ImportFolder(CustomersDir, false);
         FixGlass();
 
         BuildMaterials();
@@ -70,7 +75,141 @@ internal static class ShopWorldBuilder
         AssetDatabase.SaveAssets();
 
         RenderUpgradePreviews();
+        RenderProductIcons();
         AssetDatabase.SaveAssets();
+    }
+
+    // ---------------------------------------------------------------- product icons
+
+    // a picture of every product on a clear background (the thought bubbles over customers use them).
+    // Shot twice, on black and on white: where the two differ the background shows through, so the alpha comes out
+    // right without any special render settings. Only fills icons that are still empty
+    private static void RenderProductIcons()
+    {
+        if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+        // paths, not the assets: a refresh in the middle (the new folder, the new pictures) unloads what we held
+        string dir = Root + "/Art/Products";
+        if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Root + "/Art", "Products");
+        var todoPaths = new List<string>();
+        foreach (string guid in AssetDatabase.FindAssets("t:ProductSO", new[] { Root + "/Data/Products" }))
+        {
+            string ap = AssetDatabase.GUIDToAssetPath(guid);
+            ProductSO p = AssetDatabase.LoadAssetAtPath<ProductSO>(ap);
+            if (p != null && p.icon == null && p.displayPrefab != null) todoPaths.Add(ap);
+        }
+        if (todoPaths.Count == 0) return;
+
+        Scene before = SceneManager.GetActiveScene();
+        bool untitled = string.IsNullOrEmpty(before.path);
+        if (untitled && !Application.isBatchMode) return;
+        Scene stage = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, untitled ? NewSceneMode.Single : NewSceneMode.Additive);
+        SceneManager.SetActiveScene(stage);
+        AmbientMode modeBefore = RenderSettings.ambientMode;
+        Color ambientBefore = RenderSettings.ambientLight;
+        bool fogBefore = RenderSettings.fog;
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.42f, 0.38f, 0.34f);
+        RenderSettings.fog = false;
+        var made = new List<(string product, string path)>();
+        try
+        {
+            Light key = new GameObject("Key").AddComponent<Light>();
+            key.type = LightType.Directional;
+            key.intensity = 1.25f;
+            key.color = new Color(1f, 0.9f, 0.78f);
+            key.transform.rotation = Quaternion.Euler(35f, -40f, 0f);
+            Light rim = new GameObject("Rim").AddComponent<Light>();
+            rim.type = LightType.Directional;
+            rim.intensity = 0.6f;
+            rim.color = new Color(0.75f, 0.82f, 1f);
+            rim.transform.rotation = Quaternion.Euler(20f, 150f, 0f);
+            Camera cam = new GameObject("Cam").AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.fieldOfView = 26f;
+            cam.nearClipPlane = 0.01f;
+
+            foreach (string productPath in todoPaths)
+            {
+                ProductSO p = AssetDatabase.LoadAssetAtPath<ProductSO>(productPath);
+                if (p == null || p.displayPrefab == null) continue;
+                GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(p.displayPrefab, stage);
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 200f, 0f));
+                Bounds b = BoundsOf(go);
+                float dist = b.extents.magnitude / Mathf.Tan(13f * Mathf.Deg2Rad) * 0.8f;
+                cam.transform.position = b.center + new Vector3(0f, 0.38f, -1f).normalized * dist;
+                cam.transform.LookAt(b.center);
+
+                Color[] black = Snap(cam, Color.black);
+                Color[] white = Snap(cam, Color.white);
+                var px = new Color[black.Length];
+                for (int i = 0; i < px.Length; i++)
+                {
+                    float a = 1f - ((white[i].r - black[i].r) + (white[i].g - black[i].g) + (white[i].b - black[i].b)) / 3f;
+                    a = Mathf.Clamp01(a);
+                    px[i] = a > 0.004f ? new Color(black[i].r / a, black[i].g / a, black[i].b / a, a) : Color.clear;
+                }
+                Texture2D tex = new Texture2D(IconSize, IconSize, TextureFormat.RGBA32, false);
+                tex.SetPixels(px);
+                tex.Apply();
+                string path = dir + "/icon_" + p.name + ".png";
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                Object.DestroyImmediate(go);
+                made.Add((productPath, path));
+            }
+        }
+        finally
+        {
+            RenderSettings.ambientMode = modeBefore;
+            RenderSettings.ambientLight = ambientBefore;
+            RenderSettings.fog = fogBefore;
+            if (!untitled)
+            {
+                if (before.IsValid() && before.isLoaded) SceneManager.SetActiveScene(before);
+                EditorSceneManager.CloseScene(stage, true);
+            }
+            AssetDatabase.Refresh();
+        }
+
+        foreach (var (productPath, path) in made)
+        {
+            ProductSO product = AssetDatabase.LoadAssetAtPath<ProductSO>(productPath);
+            if (product == null) continue;
+            TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (ti != null && ti.textureType != TextureImporterType.Sprite)
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.spriteImportMode = SpriteImportMode.Single;
+                ti.alphaIsTransparency = true;
+                ti.SaveAndReimport();
+            }
+            product.icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            EditorUtility.SetDirty(product);
+        }
+    }
+
+    private const int IconSize = 256;
+
+    private static Color[] Snap(Camera cam, Color background)
+    {
+        cam.backgroundColor = background;
+        RenderTexture rt = new RenderTexture(IconSize, IconSize, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8 };
+        cam.targetTexture = rt;
+        RenderPipeline.StandardRequest request = new RenderPipeline.StandardRequest { destination = rt };
+        if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
+        else cam.Render();
+        Texture2D tex = new Texture2D(IconSize, IconSize, TextureFormat.RGBA32, false);
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = rt;
+        tex.ReadPixels(new Rect(0, 0, IconSize, IconSize), 0, 0);
+        tex.Apply();
+        RenderTexture.active = previous;
+        Color[] px = tex.GetPixels();
+        cam.targetTexture = null;
+        Object.DestroyImmediate(tex);
+        rt.Release();
+        Object.DestroyImmediate(rt);
+        return px;
     }
 
     // ---------------------------------------------------------------- sounds
@@ -131,7 +270,7 @@ internal static class ShopWorldBuilder
             if (ti == null) continue;
 
             string file = Path.GetFileNameWithoutExtension(path);
-            bool sprite = file.StartsWith("star_") || file == "hold_ring";
+            bool sprite = file.StartsWith("star_") || file.StartsWith("badge_") || file == "hold_ring";
             bool decal = !sprite && !path.StartsWith(ArtSigns);
 
             bool changed = false;
@@ -392,6 +531,7 @@ internal static class ShopWorldBuilder
             if (tier >= 2 && r.pickupSting == null) r.pickupSting = Clip(AudioItems, tier >= 4 ? "pickup_legendary" : "pickup_rare");
             r.stingVolume = tier >= 4 ? 0.85f : 0.55f;
             r.sparkle = tier >= 3;
+            r.forgeries = tier >= 2; // nobody forges an old jar
             EditorUtility.SetDirty(r);
         }
     }

@@ -37,6 +37,24 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     public int BasketTotal { get; private set; }
     public bool Paid { get; private set; }
     public bool IsWaitingForCheckout => CurrentState == State.WaitingForCheckout;
+    public bool IsCarrying => handVisual != null;
+    public Transform HandItem => handVisual != null ? handVisual.transform : null;
+    private const float HandMax = 0.26f;
+
+    // 1 = all the patience left, 0 = about to give up (the badge over the head shows this as a ring)
+    public float PatienceLeft01 => Patience > 0f ? 1f - Mathf.Clamp01((Time.time - queueJoinTime) / Patience) : 1f;
+
+    // what a customer with a shopping list came for, for the thought bubble. Null for "anything"
+    public Sprite WantedIcon
+    {
+        get
+        {
+            if (customerType == null || customerType.wantedProducts == null) return null;
+            foreach (ProductSO p in customerType.wantedProducts)
+                if (p != null && p.icon != null) return p.icon;
+            return null;
+        }
+    }
 
     public enum Unhappy
     {
@@ -231,9 +249,25 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         if (handPoint == null || item.product.displayPrefab == null) return;
 
         if (handVisual != null) Destroy(handVisual);
-        handVisual = Instantiate(item.product.displayPrefab, handPoint.position, handPoint.rotation, handPoint);
+        handVisual = Instantiate(item.product.displayPrefab, handPoint.position, transform.rotation * Quaternion.Euler(0f, 180f, 0f), handPoint);
         foreach (Collider c in handVisual.GetComponentsInChildren<Collider>()) c.enabled = false;
+        foreach (Renderer r in handVisual.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         item.ApplyLook(handVisual);
+
+        // held like a real thing: big pieces are carried a little smaller so they fit in one hand and do not swallow
+        // the arm, and it sits on the palm (the models stand on their bottom)
+        Bounds b = default;
+        bool any = false;
+        foreach (Renderer r in handVisual.GetComponentsInChildren<Renderer>())
+        {
+            if (!any) { b = r.bounds; any = true; }
+            else b.Encapsulate(r.bounds);
+        }
+        if (any)
+        {
+            float biggest = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+            if (biggest > HandMax) handVisual.transform.localScale *= HandMax / biggest;
+        }
     }
 
     // ---------- checkout ----------
@@ -345,13 +379,30 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
     }
 
+    private static Transform FindChild(Transform t, string name)
+    {
+        foreach (Transform c in t)
+        {
+            if (c.name == name) return c;
+            Transform f = FindChild(c, name);
+            if (f != null) return f;
+        }
+        return null;
+    }
+
     private void ApplyLook()
     {
         if (customerType.visualPrefab != null && visualRoot != null)
         {
-            // real character instead of the placeholder capsule
+            // real character instead of the placeholder capsule. It brings its own hand to hold the goods in
             Destroy(visualRoot.gameObject);
             visualRoot = Instantiate(customerType.visualPrefab, transform).transform;
+            Transform hand = FindChild(visualRoot, "HandPoint");
+            if (hand != null)
+            {
+                if (handPoint != null && handPoint != hand) Destroy(handPoint.gameObject);
+                handPoint = hand;
+            }
             return;
         }
 
