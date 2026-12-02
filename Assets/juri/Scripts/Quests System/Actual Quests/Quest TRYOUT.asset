@@ -12,19 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb2307f0dbdd4c640837879bfc3c1fe5, type: 3}
   m_Name: Quest TRYOUT
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
-  id: 
+  id: snake
   title: 
   description: 
-  type: 2
-  giver: 
+  type: 1
+  giver: Nurse
   startDay: 0
   startAfter: {fileID: 0}
-  requiredItem: 
+  requiredItem: "five_headed_snake\t"
   requiredAmount: 1
-  hasDeadline: 0
+  hasDeadline: 1
   daysToComplete: 3
-  rewardGold: 0
-  rewardItem: 
+  rewardGold: 100
+  rewardItem: gem
   rewardItemAmount: 1
   failGoldPenalty: 0
   failItemLost: 
