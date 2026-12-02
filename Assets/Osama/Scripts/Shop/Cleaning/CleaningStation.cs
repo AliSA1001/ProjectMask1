@@ -7,7 +7,9 @@ using UnityEngine.InputSystem;
 // drops to the bench and you scrub the grime off with the mouse before time runs out.
 // one go per item. Whatever came off counts, in steps of 10%: every 10% adds 10% to the price,
 // so 30% sells for x1.3 and a spotless item for double (ShopSettings.cleanBonus).
-// Dry grime fights back; spray water on it first (tool 3) and it comes off about four times faster
+// It works like the real thing (DirtLayer): a tool only cleans while you rub it over the surface, dried crust
+// hardly gives until it has been sprayed and left to soak a moment, the brush churns soaked crust into mud,
+// the rag wipes the mud and the dust off, and wet mud runs down the item, so you work from the top
 public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
 {
     [SerializeField] private CleaningSettingsSO settings;
@@ -23,6 +25,11 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private StationAudio audioOut;
     private ParticleSystem foam;
     private ParticleSystem mist;
+    private ParticleSystem crumbs;
+    private ParticleSystem dust;
+    private ParticleSystem drops;
+    private Transform matPlane;
+    private readonly List<Object> made = new List<Object>();
     private float nextSpray;
     private float nextDrip;
     private float nextLookCheck;
@@ -43,6 +50,15 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private Vector3 lastLocal; // the last scrub point, in the skin's own space so it turns with the item
     private Vector2 lastMouse;
 
+    // the feel of the stroke
+    private float rubSpeed;          // metres a second the tool travels over the surface, smoothed
+    private Vector2 screenVelocity;  // pixels a second, for the tool leaning into the stroke
+    private Vector3 strokeAcross;    // across the stroke, the streaks run the other way
+    private float strokeSeed;
+    private float stillFor;          // seconds pressed on the item without rubbing
+    private float muddyFor;          // seconds there has been a fair bit of mud on it
+    private string shownHint;
+
     public bool IsBusy => view.IsActive;
 
     // an item came off the bench cleaner (the share in percent), for the day's books
@@ -55,6 +71,13 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         audioOut = new StationAudio(gameObject);
         foam = MakeFoam();
         mist = MakeMist();
+        MakeDebris();
+    }
+
+    private void OnDestroy()
+    {
+        foreach (Object o in made)
+            if (o != null) Destroy(o);
     }
 
     // ---------- interaction ----------
@@ -118,11 +141,13 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             if (toCam.sqrMagnitude > 1e-4f) turntable.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
         }
 
+        // the item goes on the mat as it was made: all of its dirt is on the grime skin, so every patch you get
+        // off shows the real surface under it. (Out in the shop the dirt is a tint; it comes back after, minus
+        // what came off here)
         if (item.product.displayPrefab != null)
         {
             model = Instantiate(item.product.displayPrefab, turntable);
             foreach (Collider c in model.GetComponentsInChildren<Collider>()) c.enabled = false;
-            item.ApplyLook(model);
         }
 
         int seed = Random.Range(1, 9999);
@@ -132,16 +157,22 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             {
                 DirtLayer layer = DirtLayer.Create(mf, settings, grade, seed++);
                 if (layer == null) continue;
-                layer.SetWater(settings.dryScrub, settings.wetScrub);
+                layer.SetWater(settings.dryScrub, settings.wetScrub, settings.filmDryScrub, settings.filmWetScrub,
+                               settings.soakSeconds, settings.drySeconds, settings.mudFlow, settings.mudSets);
                 layers.Add(layer);
             }
         }
-        if (layers.Count == 0) Debug.LogWarning("Cleaning: no readable mesh on " + item.DisplayName + ", turn on Read/Write in its model import settings");
+        if (layers.Count == 0)
+        {
+            Debug.LogWarning("Cleaning: no readable mesh on " + item.DisplayName + ", turn on Read/Write in its model import settings");
+            item.ApplyLook(model);
+        }
 
         view.Enter(viewCamera, true);
         if (viewCamera != null && model != null) StationView.Frame(viewCamera, Bounds(model), 0.62f);
         Cursor.visible = false;
         TrimUnreachable();
+        if (matPlane != null) matPlane.position = point.position + Vector3.up * 0.002f;
 
         tool = 0;
         lastPercent = 0;
@@ -150,13 +181,17 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         nextLookCheck = 0f;
         timeLeft = grade.seconds;
         hasLast = false;
+        rubSpeed = 0f;
+        stillFor = 0f;
+        muddyFor = 0f;
+        shownHint = null;
         playing = true;
 
         if (ui != null)
         {
             ui.Show("CLEANING BENCH",
                 item.DisplayName + "   " + item.Condition.DisplayName + "      spotless sells for x" + Mult(100)
-                + (HasSpray ? "\nWet it with the spray first: soaked grime comes off far quicker" : ""),
+                + (HasSpray ? "\nRub back and forth. Spray dried crust, let it soak, brush it to mud, wipe the mud off" : ""),
                 DefaultHint);
             ui.SetTools(settings.tools, tool);
             helpOpen = PlayerPrefs.GetInt(HelpSeen, 0) == 0;
@@ -203,6 +238,8 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             return;
         }
 
+        float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+
         // tools: number keys or the wheel
         int count = settings.tools != null ? settings.tools.Length : 0;
         if (count > 0)
@@ -217,6 +254,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             {
                 if (ui != null) ui.SetTools(settings.tools, tool);
                 audioOut.Play(settings.toolSwitch, 0.7f, Random.Range(0.95f, 1.05f));
+                hasLast = false;
             }
         }
 
@@ -232,54 +270,84 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         bool pressing = mouse.leftButton.isPressed && !mouse.rightButton.isPressed;
         bool spraying = pressing && held != null && held.sprays;
         bool scrubbing = pressing && !spraying;
-        float moved = (mousePos - lastMouse).magnitude;
+        // every press of the button is a new stroke with its own bristle lines
+        if (mouse.leftButton.wasPressedThisFrame) strokeSeed = Random.Range(0f, 200f);
+        screenVelocity = Vector2.Lerp(screenVelocity, (mousePos - lastMouse) / dt, 1f - Mathf.Exp(-dt * 12f));
         lastMouse = mousePos;
 
-        float removed = scrubbing ? Scrub(mousePos) : 0f;
-        if (!scrubbing) hasLast = false;
+        bool onItem = false;
+        if (scrubbing) Scrub(mousePos, dt, out onItem);
+        if (!scrubbing || !onItem)
+        {
+            hasLast = false;
+            rubSpeed = Mathf.Lerp(rubSpeed, 0f, 1f - Mathf.Exp(-dt * 10f));
+        }
         if (spraying && Time.time >= nextSpray)
         {
             nextSpray = Time.time + 1f / Mathf.Max(1f, settings.sprayRate);
             Spray(mousePos);
         }
 
-        bool anyWet = false;
+        bool anyWet = false, dripped = false;
+        float mud = 0f;
         foreach (DirtLayer layer in layers)
         {
-            layer.Dry(Time.deltaTime, settings.drySeconds);
+            layer.Tick(Time.deltaTime);
+            // the dirty water that ran off the bottom drops onto the mat
+            if (layer.Drips.Count > 0)
+            {
+                Drops(layer.Drips, layer.DirtColor);
+                layer.ClearDrips();
+                dripped = true;
+            }
             layer.Upload();
             anyWet |= layer.IsWet;
+            mud += layer.Mud;
         }
-        // a soaked item drips now and then
-        if (anyWet && Time.time >= nextDrip)
+        // drips: the ones that really fell, and now and then off a soaked item
+        if ((dripped || anyWet) && Time.time >= nextDrip)
         {
-            nextDrip = Time.time + Random.Range(1.2f, 2.6f);
-            Sfx.Play(Sfx.Pick(settings.dripSounds), 0.35f, Random.Range(0.9f, 1.1f));
+            nextDrip = Time.time + (dripped ? Random.Range(0.35f, 0.8f) : Random.Range(1.4f, 2.8f));
+            Sfx.Play(Sfx.Pick(settings.dripSounds), dripped ? 0.42f : 0.3f, Random.Range(0.9f, 1.1f));
         }
 
-        // each tool its own sound, quiet enough to listen to for half a minute
+        // each tool its own sound, and only while it moves: louder and a little higher the brisker the rub
         AudioClip loop = held != null && held.loop != null ? held.loop : settings.scrubLoop;
         float loopVolume = held != null ? held.loopVolume : 0.45f;
-        audioOut.SetLoop(loop, scrubbing && removed > 0f ? loopVolume * Mathf.Clamp01(0.55f + moved * 0.015f) : 0f);
+        float rub = Mathf.Clamp01(rubSpeed / 0.2f);
+        audioOut.SetLoop(loop, scrubbing && onItem ? loopVolume * Mathf.Lerp(0.15f, 1f, rub) * Mathf.Clamp01(rubSpeed / 0.02f) : 0f);
+        audioOut.SetLoopPitch(0.9f + 0.22f * Mathf.Clamp01(rubSpeed / 0.6f));
         audioOut.SetSecondLoop(settings.turnLoop, Mathf.Clamp01(Mathf.Abs(turn)) * 0.22f);
         bool spray = held != null && held.sprays;
         if (ui != null)
         {
             // the bottle is held back from the item; the ring shows where the spray lands. For the brush and the
-            // rag the ring is the patch they work on
-            ui.MoveCursor(mousePos, true, pressing, spray ? NozzleOffset : Vector2.zero);
+            // rag the ring is the patch they work on, and the tool leans into the stroke
+            float lean = scrubbing ? Mathf.Clamp(-screenVelocity.x * 0.012f, -22f, 22f) : 0f;
+            ui.MoveCursor(mousePos, true, pressing, spray ? NozzleOffset : Vector2.zero, lean, Mathf.Clamp01(rubSpeed / 0.4f));
             float reach = spray ? settings.sprayRadius : (held != null ? ToolSize(held) : 0.025f);
-            ui.SetFootprint(mousePos, FootprintPixels(mousePos, reach, out bool onItem), onItem);
+            ui.SetFootprint(mousePos, FootprintPixels(mousePos, reach, out bool overItem), overItem);
         }
 
-        // all that is left is round the back: say so
+        // hints when the player seems stuck: pressing without rubbing, mud left lying, dirt only round the back
+        stillFor = scrubbing && onItem && rubSpeed < 0.015f ? stillFor + dt : 0f;
+        float initial = 0f;
+        foreach (DirtLayer l in layers) initial += l.Initial;
+        bool rag = held != null && !held.sprays && held.pickUp >= 1f;
+        muddyFor = !rag && mud > initial * 0.04f ? muddyFor + dt : 0f;
         if (Time.time >= nextLookCheck)
         {
             nextLookCheck = Time.time + 0.4f;
-            bool wantHint = RestIsOutOfSight();
-            if (wantHint != otherSideHint && ui != null)
-                ui.SetHint(wantHint ? "THE REST OF THE DIRT IS ON THE OTHER SIDE      A / D  TURN IT" : DefaultHint);
-            otherSideHint = wantHint;
+            otherSideHint = RestIsOutOfSight();
+        }
+        string hint = stillFor > 0.8f ? "RUB IT  MOVE THE MOUSE BACK AND FORTH, A TOOL ONLY CLEANS WHILE IT MOVES"
+                    : muddyFor > 1.5f && RagKey > 0 ? "THAT IS MUD NOW      WIPE IT OFF WITH THE RAG  " + RagKey + "      IT SETS AGAIN IF IT DRIES"
+                    : otherSideHint ? "THE REST OF THE DIRT IS ON THE OTHER SIDE      A / D  TURN IT"
+                    : DefaultHint;
+        if (hint != shownHint && ui != null)
+        {
+            ui.SetHint(hint);
+            shownHint = hint;
         }
 
         float progress = Progress();
@@ -332,7 +400,28 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
     }
 
-    private string DefaultHint => "HOLD LEFT MOUSE  USE THE TOOL      A / D  TURN      "
+    // the number key of the tool that lifts mud best (the rag), 0 when there is none
+    private int RagKey
+    {
+        get
+        {
+            if (settings.tools == null) return 0;
+            int best = 0;
+            float most = 0.99f;
+            for (int i = 0; i < settings.tools.Length; i++)
+            {
+                CleaningSettingsSO.Tool t = settings.tools[i];
+                if (t != null && !t.sprays && t.pickUp > most)
+                {
+                    most = t.pickUp;
+                    best = i + 1;
+                }
+            }
+            return best;
+        }
+    }
+
+    private string DefaultHint => "HOLD LEFT MOUSE AND RUB      A / D  TURN      "
                                   + (settings.tools != null && settings.tools.Length >= 3 ? "1 2 3" : "1 2") + "  TOOLS      H  HELP      ESC  DONE";
 
     // one spritz: soaks a patch where the nozzle points, beads of water land there, a psst
@@ -439,7 +528,8 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (radius == float.MaxValue) radius = 0.025f;
         radius *= 0.8f;
 
-        const int Angles = 10, Grid = 56;
+        // rays every few millimetres are plenty: each marks a brush width around where it lands
+        const int Angles = 10, Grid = 36;
         Quaternion start = turntable.rotation;
         for (int a = 0; a < Angles; a++)
         {
@@ -486,11 +576,15 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
-    // casts the mouse onto the grime skins and scrubs along the path since last frame, so fast strokes leave no gaps
-    private float Scrub(Vector2 mousePos)
+    // casts the mouse onto the grime skins and rubs the tool along the path since last frame. The work done is the
+    // distance travelled over the surface: back and forth cleans, pressing down in one place barely does
+    private DirtLayer.Result Scrub(Vector2 mousePos, float dt, out bool onItem)
     {
+        onItem = false;
+        DirtLayer.Result done = default;
         Camera cam = viewCamera != null ? viewCamera : Camera.main;
-        if (cam == null || settings.tools == null || settings.tools.Length == 0) return 0f;
+        CleaningSettingsSO.Tool t = CurrentTool;
+        if (cam == null || t == null) return done;
 
         Ray ray = cam.ScreenPointToRay(mousePos);
         DirtLayer hitLayer = null;
@@ -505,57 +599,74 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
                 hitLayer = layer;
             }
         }
+        if (hitLayer == null) return done;
+        onItem = true;
 
-        if (hitLayer == null)
-        {
-            hasLast = false;
-            return 0f;
-        }
-
-        CleaningSettingsSO.Tool t = settings.tools[Mathf.Clamp(tool, 0, settings.tools.Length - 1)];
-        float strength = t.strength * Time.deltaTime;
         float size = ToolSize(t);
         Vector3 point = best.point;
-        float removed = 0f;
-
-        // stroke from the last point, so a quick swipe leaves no gaps. The last point turns with the item
         Transform skin = hitLayer.gameObject.transform;
+        Vector3 from = point;
+        float dist = 0f;
         if (hasLast && lastLayer == hitLayer)
         {
-            Vector3 from = skin.TransformPoint(lastLocal);
-            float dist = Vector3.Distance(from, point);
-            if (dist < size * 8f)
+            from = skin.TransformPoint(lastLocal);
+            dist = Vector3.Distance(from, point);
+            // a jump across the item (off one edge, on at another) is not a stroke
+            if (dist > size * 8f)
             {
-                int steps = Mathf.Clamp(Mathf.CeilToInt(dist / (size * 0.35f)), 1, 24);
-                for (int i = 1; i <= steps; i++)
-                    removed += ScrubAll(Vector3.Lerp(from, point, (float)i / steps), size, strength / steps, t.hardness);
+                from = point;
+                dist = 0f;
             }
-            else removed += ScrubAll(point, size, strength, t.hardness);
         }
-        else
+
+        // how fast the tool goes over the surface, smoothed over a few frames
+        rubSpeed = Mathf.Lerp(rubSpeed, dist / dt, 1f - Mathf.Exp(-dt * 14f));
+        // flicking it about skims over the dirt: past a brisk scrub each bit of extra speed counts for less
+        float skim = 1f / (1f + Mathf.Max(0f, rubSpeed - settings.fastestRub) / settings.fastestRub);
+        Vector3 along = Vector3.zero;
+        if (dist > 1e-5f)
         {
-            removed += ScrubAll(point, size, strength, t.hardness);
+            along = (point - from) / dist;
+            Vector3 across = Vector3.Cross(along, best.normal);
+            if (across.sqrMagnitude > 1e-6f) strokeAcross = across.normalized;
         }
+
+        var stroke = new DirtLayer.Stroke
+        {
+            strength = t.strength,
+            hardness = t.hardness,
+            onCrust = t.onCrust,
+            pickUp = t.pickUp,
+            churn = t.churn,
+            across = strokeAcross,
+            streak = t.streak,
+            streakContrast = t.streakContrast,
+            seed = strokeSeed,
+        };
+        if (dist > 1e-5f)
+        {
+            int steps = Mathf.Clamp(Mathf.CeilToInt(dist / (size * 0.5f)), 1, 16);
+            stroke.passes = dist / steps / (2f * size) * skim;
+            for (int i = 1; i <= steps; i++) done.Add(ScrubAll(Vector3.Lerp(from, point, (float)i / steps), size, stroke));
+        }
+        // pressing down without moving still grinds a little
+        stroke.passes = settings.idlePasses * dt;
+        done.Add(ScrubAll(point, size, stroke));
 
         lastLayer = hitLayer;
         lastLocal = skin.InverseTransformPoint(point);
         hasLast = true;
 
-        if (removed > 0f && foam != null)
-        {
-            foam.transform.position = best.point + best.normal * 0.004f;
-            foam.Emit(Random.Range(1, 3));
-        }
-        return removed;
+        Debris(done, best.point, best.normal, along, size, hitLayer.DirtColor);
+        return done;
     }
 
     // a tool works on every grime skin it reaches (a lid sitting on a jar is its own skin)
-    private float ScrubAll(Vector3 point, float size, float strength, float hardness)
+    private DirtLayer.Result ScrubAll(Vector3 point, float size, DirtLayer.Stroke stroke)
     {
-        float removed = 0f;
-        CleaningSettingsSO.Tool t = CurrentTool;
-        foreach (DirtLayer layer in layers) removed += layer.ScrubAt(point, size, strength, hardness, t != null ? t.onCrust : 1f);
-        return removed;
+        DirtLayer.Result done = default;
+        foreach (DirtLayer layer in layers) done.Add(layer.ScrubAt(point, size, stroke));
+        return done;
     }
 
     // the reach in metres; older settings only had a size on the texture, roughly 0.6 m of surface per texture
@@ -571,7 +682,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
         // no grime to scrub (an unreadable mesh, a missing model) earns nothing, never a free spotless stamp
         if (layers.Count == 0 || initial <= 0f) return 0f;
-        return 1f - remaining / initial;
+        return Mathf.Clamp01(1f - remaining / initial);
     }
 
     // percent = the 10% step reached. 0 leaves the item as it was, so it can come back for a proper go
@@ -634,6 +745,8 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (turntable != null) Destroy(turntable.gameObject);
         model = null;
         if (ui != null) ui.Hide();
+        foreach (ParticleSystem ps in new[] { crumbs, dust, drops, foam, mist })
+            if (ps != null) ps.Clear();
 
         view.Exit();
 
@@ -652,6 +765,90 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
     }
 
+    // ---------- what comes off ----------
+
+    // what flies off under the tool: dry crust breaks into crumbs that fall to the mat, dry dust puffs up,
+    // soaked grime foams up the colour of the dirt in it
+    private void Debris(DirtLayer.Result done, Vector3 point, Vector3 normal, Vector3 along, float size, Color dirt)
+    {
+        var emit = new ParticleSystem.EmitParams();
+        int n = Count(done.crumbs * 30f, 5);
+        if (crumbs != null)
+            for (int i = 0; i < n; i++)
+            {
+                emit.position = point + normal * 0.004f + Vector3.ProjectOnPlane(Random.insideUnitSphere, normal) * size * 0.5f;
+                emit.velocity = normal * Random.Range(0.12f, 0.4f) + along * Random.Range(0.1f, 0.5f) + Random.insideUnitSphere * 0.12f;
+                emit.startSize = Random.Range(0.0016f, 0.0042f);
+                Color c = dirt * Random.Range(1.15f, 1.55f);
+                c.a = 1f;
+                emit.startColor = c;
+                emit.startLifetime = Random.Range(2.6f, 4f);
+                emit.rotation = Random.Range(0f, 360f);
+                crumbs.Emit(emit, 1);
+            }
+
+        // a faint haze of dust off the rag, that hangs a moment and settles
+        n = Count(done.dust * 10f, 2);
+        if (dust != null)
+            for (int i = 0; i < n; i++)
+            {
+                emit.position = point + normal * 0.006f + Vector3.ProjectOnPlane(Random.insideUnitSphere, normal) * size * 0.6f;
+                emit.velocity = normal * Random.Range(0.01f, 0.04f) + along * Random.Range(0.02f, 0.08f) + Random.insideUnitSphere * 0.015f;
+                emit.startSize = Random.Range(0.006f, 0.014f);
+                Color c = Color.Lerp(dirt, new Color(0.78f, 0.75f, 0.7f), 0.45f);
+                c.a = 0.14f;
+                emit.startColor = c;
+                emit.startLifetime = Random.Range(0.8f, 1.4f);
+                emit.rotation = Random.Range(0f, 360f);
+                dust.Emit(emit, 1);
+            }
+
+        // suds only where something churns soaked grime (the brush); a rag soaks it up
+        n = Count(done.mud * 30f, 4);
+        if (foam != null)
+            for (int i = 0; i < n; i++)
+            {
+                emit.position = point + normal * 0.004f + Vector3.ProjectOnPlane(Random.insideUnitSphere, normal) * size * 0.45f;
+                emit.velocity = normal * Random.Range(0.01f, 0.05f) + Random.insideUnitSphere * 0.02f;
+                emit.startSize = Random.Range(0.003f, 0.009f);
+                // dirty suds: off-white, browner the more mud is in them, never as dark as the mud itself
+                Color c = Color.Lerp(new Color(0.95f, 0.93f, 0.88f), Color.Lerp(dirt, Color.white, 0.45f), Mathf.Clamp01(0.2f + done.mud * 2f));
+                c.a = 0.75f;
+                emit.startColor = c;
+                emit.startLifetime = Random.Range(0.5f, 1.1f);
+                emit.rotation = 0f;
+                foam.Emit(emit, 1);
+            }
+    }
+
+    // muddy water off the item's lowest edges, falling to the mat
+    private void Drops(IReadOnlyList<Vector3> where, Color dirt)
+    {
+        if (drops == null) return;
+        var emit = new ParticleSystem.EmitParams();
+        Color c = Color.Lerp(dirt * 0.9f, new Color(0.4f, 0.37f, 0.33f), 0.35f);
+        c.a = 0.9f;
+        for (int i = 0; i < where.Count; i++)
+        {
+            if (Random.value > 0.5f) continue;
+            emit.position = where[i] + Vector3.down * 0.003f;
+            emit.velocity = Vector3.down * Random.Range(0.02f, 0.12f);
+            emit.startSize = Random.Range(0.0025f, 0.0045f);
+            emit.startColor = c;
+            emit.startLifetime = Random.Range(1.6f, 2.4f);
+            drops.Emit(emit, 1);
+        }
+    }
+
+    // a fractional count: 2.3 gives 2, and 3 three times in ten
+    private static int Count(float x, int max)
+    {
+        if (x <= 0f) return 0;
+        int k = (int)x;
+        if (Random.value < x - k) k++;
+        return Mathf.Min(k, max);
+    }
+
     // ---------- helpers ----------
 
     private static Bounds Bounds(GameObject go)
@@ -663,7 +860,6 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         return b;
     }
 
-    // soap bubbles where the tool works. Only made when there is a material for them
     // the beads of water off a spritz: small, fall a little, gone in under a second
     private ParticleSystem MakeMist()
     {
@@ -691,6 +887,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         return ps;
     }
 
+    // soap bubbles where soaked grime is scrubbed. Only made when there is a material for them
     private ParticleSystem MakeFoam()
     {
         if (settings == null || settings.foamMaterial == null) return null;
@@ -725,5 +922,147 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
         ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = settings.foamMaterial;
         return ps;
+    }
+
+    // crumbs, dust and drops: their own little textures made here, on copies of the foam material
+    // (an unlit particle shader that is sure to be in the build)
+    private void MakeDebris()
+    {
+        if (settings == null || settings.foamMaterial == null) return;
+
+        // the mat the crumbs and drops land on
+        matPlane = new GameObject("MatPlane").transform;
+        matPlane.SetParent(transform, false);
+        matPlane.position = (itemPoint != null ? itemPoint : transform).position + Vector3.up * 0.002f;
+        matPlane.rotation = Quaternion.identity;
+
+        Material crumbMat = ParticleMaterial("Crumb", CrumbTexture());
+        Material softMat = ParticleMaterial("Soft", SoftTexture());
+
+        crumbs = Particles("Crumbs", crumbMat, 1f, 500, true, 1f, true);
+        dust = Particles("Dust", softMat, 0.02f, 160, false, 2.2f, true);
+        drops = Particles("Drops", softMat, 1f, 200, true, 1f, true);
+        // the suds are soft little heaps and the spray fine drops of water, not soap-bubble rings
+        if (foam != null) foam.GetComponent<ParticleSystemRenderer>().sharedMaterial = ParticleMaterial("Suds", SudsTexture());
+        if (mist != null && settings.mistMaterial == null) mist.GetComponent<ParticleSystemRenderer>().sharedMaterial = softMat;
+    }
+
+    // a soft blob of foam, lit from above
+    private static Texture2D SudsTexture()
+    {
+        const int S = 32;
+        var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Suds" };
+        var px = new Color32[S * S];
+        for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float dx = (x + 0.5f) / S * 2f - 1f, dy = (y + 0.5f) / S * 2f - 1f;
+                float r2 = dx * dx + dy * dy;
+                float a = Mathf.Clamp01((1f - r2) * 2.2f);
+                float light = Mathf.Clamp01(0.78f + 0.22f * dy + 0.25f * Mathf.Clamp01(1f - ((dx + 0.3f) * (dx + 0.3f) + (dy - 0.35f) * (dy - 0.35f)) * 6f));
+                byte v = (byte)(light * 255f);
+                px[y * S + x] = new Color32(v, v, v, (byte)(a * 0.9f * 255f));
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return tex;
+    }
+
+    private Material ParticleMaterial(string name, Texture2D tex)
+    {
+        Material m = new Material(settings.foamMaterial) { name = name };
+        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+        m.mainTexture = tex;
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+        made.Add(m);
+        made.Add(tex);
+        return m;
+    }
+
+    private ParticleSystem Particles(string name, Material m, float gravity, int max, bool landOnMat, float grow, bool fadeOut)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        ParticleSystem ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.duration = 1f;
+        main.gravityModifier = gravity;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = max;
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        if (grow != 1f)
+        {
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, grow));
+        }
+        if (fadeOut)
+        {
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+        }
+        if (landOnMat && matPlane != null)
+        {
+            // they land on the mat and stay there, a little bounce and done
+            var collision = ps.collision;
+            collision.enabled = true;
+            collision.type = ParticleSystemCollisionType.Planes;
+            collision.SetPlane(0, matPlane);
+            collision.bounce = 0.15f;
+            collision.dampen = 0.75f;
+            collision.lifetimeLoss = 0f;
+            collision.radiusScale = 0.4f;
+        }
+        ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = m;
+        return ps;
+    }
+
+    // a soft round dot: dust, drops of water
+    private static Texture2D SoftTexture()
+    {
+        const int S = 32;
+        var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "SoftDot" };
+        var px = new Color32[S * S];
+        for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float dx = (x + 0.5f) / S * 2f - 1f, dy = (y + 0.5f) / S * 2f - 1f;
+                float r = Mathf.Clamp01(1f - (dx * dx + dy * dy));
+                px[y * S + x] = new Color32(255, 255, 255, (byte)(r * r * 255f));
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return tex;
+    }
+
+    // a ragged little lump with a lighter top and a darker underside: a crumb of dried dirt
+    private static Texture2D CrumbTexture()
+    {
+        const int S = 24;
+        var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Crumb" };
+        var px = new Color32[S * S];
+        for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float dx = (x + 0.5f) / S * 2f - 1f, dy = (y + 0.5f) / S * 2f - 1f;
+                float ang = Mathf.Atan2(dy, dx);
+                float edge = 0.72f + 0.16f * Mathf.Sin(ang * 3f + 1.3f) + 0.08f * Mathf.Sin(ang * 7f + 0.4f);
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01((edge - d) * 9f);
+                float light = Mathf.Lerp(0.72f, 1.12f, (dy + 1f) * 0.5f) * (0.92f + 0.08f * Mathf.PerlinNoise(x * 0.5f, y * 0.5f));
+                byte v = (byte)(Mathf.Clamp01(light / 1.12f) * 255f);
+                px[y * S + x] = new Color32(v, v, v, (byte)(a * 255f));
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return tex;
     }
 }

@@ -25,7 +25,7 @@ or the price tags / HUD stay invisible.
 | `Ledger/ShelfTypeSO` | a kind of shelf and its upgrade levels: look, stack size, cost, features text |
 | `Ledger/ShelfSpot` | a place a shelf can stand. Owned at start or bought from the ledger |
 | `Ledger/LedgerBook` + `Ledger/LedgerUI` | the book in the storeroom and the full screen ledger it opens |
-| `Cleaning/*` | cleaning bench: one go per item, the share scrubbed off (10% steps) adds that much to the price, spotless = x2 |
+| `Cleaning/*` | cleaning bench: one go per item, the share scrubbed off (10% steps) adds that much to the price, spotless = x2. `DirtLayer` keeps grime, mud and water per pixel: tools work by the distance rubbed, sprayed crust softens, the brush churns it to mud, the rag lifts mud, wet mud runs down |
 | `Appraisal/*` | appraisal desk: find hallmarks under a lens, call genuine or fake (`ShopItem.fake` / `appraisal`) |
 | `Haggle/*` | haggling at the till (`HaggleOffer` on the customer, `HaggleGame` on the screens canvas) |
 | `Lockpick/*` | locked strongboxes: pick by sound and feel, loot from a `LootTableSO` |

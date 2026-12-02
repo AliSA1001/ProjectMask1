@@ -36,6 +36,9 @@ public class StationAudio
 
     public void SetLoop(AudioClip clip, float volume) => Drive(loop, clip, volume);
 
+    // the loop's pitch, eased: a brisk scrub sounds a little higher than a slow one
+    public void SetLoopPitch(float pitch) => loop.pitch = Mathf.MoveTowards(loop.pitch, pitch, Time.unscaledDeltaTime * 1.5f);
+
     // a second sound that can run beside the first (the turntable under the scrubbing, the lens on the felt)
     public void SetSecondLoop(AudioClip clip, float volume) => Drive(second, clip, volume);
 
