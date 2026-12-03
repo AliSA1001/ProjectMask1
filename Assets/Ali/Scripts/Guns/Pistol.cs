@@ -7,11 +7,15 @@ public class Pistol : MasterGun
    
 
     [Header("Pistol Things")]
-    [SerializeField] protected bool[]  ChamberBulletsStates;
+    [SerializeField] public bool[]  ChamberBulletsStates;
     [SerializeField] protected int[] ChamberBulletsMaxCapacity;
     [SerializeField] protected int[] ChamberBulletsCurrentCapacity;
     [SerializeField] protected ReloadEventPistol reloadEventPistol;
-  
+    [SerializeField] private PistolWheel pistolWheel;
+
+    private int currentChamberNumber = 0;
+
+
 
     private void Awake()
     {
@@ -92,6 +96,16 @@ public class Pistol : MasterGun
        
     }
 
+    public void HandleRemoveBullet()
+    {
+        for (int i = 0; i < ChamberBulletsCurrentCapacity.Length; i++)
+        {
+            if (ChamberBulletsCurrentCapacity[i] <= 0)
+            {
+                pistolWheel.RemoveBulletVisoal(i);
+            }
+        }
+    }
     private void OnBulletInsert(int bulletNumber)
     {
         gunAmmo += Inventory.HandleSendAmmo(ammoTypeNumber, gunAmmo, maxAmmo, isOneByOneBulletInsertGun);
@@ -123,6 +137,7 @@ public class Pistol : MasterGun
             {
                
                 HandleChambers();
+                HandleRemoveBullet();
             }
         }
         base.HandleShooting();

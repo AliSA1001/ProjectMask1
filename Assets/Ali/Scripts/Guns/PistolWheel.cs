@@ -7,7 +7,7 @@ public class PistolWheel : MonoBehaviour
     [SerializeField] private Transform[] bullets;
 
     private Quaternion targetRotation;
-    private int wheelIndex = 0;
+    
 
 
     private void Start()
@@ -23,21 +23,16 @@ public class PistolWheel : MonoBehaviour
            targetRotation,
            wheelSpeed * Time.deltaTime);
     }
-    public void OnShotingGun()
+    public void OnShotingGun( )
     {
         targetRotation *= Quaternion.Euler(0, 90, 0);
-        Debug.Log($"Shot fired! New target euler: {targetRotation.eulerAngles}, index: {wheelIndex}");
 
-        if (wheelIndex >= bullets.Length)
-        {
-            wheelIndex = 0;
-        }
-     Transform currentBullet = bullets[wheelIndex];
+       
+    }
+    public void RemoveBulletVisoal( int ChamberNumber)
+    {
+        Transform currentBullet = bullets[ChamberNumber];
         currentBullet.localScale = Vector3.zero;
-
-        wheelIndex++;
-
-
     }
 
    public void OnReloadWheel()

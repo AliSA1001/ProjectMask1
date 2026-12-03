@@ -7017,6 +7017,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3f6335a4652aa649948e2a3d3628367, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReloadEventPistol
+--- !u!114 &880805756 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2671738246951779629, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+  m_PrefabInstance: {fileID: 2147892962249754377}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880805742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d04b909111e83314199a507522f0bd20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PistolWheel
 --- !u!1 &887058982
 GameObject:
   m_ObjectHideFlags: 0
@@ -19186,11 +19197,11 @@ PrefabInstance:
       objectReference: {fileID: 203838483}
     - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: gunAmmo
-      value: 21
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: maxAmmo
-      value: 21
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: Inventory
@@ -19200,6 +19211,10 @@ PrefabInstance:
       propertyPath: container
       value: 
       objectReference: {fileID: 482452506}
+    - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: pistolWheel
+      value: 
+      objectReference: {fileID: 880805756}
     - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: reloadEventPistol
       value: 
