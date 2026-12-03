@@ -10,7 +10,7 @@ public class PlayerCarry : MonoBehaviour
 
     [SerializeField, Min(1)] private int capacity = 6;
 
-    private readonly List<ProductSO> items = new List<ProductSO>();
+    private readonly List<ShopItem> items = new List<ShopItem>();
 
     public event Action OnChanged;
 
@@ -18,10 +18,11 @@ public class PlayerCarry : MonoBehaviour
     public int Capacity => capacity;
     public bool IsFull => items.Count >= capacity;
     public bool IsEmpty => items.Count == 0;
-    public IReadOnlyList<ProductSO> Items => items;
+    public IReadOnlyList<ShopItem> Items => items;
 
     // the one that gets placed next. Last picked up = first placed, like a stack in your arms
-    public ProductSO Selected => items.Count > 0 ? items[items.Count - 1] : null;
+    public bool HasSelected => items.Count > 0;
+    public ShopItem Selected => items.Count > 0 ? items[items.Count - 1] : ShopItem.None;
 
     private void Awake()
     {
@@ -40,22 +41,22 @@ public class PlayerCarry : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    public bool TryAdd(ProductSO product)
+    public bool TryAdd(ShopItem item)
     {
-        if (product == null || IsFull) return false;
+        if (!item.IsValid || IsFull) return false;
 
-        items.Add(product);
+        items.Add(item);
         OnChanged?.Invoke();
         return true;
     }
 
-    public ProductSO TakeSelected()
+    public ShopItem TakeSelected()
     {
-        if (items.Count == 0) return null;
+        if (items.Count == 0) return ShopItem.None;
 
-        ProductSO product = items[items.Count - 1];
+        ShopItem item = items[items.Count - 1];
         items.RemoveAt(items.Count - 1);
         OnChanged?.Invoke();
-        return product;
+        return item;
     }
 }

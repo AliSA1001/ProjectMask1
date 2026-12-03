@@ -5,11 +5,41 @@ using UnityEngine;
 public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 {
     [SerializeField] private ProductSO product;
+    [Tooltip("how dirty it is when found. Empty = the default condition from ShopSettings")]
+    [SerializeField] private ConditionSO condition;
+    [Tooltip("a forgery. Nobody can tell until the appraisal desk")]
+    [SerializeField] private bool fake;
+    [Tooltip("ignore the box above and roll it from the product's fake chance when the game starts")]
+    [SerializeField] private bool rollFake = true;
+    [SerializeField] private Appraisal appraisal;
+    [Tooltip("how much of its grime the cleaning bench took off, 0-100")]
+    [SerializeField, Range(0, 100)] private int cleaned;
     [Tooltip("Optional. If empty the model gets spawned from product.displayPrefab on Start")]
     [SerializeField] private Transform visual;
     [SerializeField] private float minColliderSize = 0.35f; // small stuff is a pain to aim at otherwise
 
     public ProductSO Product => product;
+    public ShopItem Item => new ShopItem(product, condition, fake, appraisal, cleaned);
+
+    private bool rolled;
+
+    private void Awake()
+    {
+        if (rollFake && !rolled && product != null) fake = product.CanBeFake && Random.value < product.fakeChance;
+        rolled = true;
+    }
+
+    // drops an item on the floor, used by loot boxes and by customers who storm out
+    public static PickupItem Spawn(ShopItem item, Vector3 position, Quaternion rotation)
+    {
+        GameObject go = new GameObject(item.DisplayName);
+        go.transform.SetPositionAndRotation(position, rotation);
+        go.AddComponent<BoxCollider>();
+        PickupItem pickup = go.AddComponent<PickupItem>();
+        pickup.rolled = true; // the item already knows if it is fake
+        pickup.SetItem(item);
+        return pickup;
+    }
 
     private void Start()
     {
@@ -17,9 +47,14 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         else FitCollider();
     }
 
-    public void SetProduct(ProductSO newProduct)
+    public void SetItem(ShopItem item)
     {
-        product = newProduct;
+        product = item.product;
+        condition = item.condition;
+        fake = item.fake;
+        appraisal = item.appraisal;
+        cleaned = item.cleaned;
+        rolled = true;
         BuildVisual();
     }
 
@@ -43,6 +78,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 
         // the model's own colliders would block the raycast / fight with ours
         foreach (Collider c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+        Item.ApplyLook(go);
 
         FitCollider();
     }
@@ -70,8 +106,18 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         if (product == null) return null;
 
-        int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(product) : product.basePrice;
-        string info = $"{product.DisplayName} ({product.category}) - {ShopManager.FormatMoney(price)}";
+        ShopSettingsSO settings = ShopManager.instance != null ? ShopManager.instance.Settings : null;
+        RaritySO rarity = settings != null ? settings.RarityOf(product) : product.rarity;
+        ConditionSO shown = settings != null ? settings.ConditionOf(Item) : condition;
+        int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(Item) : product.basePrice;
+
+        string info = product.DisplayName;
+        if (rarity != null) info += "  " + rarity.Coloured(rarity.DisplayName);
+        if (shown != null) info += "  " + shown.DisplayName;
+        string clean = ShopSettingsSO.CleanLabel(Item);
+        if (clean.Length > 0) info += "  " + clean;
+        if (appraisal != Appraisal.None) info += "  " + Item.AppraisalLabel;
+        info += "  " + ShopManager.FormatMoney(price);
 
         PlayerCarry carry = PlayerCarry.instance;
         if (carry != null && carry.IsFull) return info + "\nHands full";
@@ -84,8 +130,12 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || product == null) return;
 
-        if (carry.TryAdd(product))
+        ShopItem item = Item;
+        if (carry.TryAdd(item))
+        {
+            ItemAudio.Pickup(item, transform.position);
             Destroy(gameObject);
+        }
     }
 
 #if UNITY_EDITOR

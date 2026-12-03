@@ -32,13 +32,42 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
 
     public CustomerTypeSO Type => customerType;
     public State CurrentState { get; private set; }
-    public IReadOnlyList<ProductSO> Basket => basket;
+    public IReadOnlyList<ShopItem> Basket => basket;
     public int BasketCount => basket.Count;
     public int BasketTotal { get; private set; }
     public bool Paid { get; private set; }
     public bool IsWaitingForCheckout => CurrentState == State.WaitingForCheckout;
+    public bool IsCarrying => handVisual != null;
+    public Transform HandItem => handVisual != null ? handVisual.transform : null;
+    private const float HandMax = 0.26f;
+
+    // 1 = all the patience left, 0 = about to give up (the badge over the head shows this as a ring)
+    public float PatienceLeft01 => Patience > 0f ? 1f - Mathf.Clamp01((Time.time - queueJoinTime) / Patience) : 1f;
+
+    // what a customer with a shopping list came for, for the thought bubble. Null for "anything"
+    public Sprite WantedIcon
+    {
+        get
+        {
+            if (customerType == null || customerType.wantedProducts == null) return null;
+            foreach (ProductSO p in customerType.wantedProducts)
+                if (p != null && p.icon != null) return p.icon;
+            return null;
+        }
+    }
+
+    public enum Unhappy
+    {
+        NothingToBuy,
+        StormedOut,
+        WaitedTooLong
+    }
+
+    // any customer leaving in a bad mood, the reputation listens to this
+    public static event Action<Customer, Unhappy> AnyLeftUnhappy;
 
     public event Action<Customer, State> OnStateChanged;
+    public event Action<Customer, ShopItem, Vector3> OnTook; // lifted an item off a shelf, and where
     public event Action<Customer> OnLeft; // fired right before the object gets destroyed
 
     private ICustomerMover mover;
@@ -46,7 +75,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     private Transform entrancePoint;
     private Transform exitPoint;
 
-    private readonly List<ProductSO> basket = new List<ProductSO>();
+    private readonly List<ShopItem> basket = new List<ShopItem>();
     private ShelfSlot targetSlot;
     private int itemsWanted;
     private int browseTries;
@@ -179,6 +208,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         }
         else
         {
+            AnyLeftUnhappy?.Invoke(this, Unhappy.NothingToBuy);
             Leave(); // nothing to buy
         }
     }
@@ -193,12 +223,14 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         if (targetSlot != null && !targetSlot.IsEmpty)
         {
             int price = targetSlot.Price; // read it before Take() clears it
-            ProductSO product = targetSlot.Take();
-            if (product != null)
+            Vector3 from = targetSlot.transform.position;
+            ShopItem item = targetSlot.Take();
+            if (item.IsValid)
             {
-                basket.Add(product);
+                basket.Add(item);
                 BasketTotal += price;
-                ShowInHand(product);
+                ShowInHand(item);
+                OnTook?.Invoke(this, item, from);
             }
         }
 
@@ -212,13 +244,30 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         targetSlot = null;
     }
 
-    private void ShowInHand(ProductSO product)
+    private void ShowInHand(ShopItem item)
     {
-        if (handPoint == null || product.displayPrefab == null) return;
+        if (handPoint == null || item.product.displayPrefab == null) return;
 
         if (handVisual != null) Destroy(handVisual);
-        handVisual = Instantiate(product.displayPrefab, handPoint.position, handPoint.rotation, handPoint);
+        handVisual = Instantiate(item.product.displayPrefab, handPoint.position, transform.rotation * Quaternion.Euler(0f, 180f, 0f), handPoint);
         foreach (Collider c in handVisual.GetComponentsInChildren<Collider>()) c.enabled = false;
+        foreach (Renderer r in handVisual.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        item.ApplyLook(handVisual);
+
+        // held like a real thing: big pieces are carried a little smaller so they fit in one hand and do not swallow
+        // the arm, and it sits on the palm (the models stand on their bottom)
+        Bounds b = default;
+        bool any = false;
+        foreach (Renderer r in handVisual.GetComponentsInChildren<Renderer>())
+        {
+            if (!any) { b = r.bounds; any = true; }
+            else b.Encapsulate(r.bounds);
+        }
+        if (any)
+        {
+            float biggest = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+            if (biggest > HandMax) handVisual.transform.localScale *= HandMax / biggest;
+        }
     }
 
     // ---------- checkout ----------
@@ -253,11 +302,46 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         Leave();
     }
 
+    // stormed off without paying (haggling went too far). The goods go back on a shelf that takes them,
+    // whatever does not fit lands on the floor by the counter so nothing is lost
+    public void WalkOut()
+    {
+        Vector3 drop = checkout != null ? checkout.transform.position + checkout.transform.forward * 0.8f : transform.position;
+        foreach (ShopItem item in basket)
+        {
+            bool placed = false;
+            foreach (Shelf shelf in Shelf.All)
+            {
+                foreach (ShelfSlot slot in shelf.Slots)
+                {
+                    if (!slot.CanAccept(item)) continue;
+                    placed = slot.TryPlace(item);
+                    if (placed) break;
+                }
+                if (placed) break;
+            }
+
+            if (!placed)
+            {
+                Vector2 jitter = UnityEngine.Random.insideUnitCircle * 0.3f;
+                PickupItem.Spawn(item, drop + new Vector3(jitter.x, 0.05f, jitter.y), Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f));
+            }
+        }
+
+        basket.Clear();
+        BasketTotal = 0;
+        if (handVisual != null) Destroy(handVisual);
+        if (checkout != null) checkout.Leave(this);
+        AnyLeftUnhappy?.Invoke(this, Unhappy.StormedOut);
+        Leave();
+    }
+
     private void GiveUp()
     {
         // ran out of patience. Right now they just walk off with the stuff,
         // change this if you'd rather have them put it back or drop it
         if (checkout != null) checkout.Leave(this);
+        AnyLeftUnhappy?.Invoke(this, Unhappy.WaitedTooLong);
         Leave();
     }
 
@@ -295,13 +379,30 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
     }
 
+    private static Transform FindChild(Transform t, string name)
+    {
+        foreach (Transform c in t)
+        {
+            if (c.name == name) return c;
+            Transform f = FindChild(c, name);
+            if (f != null) return f;
+        }
+        return null;
+    }
+
     private void ApplyLook()
     {
         if (customerType.visualPrefab != null && visualRoot != null)
         {
-            // real character instead of the placeholder capsule
+            // real character instead of the placeholder capsule. It brings its own hand to hold the goods in
             Destroy(visualRoot.gameObject);
             visualRoot = Instantiate(customerType.visualPrefab, transform).transform;
+            Transform hand = FindChild(visualRoot, "HandPoint");
+            if (hand != null)
+            {
+                if (handPoint != null && handPoint != hand) Destroy(handPoint.gameObject);
+                handPoint = hand;
+            }
             return;
         }
 

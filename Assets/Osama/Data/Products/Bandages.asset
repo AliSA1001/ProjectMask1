@@ -14,7 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductSO
   productName: Bandages
   category: 1
-  rarity: 1
+  rarity: {fileID: 11400000, guid: ffa09e2b1e965ec45bad11724ed07877, type: 2}
   basePrice: 20
-  icon: {fileID: 0}
-  displayPrefab: {fileID: 6813559472104112948, guid: a166dd2eb0c3b294c8c5bb9a4183f3ba, type: 3}
+  icon: {fileID: 21300000, guid: 2f1680441acf6c9409352064eecf0164, type: 3}
+  displayPrefab: {fileID: 495072443318025940, guid: 3162840bb4a5ff54eb1c45277cb7f7ae, type: 3}
+  hallmark: {fileID: 11400000, guid: 0f1c4999a4d18b744bc44d81eec8adb5, type: 2}
+  fakeChance: 0.25
+  soundKind: 3
+  sloshes: 0

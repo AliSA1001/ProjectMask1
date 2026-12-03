@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c517e8e0f46d6a9409c2561b13dd10b6, type: 3}
+  m_Name: ItemSounds
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSoundsSO
+  kinds:
+  - kind: 0
+    pickup:
+    - {fileID: 8300000, guid: afb866cf619badf4d96ce374fa8c78cf, type: 3}
+    carry:
+    - {fileID: 8300000, guid: b7f507e0a1a6e0947b5750a23c597f0a, type: 3}
+    - {fileID: 8300000, guid: 3bf2d23df68d57345a65b35e051c41f2, type: 3}
+    - {fileID: 8300000, guid: 67f69bf48f8cc7e42ac7a68a5ee31d44, type: 3}
+    place:
+    - {fileID: 8300000, guid: 5cbd089665206b5408d0ece6235bba0c, type: 3}
+  - kind: 1
+    pickup:
+    - {fileID: 8300000, guid: 150e4f6bb42cdab4fa5ec262a6571d13, type: 3}
+    carry:
+    - {fileID: 8300000, guid: df2f1ae65534fca42abb383303274805, type: 3}
+    - {fileID: 8300000, guid: 0f4aad5928d047d49b9c7695abaa054a, type: 3}
+    - {fileID: 8300000, guid: 1d14e76eb0b794f4cb913830d71e751f, type: 3}
+    - {fileID: 8300000, guid: aa9d7dae48c14a14ead1a478c7296f7a, type: 3}
+    - {fileID: 8300000, guid: f6350423ce6c2f0499499199ea0c955a, type: 3}
+    - {fileID: 8300000, guid: 3e5fc4c7cc191db46a26cf4ae547c433, type: 3}
+    place:
+    - {fileID: 8300000, guid: 5cbd089665206b5408d0ece6235bba0c, type: 3}
+  - kind: 2
+    pickup:
+    - {fileID: 8300000, guid: afb866cf619badf4d96ce374fa8c78cf, type: 3}
+    carry:
+    - {fileID: 8300000, guid: a53c66959d70bb445bb57da9c4630246, type: 3}
+    - {fileID: 8300000, guid: 251083104bc88214bb6f4c5aa058fe25, type: 3}
+    - {fileID: 8300000, guid: b54df35de21ca7144829b602fb55d33e, type: 3}
+    - {fileID: 8300000, guid: 87db45e18df1f984cbdcd4ee4f28e96f, type: 3}
+    - {fileID: 8300000, guid: 866c34231ccb86d4bb4982a8681a112b, type: 3}
+    - {fileID: 8300000, guid: 0d15be979e5ba514aacd00a63bc2d58b, type: 3}
+    - {fileID: 8300000, guid: 5d6a8a5c0fe57a243b96059cd662d078, type: 3}
+    place:
+    - {fileID: 8300000, guid: 5cbd089665206b5408d0ece6235bba0c, type: 3}
+  - kind: 3
+    pickup:
+    - {fileID: 8300000, guid: 25f27c7eb71d95e43a0b3687ad8b6b38, type: 3}
+    carry:
+    - {fileID: 8300000, guid: b7f507e0a1a6e0947b5750a23c597f0a, type: 3}
+    - {fileID: 8300000, guid: 3bf2d23df68d57345a65b35e051c41f2, type: 3}
+    - {fileID: 8300000, guid: 67f69bf48f8cc7e42ac7a68a5ee31d44, type: 3}
+    place:
+    - {fileID: 8300000, guid: 5cbd089665206b5408d0ece6235bba0c, type: 3}
+  - kind: 4
+    pickup:
+    - {fileID: 8300000, guid: e4062fede749dd34fa4f55ea395b4258, type: 3}
+    carry:
+    - {fileID: 8300000, guid: df2f1ae65534fca42abb383303274805, type: 3}
+    - {fileID: 8300000, guid: 0f4aad5928d047d49b9c7695abaa054a, type: 3}
+    - {fileID: 8300000, guid: 1d14e76eb0b794f4cb913830d71e751f, type: 3}
+    - {fileID: 8300000, guid: aa9d7dae48c14a14ead1a478c7296f7a, type: 3}
+    - {fileID: 8300000, guid: f6350423ce6c2f0499499199ea0c955a, type: 3}
+    - {fileID: 8300000, guid: 3e5fc4c7cc191db46a26cf4ae547c433, type: 3}
+    place:
+    - {fileID: 8300000, guid: 5cbd089665206b5408d0ece6235bba0c, type: 3}
+  - kind: 5
+    pickup:
+    - {fileID: 8300000, guid: b54e02f33f4007941b4aeba2fb98fff8, type: 3}
+    carry:
+    - {fileID: 8300000, guid: df2f1ae65534fca42abb383303274805, type: 3}
+    - {fileID: 8300000, guid: 0f4aad5928d047d49b9c7695abaa054a, type: 3}
+    - {fileID: 8300000, guid: 1d14e76eb0b794f4cb913830d71e751f, type: 3}
+    - {fileID: 8300000, guid: aa9d7dae48c14a14ead1a478c7296f7a, type: 3}
+    - {fileID: 8300000, guid: f6350423ce6c2f0499499199ea0c955a, type: 3}
+    - {fileID: 8300000, guid: 3e5fc4c7cc191db46a26cf4ae547c433, type: 3}
+    place:
+    - {fileID: 8300000, guid: 5cbd089665206b5408d0ece6235bba0c, type: 3}
+  slosh:
+  - {fileID: 8300000, guid: b6b522adc8ba99d49ad5627efefb210f, type: 3}
+  - {fileID: 8300000, guid: b642fd1b4822b824cac288191f20d5f5, type: 3}
+  - {fileID: 8300000, guid: f40b71bdba0049842a948212eec21c8f, type: 3}
+  - {fileID: 8300000, guid: 633cb24e0d57ba44c9b57d54355556c5, type: 3}
+  pickupVolume: 0.75
+  placeVolume: 0.6
+  carryVolume: 0.28
+  sloshVolume: 0.32

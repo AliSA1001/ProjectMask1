@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f673894924d17f438aa8b44f7aab6fb, type: 3}
+  m_Name: LockpickSettings
+  m_EditorClassIdentifier: Assembly-CSharp::LockpickSettingsSO
+  startingPicks: 6
+  pickRange: 80
+  mouseSensitivity: 0.22
+  turnSpeed: 1.6
+  springBack: 3
+  give: 55
+  hearingRange: 50
+  tickInterval: {x: 0.05, y: 0.35}
+  tickPitch: {x: 0.8, y: 1.6}
+  pickModel: {fileID: 919132149155446097, guid: 55152c00fb40e844381f9a3fb4dd1080, type: 3}
+  wrenchModel: {fileID: 919132149155446097, guid: aaf60e68ea0a103439b87c51a6ab223f, type: 3}
+  tick: {fileID: 8300000, guid: 935c87d829a72a04fb87e5b7ebec28db, type: 3}
+  pinSet: {fileID: 8300000, guid: 9395f7d69459e284386ba65686eade9e, type: 3}
+  strainLoop: {fileID: 8300000, guid: d8f31200b3c699141b416a32ef8819a5, type: 3}
+  snap: {fileID: 8300000, guid: a51d464380ca7f34f83671e2b3a7af6d, type: 3}
+  unlock: {fileID: 8300000, guid: 430087e883171cc4299114b323af76e1, type: 3}
+  lidOpen: {fileID: 8300000, guid: 2fcf325637aaa3f44806401186d19910, type: 3}

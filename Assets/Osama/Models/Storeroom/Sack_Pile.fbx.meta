@@ -1,0 +1,340 @@
+fileFormatVersion: 2
+guid: 280833a0e4dda264bb94b360887cf9bc
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Barrel_Iron
+    second: {fileID: 2100000, guid: f9dff0ef81fb5254485a9007665fb6ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Barrel_Wood
+    second: {fileID: 2100000, guid: 6c19e953fa7f9f64ea8ddd7b21a9866d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Broom_Straw
+    second: {fileID: 2100000, guid: d1681605be7d43c4f85ffb015dc2f271, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Broom_Wood
+    second: {fileID: 2100000, guid: e6fe1c73c358c9e46a3ceac57d2451fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bucket_Rag_Cloth
+    second: {fileID: 2100000, guid: fc063a58856c57142a7ec253b48a7cd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bucket_Rag_Iron
+    second: {fileID: 2100000, guid: ae8b66b771cea5343bd3a2f919c70d92, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bucket_Rag_Water
+    second: {fileID: 2100000, guid: 15dff78bc2db9d147a3b1f3f71c533ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bucket_Rag_Wood
+    second: {fileID: 2100000, guid: 2a130729ae0600e4f91be04b3cdb2404, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chair_Rush
+    second: {fileID: 2100000, guid: 670dffe3025f3a648adbb7b0fe4d2b39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chair_Wood
+    second: {fileID: 2100000, guid: 9a6f11ef313e06f4694133542b46ec27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cot_Mattress
+    second: {fileID: 2100000, guid: 6b6991cf5a4a18a4996c0ee432be982c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cot_Pillow
+    second: {fileID: 2100000, guid: 6faf6ab3a033d6f45bd0b6a79abafa66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cot_Wood
+    second: {fileID: 2100000, guid: f6be6dbd6cd957b4d855710b30a82baa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cot_Wool
+    second: {fileID: 2100000, guid: 374fd778aa924254380a1f7b7a9aa719, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crate_Large_Wood
+    second: {fileID: 2100000, guid: f90b8ff2b0f0ba84381e0df1eefa451e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crate_Open_Straw
+    second: {fileID: 2100000, guid: 492c764b66a0b6e41a933662b6f46695, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crate_Open_Wood
+    second: {fileID: 2100000, guid: 38aefbf3c3c1d1c4a9dc02707850f282, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crate_Small_Wood
+    second: {fileID: 2100000, guid: 1c1e15cf9241c934b885a2ea455c4af3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DustBunnies_Fluff
+    second: {fileID: 2100000, guid: 6e9a9aa03d2326c4fbd14747a052424f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LedgerDesk_Ink
+    second: {fileID: 2100000, guid: 261d37caf3736d14bb200d0d0dafb3de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LedgerDesk_Inkwell
+    second: {fileID: 2100000, guid: 1b4732b3ed6387d409dc6e0e03c9b883, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LedgerDesk_Metal
+    second: {fileID: 2100000, guid: c900b89a85eb45b4c8da0657e4049484, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LedgerDesk_Wood
+    second: {fileID: 2100000, guid: f466fbee107e5b84693213ab376517d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Litter_Glass_Glass
+    second: {fileID: 2100000, guid: b7351afb210fa414497cdb17414b7be2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Litter_Glass_Stain
+    second: {fileID: 2100000, guid: b649fc0f0e6a5cd40987ea6c9b5d80f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Litter_Leaves_Leaf
+    second: {fileID: 2100000, guid: 4893e4cc39fc8ad44a21de20743fd07d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Litter_Paper_Paper
+    second: {fileID: 2100000, guid: 460cf2e70be5a9b449a75a1e39a6b210, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Litter_Planks_Wood
+    second: {fileID: 2100000, guid: 7e71f7a4a35fc414f906ed41fd4bcc70, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rag_Cloth
+    second: {fileID: 2100000, guid: b3a3d9ec862682845968502c46eeb63d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sack_Pile_Burlap
+    second: {fileID: 2100000, guid: 81eb7ee9399eb7048b690be0b7e88b28, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sack_Single_Burlap
+    second: {fileID: 2100000, guid: 6ca7e03793753ff40abd9cc2c3f0c294, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: StorageRack_Wood
+    second: {fileID: 2100000, guid: 43a44c92b39cd3f49ab9771c7b33280c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Store_Iron
+    second: {fileID: 2100000, guid: d3800e0d7515a424c9e4f1ccba4211b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Store_Straw
+    second: {fileID: 2100000, guid: ea9e7b1b841f09b489c9c5f253bc7677, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stove_Fire
+    second: {fileID: 2100000, guid: 136ccfd105bc98b4dae0799bf5e3a6ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stove_Iron
+    second: {fileID: 2100000, guid: 4d0c3f803ac363343a16fb7397810204, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stove_Pipe
+    second: {fileID: 2100000, guid: fb07a799e152f4f4d8a3b5fd3c20089a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ToolRack_Wall_Metal
+    second: {fileID: 2100000, guid: b502d3d9fb411b142a4933059550d157, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ToolRack_Wall_Rope
+    second: {fileID: 2100000, guid: 6e792fd8a57f1a8489bf6a08fffb2716, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ToolRack_Wall_Wood
+    second: {fileID: 2100000, guid: 90dc1c1310c37184b9b17276bc4b282b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WallShelf_Jars_Glass
+    second: {fileID: 2100000, guid: b632f7bb1ef654e4dbc877d97f27fdb5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WallShelf_Jars_Stuff
+    second: {fileID: 2100000, guid: 0b558d2d957fdfe4bbad45fbe5aa9d42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WallShelf_Jars_Wood
+    second: {fileID: 2100000, guid: 7d77523d7af53c14db958fe513fd18c0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WashBasin_Enamel
+    second: {fileID: 2100000, guid: c69b4f6419a472a4a8d2f24b220afd97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WashBasin_Towel
+    second: {fileID: 2100000, guid: dc9b0a0c5426f7641ab8260c26a63e54, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WashBasin_Wood
+    second: {fileID: 2100000, guid: c18a75f21f7085c4e934780bcb1d6e38, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

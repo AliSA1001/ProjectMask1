@@ -78,6 +78,11 @@ public class ShopManager : MonoBehaviour
         OnOpenChanged?.Invoke(open);
     }
 
+    public int GetSellPrice(ShopItem item)
+    {
+        return settings.GetSellPrice(item);
+    }
+
     public int GetSellPrice(ProductSO product)
     {
         return settings.GetSellPrice(product);
@@ -118,11 +123,12 @@ public class ShopManager : MonoBehaviour
 
         foreach (Shelf shelf in Shelf.All)
         {
+            if (!shelf.ForSale) continue; // the storeroom racks are the player's, not the customers'
             foreach (ShelfSlot slot in shelf.Slots)
             {
                 if (slot.IsEmpty) continue;
                 if (slot.IsReserved && slot.ReservedBy != customer) continue;
-                if (!customer.Wants(slot.Product)) continue;
+                if (!customer.Wants(slot.Item.product)) continue;
                 candidates.Add(slot);
             }
         }

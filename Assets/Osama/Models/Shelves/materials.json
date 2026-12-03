@@ -1,0 +1,136 @@
+{
+  "materials": [
+    {
+      "name": "Shelf_Plain",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.18,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Shelf_Stained",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.25,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Shelf_Varnished",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.32,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Shelf_Lacquer",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.38,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Shelf_Iron",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.85,
+      "smoothness": 0.38,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Shelf_Brass",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 1.0,
+      "smoothness": 0.62,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Shelf_Velvet",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Shelf_LampGlow",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1.0,
+        0.85,
+        0.6,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "emission": [
+        3.0,
+        2.16,
+        1.2
+      ],
+      "transparent": false,
+      "alphaClip": false
+    }
+  ]
+}

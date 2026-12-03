@@ -1,0 +1,292 @@
+{
+  "materials": [
+    {
+      "name": "Amethyst_Crystal",
+      "albedo": "Amethyst_Crystal_albedo.png",
+      "normal": "Amethyst_Crystal_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.86,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Amethyst_Rock",
+      "albedo": "Amethyst_Rock_albedo.png",
+      "normal": "Amethyst_Rock_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bandages_Gauze",
+      "albedo": "Bandages_Gauze_albedo.png",
+      "normal": "Bandages_Gauze_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.08,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Bandages_Twine",
+      "albedo": "Bandages_Twine_albedo.png",
+      "normal": "Bandages_Twine_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "KingsMirror_Gem",
+      "albedo": "KingsMirror_Gem_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.92,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "KingsMirror_Glass",
+      "albedo": "KingsMirror_Glass_albedo.png",
+      "normal": "KingsMirror_Glass_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 1.0,
+      "smoothness": 0.95,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "KingsMirror_Gold",
+      "albedo": "KingsMirror_Gold_albedo.png",
+      "normal": "KingsMirror_Gold_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 1.0,
+      "smoothness": 0.62,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "KingsMirror_Wood",
+      "albedo": "KingsMirror_Wood_albedo.png",
+      "normal": "KingsMirror_Wood_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.5,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "OldJar_Clay",
+      "albedo": "OldJar_Clay_albedo.png",
+      "normal": "OldJar_Clay_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.28,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "PistolAmmo_Box",
+      "albedo": "PistolAmmo_Box_albedo.png",
+      "normal": "PistolAmmo_Box_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.15,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "PistolAmmo_Brass",
+      "albedo": "PistolAmmo_Brass_albedo.png",
+      "normal": "PistolAmmo_Brass_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 1.0,
+      "smoothness": 0.5,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "PriceCard_Face",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "PriceCard_Paper",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.93,
+        0.9,
+        0.82,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "RustyCan_Label",
+      "albedo": "RustyCan_Label_albedo.png",
+      "normal": "RustyCan_Label_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.18,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "RustyCan_Metal",
+      "albedo": "RustyCan_Metal_albedo.png",
+      "normal": "RustyCan_Metal_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.65,
+      "smoothness": 0.45,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "SnakeVenom_Body",
+      "albedo": "SnakeVenom_Body_albedo.png",
+      "normal": "SnakeVenom_Body_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.42,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "SnakeVenom_Glass",
+      "albedo": "SnakeVenom_Glass_albedo.png",
+      "normal": "SnakeVenom_Glass_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.92,
+      "emission": null,
+      "transparent": true,
+      "alphaClip": false
+    },
+    {
+      "name": "SnakeVenom_Liquid",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.11,
+        0.4,
+        0.035,
+        0.84
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.9,
+      "emission": null,
+      "transparent": true,
+      "alphaClip": false
+    }
+  ]
+}

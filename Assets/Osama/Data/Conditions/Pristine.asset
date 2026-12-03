@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 327e83b42937264408c2d11c1981ba10, type: 3}
+  m_Name: Pristine
+  m_EditorClassIdentifier: Assembly-CSharp::ConditionSO
+  displayName: Pristine
+  grade: 3
+  priceMultiplier: 1.35
+  color: {r: 0.94, g: 0.9, b: 0.76, a: 1}
+  icon: {fileID: 21300000, guid: 9f70a4bfda156cf4180b3f1209d1c35a, type: 3}
+  cleansInto: {fileID: 0}
+  modelTint: {r: 0.26, g: 0.19, b: 0.12, a: 1}
+  tintStrength: 0

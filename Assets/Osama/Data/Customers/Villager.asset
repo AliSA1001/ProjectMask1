@@ -20,7 +20,12 @@ MonoBehaviour:
   maxItems: 2
   pickDelay: 1
   patience: 60
+  haggleChance: 0.45
+  maxPay: {x: 0.95, y: 1.25}
+  hagglePatienceBonus: 0
   wantedProducts: []
-  visualPrefab: {fileID: 0}
+  lightFootsteps: 1
+  voicePitch: 1.06
+  visualPrefab: {fileID: 919132149155446097, guid: 954dbdf427cc57940bffd0b8b840bc9c, type: 3}
   bodyColor: {r: 0.45, g: 0.45, b: 0.5, a: 1}
   maskColor: {r: 0.9, g: 0.9, b: 0.85, a: 1}

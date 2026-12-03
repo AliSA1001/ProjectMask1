@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19f6972d162ea3049bc37b66a7f560f2, type: 3}
+  m_Name: AppraisalSettings
+  m_EditorClassIdentifier: Assembly-CSharp::AppraisalSettingsSO
+  certifiedMultiplier: 1.35
+  forgeryMultiplier: 0.4
+  doubtfulMultiplier: 0.6
+  bountyFraction: 0.5
+  marksPerItem: 3
+  maxFakeTells: 2
+  fakeHallmarkChance: 0.65
+  markSize: 0.016
+  defaultHallmark: {fileID: 11400000, guid: 72e193c51b3a31e439d8c6ec6af393a9, type: 2}
+  genuineDetails:
+  - {fileID: 21300000, guid: 15fe0be010e6a174b902f310f1f621df, type: 3}
+  - {fileID: 21300000, guid: ffa9a0655e2e41f4e98de8e3cd27150a, type: 3}
+  - {fileID: 21300000, guid: 5f036964600d6a04ab26c2ee4c0691d0, type: 3}
+  fakeTells:
+  - {fileID: 21300000, guid: 726bddbaab993164b979e9a5d5307844, type: 3}
+  - {fileID: 21300000, guid: 2bcb9a7246fb74f4f983de341f15c6b3, type: 3}
+  - {fileID: 21300000, guid: b70694698bca9ae428b7006c9457069f, type: 3}
+  stampName: MAKER'S MARK
+  genuineDetailNames:
+  - DATE LETTER
+  - INITIALS
+  - ASSAY MARK
+  fakeTellNames:
+  - REPLICA PRINT
+  - GLUE
+  - MOULD SEAM
+  marksOnlyInLens: 1
+  lensZoom: 3.5
+  dwellSeconds: 0.35
+  found: {fileID: 8300000, guid: 6409fc10f1522cf4080c5c34eeff2d3a, type: 3}
+  noteScribble:
+  - {fileID: 8300000, guid: f4784ba3732054d40a7e2b8408c89e1f, type: 3}
+  - {fileID: 8300000, guid: 9aefe24fbad49be47b46b0bb80c5656e, type: 3}
+  allFound: {fileID: 8300000, guid: 6ce2411e222181543ad1ceeeffd80f75, type: 3}
+  lensSlide: {fileID: 8300000, guid: 22ef4c63ac08b49479fef5abe19bf1ed, type: 3}
+  stampGenuine: {fileID: 8300000, guid: d3abf934ccd703b47827c21992310aec, type: 3}
+  stampFake: {fileID: 8300000, guid: 8305501ed0011514a9aed66082e27283, type: 3}
+  wrongCall: {fileID: 8300000, guid: f3b676194f3d55b49b6af67e96be8dc1, type: 3}
+  coins: {fileID: 8300000, guid: 3f4b1da8bb3237d4f8827f2841967df8, type: 3}

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 096fb353b54db0242812fab318d5cd96, type: 3}
+  m_Name: WoodenShelf
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfTypeSO
+  displayName: Wooden Shelf
+  description: Nine slots for whatever you dragged back from the night.
+  icon: {fileID: 21300000, guid: c8e13c2a086cb0944a7f3c19e37980b2, type: 3}
+  prefab: {fileID: 2821784248546159362, guid: bda3f6f5e9433204d8f2dbea05fe8b67, type: 3}
+  levels:
+  - name: Plain Shelf
+    features: 'Nine slots on three boards
+
+      Holds 1 item per slot'
+    stackSize: 1
+    cost: 120
+    look: {fileID: 6094048750508140577, guid: e24b18e1505a70a46a57f6ceb3105873, type: 3}
+    preview: {fileID: 21300000, guid: c8e13c2a086cb0944a7f3c19e37980b2, type: 3}
+  - name: Braced Shelf
+    features: 'Holds 2 of the same item per slot
+
+      Iron brackets under every
+      board'
+    stackSize: 2
+    cost: 90
+    look: {fileID: 6921983087971097604, guid: 3091f92d85ae5664295147e313d41fc4, type: 3}
+    preview: {fileID: 21300000, guid: 3f22f87d4f20e7045bece4eeeb78c718, type: 3}
+  - name: Merchant's Shelf
+    features: 'Holds 3 of the same item per slot
+
+      Brass lips to hang the price
+      tags
+
+      Varnished wood, looks like a real shop'
+    stackSize: 3
+    cost: 200
+    look: {fileID: 5364009077765767936, guid: a0feb0a21da63794c8baf154c5540fd9, type: 3}
+    preview: {fileID: 21300000, guid: 8286cb27f6bea564eabd13a0dfc804a5, type: 3}
+  - name: Collector's Cabinet
+    features: 'Holds 4 of the same item per slot
+
+      Velvet back and a lamp over
+      the stock
+
+      The kind of shelf rich people buy from'
+    stackSize: 4
+    cost: 420
+    look: {fileID: 8804663965869646346, guid: 35fa41470ae9d034bb9978af7c3ed9be, type: 3}
+    preview: {fileID: 21300000, guid: 1bcfd3d0b8d87ee4097995005e6c2969, type: 3}

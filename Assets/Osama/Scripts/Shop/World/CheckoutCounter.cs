@@ -52,6 +52,15 @@ public class CheckoutCounter : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         if (customer == null || Front != customer || !customer.IsWaitingForCheckout) return false;
 
+        // something may want to butt in before the money changes hands (the double or nothing coin).
+        // whoever takes over finishes the sale itself, so we just get out of the way
+        ICheckoutInterceptor interceptor = FindInterceptor(customer);
+        if (interceptor != null)
+        {
+            interceptor.Intercept(customer, this);
+            return true;
+        }
+
         int total = customer.BasketTotal;
         if (ShopManager.instance != null) ShopManager.instance.CompleteSale(customer, total);
         customer.CompletePurchase(); // removes itself from the queue and walks out
@@ -65,12 +74,26 @@ public class CheckoutCounter : MonoBehaviour, IInteractable, IInteractionPrompt
         if (c == null) return "Checkout\nNo customers";
         if (!c.IsWaitingForCheckout) return "Checkout\nCustomer on the way";
 
-        return $"Checkout - {c.BasketCount} item(s) - {ShopManager.FormatMoney(c.BasketTotal)}\n>Complete sale";
+        string line = $"Checkout - {c.BasketCount} item(s) - {ShopManager.FormatMoney(c.BasketTotal)}";
+
+        // give the player a heads up that this one is not a normal sale
+        ICheckoutInterceptor interceptor = FindInterceptor(c);
+        if (interceptor != null) return line + "\n>" + interceptor.PromptLine;
+
+        return line + "\n>Complete sale";
     }
 
     public void Interact()
     {
         TryServe(Front);
+    }
+
+    // a customer can carry several (the coin bet, haggling). The first one that wants in gets the sale
+    private static ICheckoutInterceptor FindInterceptor(Customer customer)
+    {
+        foreach (ICheckoutInterceptor interceptor in customer.GetComponents<ICheckoutInterceptor>())
+            if (interceptor.WantsToIntercept) return interceptor;
+        return null;
     }
 
     private void OnDrawGizmos()
