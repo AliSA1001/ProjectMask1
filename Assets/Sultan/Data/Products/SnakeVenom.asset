@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: SnakeVenom
   m_EditorClassIdentifier: Assembly-CSharp::ShopProduct
   productName: Snake Venom
+  spokenName: snake venom
   price: 75
-  displayPrefab: {fileID: 2537779178595104184, guid: 62f7cb65adb7c7b419ef78c4a59c0a78, type: 3}
+  displayPrefab: {fileID: 760000000001, guid: 9dc01795e4be547fa23a62da7482c9ca, type: 3}
+  icon: {fileID: 21300000, guid: 8fcf749d49a15c1408af15e796c9e5e2, type: 3}

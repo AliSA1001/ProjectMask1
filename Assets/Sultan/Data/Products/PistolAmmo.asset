@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: PistolAmmo
   m_EditorClassIdentifier: Assembly-CSharp::ShopProduct
   productName: Pistol Ammo
+  spokenName: pistol ammo
   price: 12
-  displayPrefab: {fileID: 4253027212275947889, guid: d1916e7eee9f6de45949cb64d4d06ae9, type: 3}
+  displayPrefab: {fileID: 760000000001, guid: 3e18428c606f5495a0e3a8000714af4c, type: 3}
+  icon: {fileID: 21300000, guid: e55694282912d25469302ceab19137b2, type: 3}

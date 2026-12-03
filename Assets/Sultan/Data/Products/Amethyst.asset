@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: Amethyst
   m_EditorClassIdentifier: Assembly-CSharp::ShopProduct
   productName: Amethyst
+  spokenName: amethysts
   price: 100
-  displayPrefab: {fileID: 551176944874243581, guid: f2fe60cbf1912c544ac680799f69d4f3, type: 3}
+  displayPrefab: {fileID: 760000000001, guid: 43e6109bf1345343ad2b71fb339dfe7b, type: 3}
+  icon: {fileID: 21300000, guid: d202910a1e8f1344c9a749ed63f293eb, type: 3}

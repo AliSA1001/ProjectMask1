@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: KingsMirror
   m_EditorClassIdentifier: Assembly-CSharp::ShopProduct
   productName: King's Mirror
+  spokenName: king's mirror
   price: 500
-  displayPrefab: {fileID: 3056794179921358363, guid: 812e5ed4dba04e346aa31cbb9f7d6d1a, type: 3}
+  displayPrefab: {fileID: 760000000001, guid: ab6aeab3c0c550689d3fbcc3f26ebf31, type: 3}
+  icon: {fileID: 21300000, guid: 5035b9863d7f03c40bc402870848d0f8, type: 3}

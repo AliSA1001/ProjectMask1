@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: Bandages
   m_EditorClassIdentifier: Assembly-CSharp::ShopProduct
   productName: Bandages
+  spokenName: bandages
   price: 3
-  displayPrefab: {fileID: 6813559472104112948, guid: a166dd2eb0c3b294c8c5bb9a4183f3ba, type: 3}
+  displayPrefab: {fileID: 760000000001, guid: 91989002d29056538f67aed573c1bf3f, type: 3}
+  icon: {fileID: 21300000, guid: 2f1680441acf6c9409352064eecf0164, type: 3}
