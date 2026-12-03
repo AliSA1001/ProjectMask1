@@ -1,3 +1,5 @@
+using JetBrains.Annotations;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 public class Pistol : MasterGun
@@ -5,17 +7,16 @@ public class Pistol : MasterGun
    
 
     [Header("Pistol Things")]
-    [SerializeField] protected bool[] ChamberBulletsStates;
+    [SerializeField] protected bool[]  ChamberBulletsStates;
+    [SerializeField] protected int[] ChamberBulletsMaxCapacity;
+    [SerializeField] protected int[] ChamberBulletsCurrentCapacity;
     [SerializeField] protected ReloadEventPistol reloadEventPistol;
   
 
     private void Awake()
     {
         base.Awake();
-        for (int i = 0; i < ChamberBulletsStates.Length; ++i)
-        {
-            ChamberBulletsStates[i] = true;
-        }
+        
     }
 
     protected override void OnEnable()
@@ -24,6 +25,9 @@ public class Pistol : MasterGun
         {
             reloadEventPistol.OnBulletInsert += OnBulletInsert;
         }
+       HandleCapacity();
+       HandleChamberState();
+
 
     }
     protected override void OnDisable()
@@ -33,6 +37,59 @@ public class Pistol : MasterGun
             reloadEventPistol.OnBulletInsert -= OnBulletInsert;
 
         }
+    }
+
+    protected void HandleChamberState()
+    {
+        for (int i = 0; i < ChamberBulletsCurrentCapacity.Length; i++)
+        {
+            ChamberBulletsCurrentCapacity[i] = 0;
+        }
+
+        int currentGunAmmo = gunAmmo;
+        while (currentGunAmmo > 0)
+        {
+            for (int i = 0; i < ChamberBulletsStates.Length; i++)
+            {
+                if (ChamberBulletsCurrentCapacity[i] < ChamberBulletsMaxCapacity[i])
+                {
+                    ChamberBulletsCurrentCapacity[i]++;
+                    currentGunAmmo--;
+                    ChamberBulletsStates[i] = true;
+                }
+            }
+        }
+
+        
+    }
+
+    protected void HandleCapacity()
+    {
+
+        for (int i = 0; i < ChamberBulletsMaxCapacity.Length; i++)
+        {
+            ChamberBulletsMaxCapacity[i] = 0;
+        }
+
+        int currentmaxammo = maxAmmo;
+
+        while (currentmaxammo > 0)
+        {
+            for (int i = 0; i < ChamberBulletsStates.Length; i++)
+            {
+                if (currentmaxammo > 0)
+                {
+
+                    ChamberBulletsMaxCapacity[i]++;
+                    currentmaxammo--;
+
+                }
+            }
+
+        }
+       
+
+       
     }
 
     private void OnBulletInsert(int bulletNumber)
@@ -77,10 +134,18 @@ public class Pistol : MasterGun
 
         for (int i = 0; i < ChamberBulletsStates.Length; ++i)
         {
-            if(ChamberBulletsStates[i] == true)
+            if (ChamberBulletsStates[i] == true  )
             {
-                ChamberBulletsStates[i] = false;
-                return;
+                ChamberBulletsCurrentCapacity[i]--;
+                if (ChamberBulletsCurrentCapacity[i] > 0)
+                {
+                    break;
+                }
+                else
+                {
+                    ChamberBulletsStates[i] = false;
+                    return;
+                }
             }
         }
     }

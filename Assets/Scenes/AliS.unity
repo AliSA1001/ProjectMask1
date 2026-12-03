@@ -19185,6 +19185,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 203838483}
     - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: gunAmmo
+      value: 21
+      objectReference: {fileID: 0}
+    - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: maxAmmo
+      value: 21
+      objectReference: {fileID: 0}
+    - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: Inventory
       value: 
       objectReference: {fileID: 1429724069}
@@ -19204,10 +19212,26 @@ PrefabInstance:
       propertyPath: isOneByOneBulletInsertGun
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: ChamberBulletsCapacity.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: ChamberBulletsMaxCapacity.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: ChamberBulletsCurrentCapacity.Array.size
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 3998989539518240006, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: combineInventoryContainer
       value: 
       objectReference: {fileID: 203838483}
+    - target: {fileID: 6246738630513774290, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7482261660917087215, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: StSlider
       value: 
