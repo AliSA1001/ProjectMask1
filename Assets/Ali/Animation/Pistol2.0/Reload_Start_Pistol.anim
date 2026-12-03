@@ -2164,7 +2164,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: {x: 0.013, y: 0.088, z: -0.0087}
+        value: {x: 0.0133, y: 0.1186, z: -0.1639}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -2174,8 +2174,8 @@ AnimationClip:
       - serializedVersion: 3
         time: 0.6666667
         value: {x: -0.0167, y: -0.0106, z: -0.1521}
-        inSlope: {x: -0.010615376, y: 0, z: -0.036461517}
-        outSlope: {x: -0.010615376, y: 0, z: -0.036461517}
+        inSlope: {x: -0.010615387, y: 0, z: 0}
+        outSlope: {x: -0.010615387, y: 0, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -4767,7 +4767,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: {x: 1, y: 1, z: 1}
+        value: {x: 0, y: 0, z: 0}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -5886,7 +5886,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.013
+        value: 0.0133
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -5896,8 +5896,8 @@ AnimationClip:
       - serializedVersion: 3
         time: 0.6666667
         value: -0.0167
-        inSlope: -0.010615376
-        outSlope: -0.010615376
+        inSlope: -0.010615387
+        outSlope: -0.010615387
         tangentMode: 136
         weightedMode: 0
         inWeight: 0.33333334
@@ -5961,7 +5961,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.088
+        value: 0.1186
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -6036,7 +6036,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: -0.0087
+        value: -0.1639
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -6046,8 +6046,8 @@ AnimationClip:
       - serializedVersion: 3
         time: 0.6666667
         value: -0.1521
-        inSlope: -0.036461517
-        outSlope: -0.036461517
+        inSlope: 0
+        outSlope: 0
         tangentMode: 136
         weightedMode: 0
         inWeight: 0.33333334
@@ -18162,7 +18162,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 1
+        value: 0
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -18318,7 +18318,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 1
+        value: 0
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -18474,7 +18474,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 1
+        value: 0
         inSlope: 0
         outSlope: 0
         tangentMode: 136
@@ -22695,37 +22695,37 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 1.3333334
-    functionName: 
+    functionName: OnBullet_One_Insert_Caller
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 1.8333334
-    functionName: 
+    functionName: OnBullet_One_Insert_Caller
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 0
+    intParameter: 1
     messageOptions: 0
   - time: 2.3
-    functionName: 
+    functionName: OnBullet_One_Insert_Caller
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 0
+    intParameter: 2
     messageOptions: 0
   - time: 2.8166666
-    functionName: 
+    functionName: OnBullet_One_Insert_Caller
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 0
+    intParameter: 3
     messageOptions: 0
   - time: 3.3166666
-    functionName: 
+    functionName: OnBullet_One_Insert_Caller
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 0
+    intParameter: 4
     messageOptions: 0

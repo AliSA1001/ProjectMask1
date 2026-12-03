@@ -2,9 +2,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 public class Pistol : MasterGun
 {
+   
 
     [Header("Pistol Things")]
     [SerializeField] protected bool[] ChamberBulletsStates;
+    [SerializeField] protected ReloadEventPistol reloadEventPistol;
+  
 
     private void Awake()
     {
@@ -14,9 +17,43 @@ public class Pistol : MasterGun
             ChamberBulletsStates[i] = true;
         }
     }
+
+    protected override void OnEnable()
+    {
+       if(reloadEventPistol != null)
+        {
+            reloadEventPistol.OnBulletInsert += OnBulletInsert;
+        }
+
+    }
+    protected override void OnDisable()
+    {
+        if (reloadEventPistol != null)
+        {
+            reloadEventPistol.OnBulletInsert -= OnBulletInsert;
+
+        }
+    }
+
+    private void OnBulletInsert(int bulletNumber)
+    {
+        gunAmmo += Inventory.HandleSendAmmo(ammoTypeNumber, gunAmmo, maxAmmo, isOneByOneBulletInsertGun);
+
+        int nextbullet = bulletNumber + 1;
+        bool isLastBullet = nextbullet >= ChamberBulletsStates.Length;
+        if (isLastBullet || ChamberBulletsStates[nextbullet])
+        {
+            gunAnimator.Play("Reload_End_Pistol");
+            isReloading = false;
+           for (int i = 0;ChamberBulletsStates.Length > i; ++i)
+           {
+               ChamberBulletsStates[i] = true;
+           }
+        }
+    }
+
     protected override void HandleShooting()
     {
-        base.HandleShooting();
         if (attackTrigger && nextFireTime <= Time.time)
         {
 
@@ -27,13 +64,17 @@ public class Pistol : MasterGun
             }
             else
             {
+               
                 HandleChambers();
             }
         }
+        base.HandleShooting();
+       
     }
 
     protected void HandleChambers()
     {
+
         for (int i = 0; i < ChamberBulletsStates.Length; ++i)
         {
             if(ChamberBulletsStates[i] == true)
@@ -60,4 +101,7 @@ public class Pistol : MasterGun
             }
         }
     }
+
+   
+
 }

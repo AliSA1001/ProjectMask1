@@ -21,6 +21,7 @@ public class MasterGun : MonoBehaviour
     [SerializeField] protected float bulletSpeed = 50f;
     [SerializeField] protected int gunAmmo = 999;
     [SerializeField] protected int maxAmmo = 80;
+    [SerializeField] protected bool isOneByOneBulletInsertGun = false;
 
     [Header("HipFire")]//HipFire
     [SerializeField] private float UnAimDownSightSpeed;
@@ -131,7 +132,7 @@ public class MasterGun : MonoBehaviour
 
        // text_Ammo.text = gunAmmo.ToString();
     }
-    private void OnEnable()
+    protected virtual void OnEnable()
     {
         if(reloadEvent != null)
         reloadEvent.OnReload += OnReload;
@@ -144,7 +145,7 @@ public class MasterGun : MonoBehaviour
 
 
     }
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
         if (reloadEvent != null)
             reloadEvent.OnReload -= OnReload;
@@ -154,24 +155,24 @@ public class MasterGun : MonoBehaviour
 
     }
 
-    private void OnMagAdd()// for sounds
+    protected virtual void OnMagAdd()// for sounds
     {
         gunAudioSource.PlayOneShot(magAdded);
     }
 
-    private void OnMagRemove() //for sounds
+    protected virtual void OnMagRemove() //for sounds
     {
         gunAudioSource.PlayOneShot(magRemove);
     }
 
-    public void NewAmmoAmount(int amount)
+    public virtual void NewAmmoAmount(int amount)
     {
         gunAmmo = amount;
     }
-   private void OnReload()
+    protected virtual void OnReload() // here we send ammo to the inventory
     {
-        gunAmmo += Inventory.HandleSendAmmo(ammoTypeNumber, gunAmmo, maxAmmo);
-        isReloading = false ;
+        gunAmmo += Inventory.HandleSendAmmo(ammoTypeNumber, gunAmmo, maxAmmo , isOneByOneBulletInsertGun);
+        isReloading = false ; 
         gunAnimator.SetBool("IsReloding", isReloading);
 
     }

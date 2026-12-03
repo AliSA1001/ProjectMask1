@@ -1,16 +1,23 @@
+using System;
 using UnityEngine;
 
 public class ReloadEventPistol : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+
+    public event Action OnReload;
+
+    public event Action<int> OnBulletInsert;
+   
+
+    
+
+    private void OnEndReload()
     {
-        
+        OnReload?.Invoke();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void  OnBullet_One_Insert_Caller(int bulletNumber)
     {
-        
+        OnBulletInsert?.Invoke(bulletNumber);
     }
 }
