@@ -8,6 +8,7 @@ using UnityEngine.UI;
 // and keep it first in the list so the HUD text stays above it.
 // it builds a full screen Image per profile by itself and makes its own global Volume for the post fx,
 // so there is nothing to wire up here, only the AmbienceZone boxes out in the scene.
+[AddComponentMenu("Shop/Ambience/Screen Ambience")]
 public class ScreenAmbience : MonoBehaviour
 {
     public static ScreenAmbience instance;

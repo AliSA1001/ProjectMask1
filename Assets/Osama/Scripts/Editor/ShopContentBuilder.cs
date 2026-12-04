@@ -901,9 +901,11 @@ public static class ShopContentBuilder
         Box(book, "Spine", new Vector3(0f, 0.022f, 0f), new Vector3(0.03f, 0.04f, 0.44f), leather);
         Box(book, "Ribbon", new Vector3(0.05f, 0.046f, -0.06f), new Vector3(0.018f, 0.004f, 0.36f), m.velvet);
 
+        // bigger than the book and a trigger (nothing bumps into it): looking anywhere at the desk top opens it
         BoxCollider hit = book.AddComponent<BoxCollider>();
-        hit.center = new Vector3(0f, 0.05f, 0f);
-        hit.size = new Vector3(0.7f, 0.12f, 0.5f);
+        hit.isTrigger = true;
+        hit.center = new Vector3(0f, 0.15f, 0f);
+        hit.size = new Vector3(1f, 0.4f, 0.75f);
         book.AddComponent<LedgerBook>();
 
         SavePrefab(book, LedgerBookPrefabPath);

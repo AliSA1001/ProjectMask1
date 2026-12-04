@@ -259,16 +259,23 @@ public static class ShopTestSceneBuilder
             GameObject modelled = MinigameBuilder.ItemPrefab(safe);
             if (modelled != null) prefab = modelled;
 
-            ProductSO so = LoadOrCreate<ProductSO>(ProductsDir + "/" + safe + ".asset");
-            so.productName = def.name;
-            so.category = def.category;
-            so.rarity = ShopContentBuilder.Rarity(def.tier);
-            so.basePrice = def.basePrice;
-            so.displayPrefab = prefab;
-            // which maker's stamp the appraisal desk expects, and how often the night brings a forgery
-            so.hallmark = MinigameBuilder.Hallmark(def.tier >= 3 ? "Crown" : def.category == ProductCategory.Medicine ? "Serpent" : "Sun");
-            so.fakeChance = def.tier >= 3 ? 0.4f : def.tier >= 1 ? 0.25f : 0.1f;
-            ShopWorldBuilder.SoundOf(so);
+            // the numbers are only written when the file is new. After that whatever someone typed in the
+            // inspector stays, a rebuild only fills what is empty (and swaps our grey placeholder for the real model)
+            ProductSO so = ShopContentBuilder.LoadOrCreate<ProductSO>(ProductsDir + "/" + safe + ".asset", out bool created);
+            if (created)
+            {
+                so.productName = def.name;
+                so.category = def.category;
+                so.basePrice = def.basePrice;
+                so.fakeChance = def.tier >= 3 ? 0.4f : def.tier >= 1 ? 0.25f : 0.1f;
+                ShopWorldBuilder.SoundOf(so);
+            }
+            if (so.rarity == null) so.rarity = ShopContentBuilder.Rarity(def.tier);
+            if (so.displayPrefab == null || AssetDatabase.GetAssetPath(so.displayPrefab).StartsWith(ProductPrefabDir + "/"))
+                so.displayPrefab = prefab;
+            // which maker's stamp the appraisal desk expects
+            if (so.hallmark == null)
+                so.hallmark = MinigameBuilder.Hallmark(def.tier >= 3 ? "Crown" : def.category == ProductCategory.Medicine ? "Serpent" : "Sun");
             EditorUtility.SetDirty(so);
             list.Add(so);
         }
@@ -286,21 +293,26 @@ public static class ShopTestSceneBuilder
 
     private static ShopSettingsSO BuildSettings()
     {
-        ShopSettingsSO s = LoadOrCreate<ShopSettingsSO>(DataDir + "/ShopSettings.asset");
-        s.currencySymbol = "$";
-        s.startingMoney = 50; // enough to sit down at the cup table right away
+        ShopSettingsSO s = ShopContentBuilder.LoadOrCreate<ShopSettingsSO>(DataDir + "/ShopSettings.asset", out bool created);
+        if (created)
+        {
+            s.currencySymbol = "$";
+            s.startingMoney = 50; // enough to sit down at the cup table right away
+        }
         // the price multipliers live on the Rarity and Condition assets now, these are only the fallbacks
-        s.defaultRarity = ShopContentBuilder.Rarity(0);
-        s.defaultCondition = ShopContentBuilder.Condition(2);
-        s.appraisal = MinigameBuilder.AppraisalSettings;
-        s.itemSounds = ShopWorldBuilder.ItemSounds;
+        if (s.defaultRarity == null) s.defaultRarity = ShopContentBuilder.Rarity(0);
+        if (s.defaultCondition == null) s.defaultCondition = ShopContentBuilder.Condition(2);
+        if (s.appraisal == null) s.appraisal = MinigameBuilder.AppraisalSettings;
+        if (s.itemSounds == null) s.itemSounds = ShopWorldBuilder.ItemSounds;
         EditorUtility.SetDirty(s);
         return s;
     }
 
     private static DaySettingsSO BuildDaySettings()
     {
-        DaySettingsSO s = LoadOrCreate<DaySettingsSO>(DataDir + "/DaySettings.asset");
+        DaySettingsSO s = ShopContentBuilder.LoadOrCreate<DaySettingsSO>(DataDir + "/DaySettings.asset", out bool created);
+        if (!created) return s; // someone may have tuned the day already, leave it
+
         s.realSecondsPerHour = 30f; // quick days for testing, a full day is 12 real minutes
         s.startDay = 1;
         s.startHour = 8f;
@@ -321,69 +333,79 @@ public static class ShopTestSceneBuilder
     private static List<CustomerTypeSO> BuildCustomerTypes(List<ProductSO> products)
     {
         List<CustomerTypeSO> list = new List<CustomerTypeSO>();
+        // same rule as the products: numbers only go in when the file is new, later rebuilds leave them alone
 
-        CustomerTypeSO villager = LoadOrCreate<CustomerTypeSO>(CustomersDir + "/Villager.asset");
-        villager.displayName = "Villager";
-        villager.isSpecial = false;
-        villager.spawnWeight = 3f;
-        villager.moveSpeed = 2.5f;
-        villager.minItems = 1;
-        villager.maxItems = 2;
-        villager.pickDelay = 1f;
-        villager.patience = 60f;
-        villager.wantedProducts = new ProductSO[0];
-        villager.bodyColor = new Color(0.45f, 0.45f, 0.50f);
-        villager.maskColor = new Color(0.90f, 0.90f, 0.85f);
-        villager.haggleChance = 0.45f;
-        villager.maxPay = new Vector2(0.95f, 1.25f);
-        villager.hagglePatienceBonus = 0;
-        villager.lightFootsteps = true;
-        villager.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_Villager");
-        villager.voicePitch = 1.06f;
+        CustomerTypeSO villager = ShopContentBuilder.LoadOrCreate<CustomerTypeSO>(CustomersDir + "/Villager.asset", out bool villagerNew);
+        if (villagerNew)
+        {
+            villager.displayName = "Villager";
+            villager.isSpecial = false;
+            villager.spawnWeight = 3f;
+            villager.moveSpeed = 2.5f;
+            villager.minItems = 1;
+            villager.maxItems = 2;
+            villager.pickDelay = 1f;
+            villager.patience = 60f;
+            villager.wantedProducts = new ProductSO[0];
+            villager.bodyColor = new Color(0.45f, 0.45f, 0.50f);
+            villager.maskColor = new Color(0.90f, 0.90f, 0.85f);
+            villager.haggleChance = 0.45f;
+            villager.maxPay = new Vector2(0.95f, 1.25f);
+            villager.hagglePatienceBonus = 0;
+            villager.lightFootsteps = true;
+            villager.voicePitch = 1.06f;
+        }
+        if (villager.visualPrefab == null) villager.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_Villager");
         EditorUtility.SetDirty(villager);
         list.Add(villager);
 
-        CustomerTypeSO stranger = LoadOrCreate<CustomerTypeSO>(CustomersDir + "/MaskedStranger.asset");
-        stranger.displayName = "Masked Stranger";
-        stranger.isSpecial = false;
-        stranger.spawnWeight = 1.5f;
-        stranger.moveSpeed = 3.2f;
-        stranger.minItems = 1;
-        stranger.maxItems = 3;
-        stranger.pickDelay = 0.6f;
-        stranger.patience = 40f;
-        stranger.wantedProducts = new ProductSO[0];
-        stranger.bodyColor = new Color(0.15f, 0.15f, 0.18f);
-        stranger.maskColor = new Color(0.60f, 0.10f, 0.10f);
-        stranger.haggleChance = 0.7f;
-        stranger.maxPay = new Vector2(0.85f, 1.45f);
-        stranger.hagglePatienceBonus = -1;
-        stranger.lightFootsteps = false;
-        stranger.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_Stranger");
-        stranger.voicePitch = 0.9f;
+        CustomerTypeSO stranger = ShopContentBuilder.LoadOrCreate<CustomerTypeSO>(CustomersDir + "/MaskedStranger.asset", out bool strangerNew);
+        if (strangerNew)
+        {
+            stranger.displayName = "Masked Stranger";
+            stranger.isSpecial = false;
+            stranger.spawnWeight = 1.5f;
+            stranger.moveSpeed = 3.2f;
+            stranger.minItems = 1;
+            stranger.maxItems = 3;
+            stranger.pickDelay = 0.6f;
+            stranger.patience = 40f;
+            stranger.wantedProducts = new ProductSO[0];
+            stranger.bodyColor = new Color(0.15f, 0.15f, 0.18f);
+            stranger.maskColor = new Color(0.60f, 0.10f, 0.10f);
+            stranger.haggleChance = 0.7f;
+            stranger.maxPay = new Vector2(0.85f, 1.45f);
+            stranger.hagglePatienceBonus = -1;
+            stranger.lightFootsteps = false;
+            stranger.voicePitch = 0.9f;
+        }
+        if (stranger.visualPrefab == null) stranger.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_Stranger");
         EditorUtility.SetDirty(stranger);
         list.Add(stranger);
 
         // the old man from the GDD, only comes for the mirror
-        CustomerTypeSO oldMan = LoadOrCreate<CustomerTypeSO>(CustomersDir + "/OldMan.asset");
+        CustomerTypeSO oldMan = ShopContentBuilder.LoadOrCreate<CustomerTypeSO>(CustomersDir + "/OldMan.asset", out bool oldManNew);
         ProductSO mirror = products.Find(p => p.productName == "King's Mirror");
-        oldMan.displayName = "Old Man";
-        oldMan.isSpecial = true;
-        oldMan.spawnWeight = 0.7f;
-        oldMan.moveSpeed = 1.6f;
-        oldMan.minItems = 1;
-        oldMan.maxItems = 1;
-        oldMan.pickDelay = 2f;
-        oldMan.patience = 120f;
-        oldMan.wantedProducts = mirror != null ? new[] { mirror } : new ProductSO[0];
-        oldMan.bodyColor = new Color(0.35f, 0.30f, 0.25f);
-        oldMan.maskColor = new Color(0.80f, 0.70f, 0.50f);
-        oldMan.haggleChance = 0.3f;
-        oldMan.maxPay = new Vector2(1.1f, 1.6f);
-        oldMan.hagglePatienceBonus = 2;
-        oldMan.lightFootsteps = false;
-        oldMan.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_OldMan");
-        oldMan.voicePitch = 0.84f;
+        if (oldManNew)
+        {
+            oldMan.displayName = "Old Man";
+            oldMan.isSpecial = true;
+            oldMan.spawnWeight = 0.7f;
+            oldMan.moveSpeed = 1.6f;
+            oldMan.minItems = 1;
+            oldMan.maxItems = 1;
+            oldMan.pickDelay = 2f;
+            oldMan.patience = 120f;
+            oldMan.wantedProducts = mirror != null ? new[] { mirror } : new ProductSO[0];
+            oldMan.bodyColor = new Color(0.35f, 0.30f, 0.25f);
+            oldMan.maskColor = new Color(0.80f, 0.70f, 0.50f);
+            oldMan.haggleChance = 0.3f;
+            oldMan.maxPay = new Vector2(1.1f, 1.6f);
+            oldMan.hagglePatienceBonus = 2;
+            oldMan.lightFootsteps = false;
+            oldMan.voicePitch = 0.84f;
+        }
+        if (oldMan.visualPrefab == null) oldMan.visualPrefab = ShopWorldBuilder.CustomerModel("Customer_OldMan");
         EditorUtility.SetDirty(oldMan);
         list.Add(oldMan);
 
@@ -841,8 +863,8 @@ public static class ShopTestSceneBuilder
         return prefab;
     }
 
-    // PlayerInteraction + PlayerCarry, and the Interact action moved off Movement.OnInteract
-    // (that one fires every frame while the key is held) onto PlayerInteraction.OnInteract
+    // PlayerInteraction + PlayerCarry, and the Interact action moved off Ali's handler (Movement.OnInteract in his
+    // older player, InteractWithOther.OnInteract in the newer one) onto PlayerInteraction.OnInteract
     private static void AddShopComponents(GameObject player)
     {
         Movement movement = player.GetComponent<Movement>();
@@ -862,6 +884,7 @@ public static class ShopTestSceneBuilder
         ShopWorldBuilder.DressPlayer(player);
 
         RemoveGun(player);
+        SwitchOffAliHud(player);
 
         foreach (PlayerInput input in player.GetComponentsInChildren<PlayerInput>(true))
         {
@@ -901,6 +924,20 @@ public static class ShopTestSceneBuilder
                 rig = rig.parent;
 
             Object.DestroyImmediate(rig.gameObject);
+        }
+    }
+
+    // Ali's health and stamina bars fill sliders on the HUD canvas of his own scene, which is not copied along,
+    // so on our copy they would throw every frame. Health goes, stamina only switches off (Movement listens to it).
+    // Found by name so this compiles with or without his scripts
+    private static void SwitchOffAliHud(GameObject player)
+    {
+        foreach (MonoBehaviour behaviour in player.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (behaviour == null) continue;
+            string type = behaviour.GetType().Name;
+            if (type == "HPBar") Object.DestroyImmediate(behaviour);
+            else if (type == "STBar") behaviour.enabled = false;
         }
     }
 
@@ -1702,16 +1739,6 @@ public static class ShopTestSceneBuilder
         return prefab;
     }
 
-    private static T LoadOrCreate<T>(string path) where T : ScriptableObject
-    {
-        T asset = AssetDatabase.LoadAssetAtPath<T>(path);
-        if (asset == null)
-        {
-            asset = ScriptableObject.CreateInstance<T>();
-            AssetDatabase.CreateAsset(asset, path);
-        }
-        return asset;
-    }
 
     private static void EnsureFolder(string path)
     {

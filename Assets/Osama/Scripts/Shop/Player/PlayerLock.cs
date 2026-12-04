@@ -43,15 +43,14 @@ public class PlayerLock
             touchedCursor = true;
         }
 
+        // input off first, so whatever key was held down stops counting. Every PlayerInput in the scene, not
+        // just the player's: Ali's guns, knife and inventory each have their own (1-6, I, R, mouse)
+        foreach (PlayerInput input in PlayerInput.all.ToArray()) Add(input);
+
         Movement player = Movement.instance;
         if (player == null) return;
 
         Transform root = player.transform;
-        PlayerInput input = root.GetComponentInParent<PlayerInput>();
-        if (input == null) input = root.GetComponentInChildren<PlayerInput>(true);
-
-        // input off first, so whatever key was held down stops counting
-        Add(input);
         Add(player);
         foreach (PlayerCarry carry in root.GetComponentsInChildren<PlayerCarry>(true)) Add(carry);
         foreach (MonoBehaviour behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))

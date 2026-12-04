@@ -4,11 +4,16 @@ using UnityEngine;
 
 // the "this is only a test" line that flashes in the player's face when the scene starts.
 // It repeats a few times and gets a bit bigger every time. When the real game is ready, delete the object
+[AddComponentMenu("Shop/UI/Test Notice UI")]
 public class TestNoticeUI : MonoBehaviour
 {
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("Text that flashes the message. Found automatically in the children if empty")]
     [SerializeField] private TMP_Text text;
+    [Header("Message")]
+    [Tooltip("The line that flashes on screen")]
     [SerializeField, TextArea] private string message = "This is only a test";
-    [Tooltip("Arabic and other right to left text")]
+    [Tooltip("Tick for Arabic or other right to left text: the letters get joined up and the line runs right to left")]
     [SerializeField] private bool rightToLeft = true;
 
     [Header("When")]
@@ -18,15 +23,21 @@ public class TestNoticeUI : MonoBehaviour
     [SerializeField] private bool onlyOnce = true;
 
     [Header("Timing")]
-    [SerializeField] private float startDelay = 0.4f;
+    [Tooltip("Seconds to wait before the first flash")]
+    [SerializeField, Min(0f)] private float startDelay = 0.4f;
+    [Tooltip("How many times the line flashes")]
     [SerializeField, Min(1)] private int repeats = 4;
-    [SerializeField] private float onTime = 0.8f;
-    [SerializeField] private float offTime = 0.22f;
+    [Tooltip("Seconds the line stays on screen on each flash")]
+    [SerializeField, Min(0f)] private float onTime = 0.8f;
+    [Tooltip("Seconds the line is hidden between two flashes")]
+    [SerializeField, Min(0f)] private float offTime = 0.22f;
 
     [Header("Look")]
+    [Tooltip("Colour of the text")]
     [SerializeField] private Color color = new Color(0.9f, 0.12f, 0.12f);
-    [SerializeField] private float startSize = 46f;
-    [Tooltip("How much bigger it gets on every repeat")]
+    [Tooltip("Font size of the first flash")]
+    [SerializeField, Min(1f)] private float startSize = 46f;
+    [Tooltip("How much bigger the font gets on every repeat, in font size points")]
     [SerializeField] private float sizeStep = 16f;
 
     private void Start()

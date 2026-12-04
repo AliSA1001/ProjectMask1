@@ -4,11 +4,15 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "ShopSettings", menuName = "Shop/Shop Settings")]
 public class ShopSettingsSO : ScriptableObject
 {
+    [Tooltip("written in front of every price and amount of money, $ -> $25")]
     public string currencySymbol = "$";
+    [Tooltip("coins the player has when the game starts")]
     [Min(0)] public int startingMoney = 0;
 
     [Header("Used when a product or an item has nothing set")]
+    [Tooltip("rarity for any product with no Rarity of its own")]
     public RaritySO defaultRarity;
+    [Tooltip("condition for any item that has none set, for example loot from a Loot Table with no conditions listed")]
     public ConditionSO defaultCondition;
 
     [Header("Appraisal desk")]

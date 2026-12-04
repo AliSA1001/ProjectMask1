@@ -1,12 +1,14 @@
 using UnityEngine;
 
-// the bench, the appraisal desk and the lockbox all work the same way: freeze the player,
-// look through the station's own camera, give everything back when done. This is that part
+// the bench, the appraisal desk and the lockbox all work the same way: freeze the player, glide the view over
+// to the station's own camera, glide back and give everything back when done. This is that part
 public class StationView
 {
     private readonly PlayerLock playerLock = new PlayerLock();
     private Camera playerCamera;
     private Camera stationCamera;
+    private string stationTag;
+    private CameraGlide glide;
     private Vector3 homePosition;
     private Quaternion homeRotation;
 
@@ -35,8 +37,25 @@ public class StationView
         homeRotation = stationCamera.transform.localRotation;
 
         ViewCamera.MatchLook(stationCamera, playerCamera);
-        if (playerCamera != null && playerCamera != stationCamera) playerCamera.enabled = false;
-        stationCamera.enabled = true;
+        // while it draws the screen it is the main camera, for scripts that ask Camera.main (Ali's inventory does every frame)
+        stationTag = stationCamera.tag;
+        stationCamera.tag = "MainCamera";
+
+        if (playerCamera == null || playerCamera == stationCamera)
+        {
+            stationCamera.enabled = true;
+            return;
+        }
+
+        // glide over from the player's eyes, the station's camera takes the screen when it lands
+        Camera arriving = stationCamera;
+        arriving.enabled = false;
+        glide = CameraGlide.Fly(playerCamera, arriving.transform, arriving.fieldOfView, () =>
+        {
+            glide = null;
+            if (arriving != null && IsActive) arriving.enabled = true;
+        });
+        playerCamera.enabled = false;
     }
 
     public void Exit()
@@ -45,20 +64,38 @@ public class StationView
         IsActive = false;
         OpenCount = Mathf.Max(0, OpenCount - 1);
 
+        // glide back to the player's eyes, the player stays locked until it lands
+        Camera back = playerCamera;
+        bool gliding = back != null && stationCamera != null && back != stationCamera;
+        if (gliding)
+        {
+            if (glide != null) glide.FlyTo(back.transform, back.fieldOfView, Home); // left while still flying in: turn around
+            else glide = CameraGlide.Fly(stationCamera, back.transform, back.fieldOfView, Home);
+        }
+
         if (stationCamera != null)
         {
             stationCamera.enabled = false;
+            stationCamera.tag = stationTag;
             stationCamera.transform.localPosition = homePosition;
             stationCamera.transform.localRotation = homeRotation;
         }
-        if (playerCamera != null) playerCamera.enabled = true;
         stationCamera = null;
-        playerCamera = null;
 
+        if (!gliding) Home();
+    }
+
+    // the screen and the controls go back to the player
+    private void Home()
+    {
+        glide = null;
+        if (playerCamera != null) playerCamera.enabled = true;
+        playerCamera = null;
         playerLock.Release();
     }
 
-    private static Camera FindPlayerCamera()
+    // the camera the player sees the world through (not the arms overlay). The ledger glides from it too
+    public static Camera FindPlayerCamera()
     {
         if (Movement.instance != null)
         {

@@ -4,11 +4,12 @@ using UnityEngine;
 // marks the inside of the shop: one box per room. Other systems ask ShopInterior.Contains(point) to know if the
 // player is indoors (the light dims to indoor levels, the birds outside get muffled). Put it on the building,
 // the boxes are in the building's local space
+[AddComponentMenu("Shop/Atmosphere/Shop Interior")]
 public class ShopInterior : MonoBehaviour
 {
     private static readonly List<ShopInterior> all = new List<ShopInterior>();
 
-    [Tooltip("centre and size of every room, local to this object")]
+    [Tooltip("centre and size of every room, local to this object, in metres. Select the object to see the boxes")]
     [SerializeField] private Bounds[] rooms = { new Bounds(new Vector3(0f, 1.5f, 0f), new Vector3(10f, 3f, 10f)) };
 
     public IReadOnlyList<Bounds> Rooms => rooms;

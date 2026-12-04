@@ -4,12 +4,17 @@ using UnityEngine;
 
 // central place for money, open/closed and "where can a customer find something to buy".
 // Shelves register themselves (Shelf.All) so the only thing to wire here is the settings asset
+// put one in the scene
+[AddComponentMenu("Shop/Core/Shop Manager")]
+[DisallowMultipleComponent]
 public class ShopManager : MonoBehaviour
 {
     public static ShopManager instance { get; private set; }
 
+    [Header("Setup")]
+    [Tooltip("Shop settings asset: starting money, currency symbol and how sell prices are worked out. Uses built-in defaults if empty.")]
     [SerializeField] private ShopSettingsSO settings;
-    [Tooltip("Found automatically if empty")]
+    [Tooltip("The counter where customers pay. Found automatically if empty")]
     [SerializeField] private CheckoutCounter checkout;
     [Tooltip("Used when there is no DayManager in the scene")]
     [SerializeField] private bool openAtStart = true;

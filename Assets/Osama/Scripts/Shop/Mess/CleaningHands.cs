@@ -4,17 +4,23 @@ using UnityEngine;
 // calls Work every frame and the tool follows the spot he is looking at: the broom's bristles sweep left and
 // right over it with the handle leaning back towards his hands, the rag rubs small circles on it.
 // also plays the loop sound of the job (brush strokes, a squeaky rag)
+[AddComponentMenu("Shop/Mess/Cleaning Hands")]
 public class CleaningHands : MonoBehaviour
 {
     private static CleaningHands instance;
 
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("Broom model shown while sweeping floor dirt. No broom shows if empty")]
     [SerializeField] private GameObject broomModel;
+    [Tooltip("Rag model shown while wiping windows, cobwebs and the like. No rag shows if empty")]
     [SerializeField] private GameObject ragModel;
-    [Tooltip("sweeps per second, one sweep = left and back again")]
-    [SerializeField] private float strokesPerSecond = 1.4f;
-    [Tooltip("how far the bristles travel to each side")]
-    [SerializeField] private float sweepWidth = 0.2f;
-    [Tooltip("where the hands hold the broom, from the camera: right, down, forward")]
+
+    [Header("Tuning")]
+    [Tooltip("sweeps per second, one sweep = left and back again. The rag circles at the same speed")]
+    [SerializeField, Min(0f)] private float strokesPerSecond = 1.4f;
+    [Tooltip("how far the bristles travel to each side, in metres")]
+    [SerializeField, Min(0f)] private float sweepWidth = 0.2f;
+    [Tooltip("where the hands hold the broom, from the camera, in metres: x = right, y = up (negative = down), z = forward")]
     [SerializeField] private Vector3 handsOffset = new Vector3(0.18f, -0.42f, 0.3f);
 
     private Camera cam;

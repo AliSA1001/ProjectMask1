@@ -29,7 +29,7 @@ or the price tags / HUD stay invisible.
 | `Appraisal/*` | appraisal desk: find hallmarks under a lens, call genuine or fake (`ShopItem.fake` / `appraisal`) |
 | `Haggle/*` | haggling at the till (`HaggleOffer` on the customer, `HaggleGame` on the screens canvas) |
 | `Lockpick/*` | locked strongboxes: pick by sound and feel, loot from a `LootTableSO` |
-| `Stations/*` | shared bits: `StationView` (camera swap + player lock, HUD steps aside), `ViewCamera` (the camera on screen, copies the player's look), `StationAudio`, `MinigameScreen` |
+| `Stations/*` | shared bits: `StationView` (camera swap + player lock, HUD steps aside), `CameraGlide` (the smooth move from the player's eyes to a station or the ledger and back), `ViewCamera` (the camera on screen, copies the player's look), `StationAudio`, `MinigameScreen` |
 | `World/CheckoutCounter` | the queue and the actual sale |
 | `Customers/Customer` | state machine: enter -> shelf -> take -> checkout -> leave |
 | `Customers/ICustomerMover` + `NavMeshCustomerMover` | movement, Customer only talks to the interface |
@@ -38,8 +38,12 @@ or the price tags / HUD stay invisible.
 
 ## Wiring in a real scene
 
+Quickest is copying the ready objects out of ShopTest. Step by step in Arabic, plus "which asset do I change for X"
+and the hooks for Ali: `Assets/Osama/Docs/START_HERE_AR.md`. From scratch it's this:
+
 - Player: add `PlayerInteraction` + `PlayerCarry` next to `Movement`, and in `PlayerInput` point the
-  Interact action at `PlayerInteraction.OnInteract` instead of `Movement.OnInteract`.
+  Interact action at `PlayerInteraction.OnInteract` instead of Ali's (`Movement.OnInteract` in his older player,
+  `InteractWithOther.OnInteract` in the newer one). Both on E = everything gets used twice.
 - One `ShopManager` with the settings asset, one `CheckoutCounter` with queue points, shelves anywhere
   (they register themselves), a `CustomerSpawner` with spawn/entrance points, baked NavMesh.
 - Price = `basePrice * rarity * condition * (1 + cleaned share * cleanBonus) * appraisal stamp`, see `ShopSettingsSO.GetSellPrice`.

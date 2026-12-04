@@ -7,16 +7,25 @@ using UnityEngine.InputSystem;
 // swing the pick with the mouse and listen, the pins click faster and higher near the sweet spot.
 // hold left mouse (or space) to turn: at the sweet spot the pin sets, anywhere else the lock binds,
 // the pick strains and finally snaps. Set every pin and the box opens and spills its loot
+[AddComponentMenu("Shop/Minigames/Lockbox")]
 public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
 {
+    [Header("Setup")]
+    [Tooltip("Which kind of box this is: its name, how many pins, how hard the lock is and the loot inside. Can't be picked if empty")]
     [SerializeField] private LockboxSO box;
+    [Tooltip("Shared lock picking settings: mouse feel, sounds, the pick models and how many picks the player starts with. Can't be picked if empty")]
     [SerializeField] private LockpickSettingsSO settings;
 
-    [Header("Parts of the model")]
+    [Header("Parts of the model (set up by the Tools > Shop builders)")]
+    [Tooltip("The lid. Swings open on its local X axis (the hinge) when the lock opens")]
     [SerializeField] private Transform lid;
+    [Tooltip("The padlock. Hidden once the lock opens")]
     [SerializeField] private Transform padlock;
+    [Tooltip("The padlock's shackle (the U bar). Pops up when the last pin sets")]
     [SerializeField] private Transform shackle;
+    [Tooltip("Where the pick and the tension wrench go in. The camera aims at it")]
     [SerializeField] private Transform keyhole;
+    [Tooltip("The box's own camera, off until the player starts picking")]
     [SerializeField] private Camera viewCamera;
     [Tooltip("where loot lands. Empty = in front of the box")]
     [SerializeField] private Transform lootPoint;
@@ -25,7 +34,8 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
     [Tooltip("the lantern the player holds up to the lock while picking. Made at runtime when empty: the boxes "
              + "sit outside, and at night (or with the lock turned from the sun) the padlock is too dark to see")]
     [SerializeField] private Light lantern;
-    [SerializeField] private float lanternIntensity = 1.6f;
+    [Tooltip("Brightness of the lantern while picking. It flickers a little around this, like a flame")]
+    [SerializeField, Min(0f)] private float lanternIntensity = 1.6f;
     private bool madeLantern;
 
     private readonly StationView view = new StationView();

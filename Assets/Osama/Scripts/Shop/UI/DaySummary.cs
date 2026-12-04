@@ -4,15 +4,23 @@ using UnityEngine;
 
 // the day's books: keeps count while the shop is open (sales, takings, the best sale, who left unhappy, what the
 // bench and the desk did) and lays a paper card on the screen when the shop closes for the night
+[AddComponentMenu("Shop/UI/Day Summary")]
 public class DaySummary : MonoBehaviour
 {
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("Canvas group of the paper card. Faded in when the shop closes, faded out while a station is open")]
     [SerializeField] private CanvasGroup card;
+    [Tooltip("Text for the \"DAY 3 · CLOSING THE BOOKS\" heading")]
     [SerializeField] private TMP_Text title;
+    [Tooltip("Text for the list of the day's numbers (customers, takings, best sale...)")]
     [SerializeField] private TMP_Text body;
+    [Tooltip("Text for the \"The shop opens again at 8:00\" line")]
     [SerializeField] private TMP_Text footer;
+    [Tooltip("Sound played when the card comes up. Optional")]
     [SerializeField] private AudioClip openSound;
+    [Header("Timing")]
     [Tooltip("seconds the card stays before it fades")]
-    [SerializeField] private float showFor = 14f;
+    [SerializeField, Min(0f)] private float showFor = 14f;
 
     private bool counting;
     private int customers, items, takings, unhappy, cleaned, certified, caught, wrongCalls;

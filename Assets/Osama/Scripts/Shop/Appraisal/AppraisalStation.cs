@@ -8,16 +8,23 @@ using UnityEngine.Rendering;
 // compare the maker's stamp with the reference card, then call it GENUINE or FAKE.
 // right call on a real piece = Certified (sells for more). Right call on a forgery = a bounty now.
 // wrong call = Doubtful (sells for less)
+[AddComponentMenu("Shop/Minigames/Appraisal Station")]
 public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 {
+    [Header("Setup")]
+    [Tooltip("The appraisal settings asset: the marks, the lens zoom, what a verdict does to the price, and the sounds. The desk does nothing if empty")]
     [SerializeField] private AppraisalSettingsSO settings;
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("Where the item sits on the velvet. Empty = this object")]
     [SerializeField] private Transform itemPoint;
+    [Tooltip("The desk's own camera, off until the player starts inspecting")]
     [SerializeField] private Camera viewCamera;
     [Tooltip("renders the zoomed view inside the lens. Made at runtime when empty")]
     [SerializeField] private Camera lensCamera;
     [Tooltip("empty = the AppraisalUI in the scene")]
     [SerializeField] private AppraisalUI ui;
-    [Tooltip("the item turns slowly so marks on the sides come into view")]
+    [Header("Tuning")]
+    [Tooltip("Degrees per second the item turns while inspecting, so marks on the sides come into view. 0 = it stands still, negative turns the other way")]
     [SerializeField] private float idleSpin = 0f;
 
     private class Mark

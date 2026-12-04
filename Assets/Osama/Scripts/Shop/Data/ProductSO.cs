@@ -10,14 +10,19 @@ public enum ProductCategory
     Relic
 }
 
-[CreateAssetMenu(fileName = "Product", menuName = "Shop/Product")]
+// one asset per product the shop can sell
+[CreateAssetMenu(fileName = "Product", menuName = "Shop/Items/Product")]
 public class ProductSO : ScriptableObject
 {
+    [Tooltip("name shown in prompts, menus and on the screens of the minigames. Empty = the asset's file name")]
     public string productName;
+    [Tooltip("what kind of thing it is. Only a label for now, nothing in the game reads it yet")]
     public ProductCategory category;
     [Tooltip("drag in Common, Uncommon, Rare, Epic or Legendary from Data/Rarities. Empty counts as the default in ShopSettings")]
     public RaritySO rarity;
+    [Tooltip("price in coins before the rarity, condition, cleaning and appraisal multipliers")]
     [Min(0)] public int basePrice = 10;
+    [Tooltip("small picture of it, shown in the thought bubble of a customer who came in for it")]
     public Sprite icon;
 
     [Tooltip("Visual only. Gets spawned on the ground, on the shelf and in the customer's hand")]

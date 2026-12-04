@@ -2,26 +2,38 @@ using UnityEngine;
 
 // how the world is lit through the day: sun and moon colour and strength, the ambient light, fog, the sky and the
 // stars. Colours are gradients over the 24 hours (left = midnight, middle = noon), strengths are curves keyed
-// by the hour (0..24). Assets > Create > Shop > World Lighting
-[CreateAssetMenu(fileName = "WorldLighting", menuName = "Shop/World Lighting")]
+// by the hour (0..24). Assets > Create > Shop > Shop World > World Lighting
+[CreateAssetMenu(fileName = "WorldLighting", menuName = "Shop/Shop World/World Lighting")]
 public class WorldLightingSO : ScriptableObject
 {
     [Header("Sun and moon")]
+    [Tooltip("hour the sun comes up (0..24). From sunrise to sunset the one sky light is the sun, the rest of the time it is the moon")]
     [Range(0f, 24f)] public float sunrise = 5.8f;
+    [Tooltip("hour the sun goes down (0..24)")]
     [Range(0f, 24f)] public float sunset = 19.6f;
+    [Tooltip("how high the sun climbs at midday, in degrees above the horizon. Higher = shorter shadows")]
     [Range(5f, 85f)] public float sunHighest = 52f;
+    [Tooltip("how high the moon climbs in the middle of the night, in degrees above the horizon")]
     [Range(5f, 85f)] public float moonHighest = 38f;
+    [Tooltip("colour of the sunlight over the day. Left = midnight, middle = noon, right = midnight again")]
     public Gradient sunColor;
+    [Tooltip("strength of the sunlight by hour (curve runs 0..24). About 2 = bright noon, 0 = no sun")]
     public AnimationCurve sunIntensity;
+    [Tooltip("colour of the moonlight, the same all night")]
     public Color moonColor = new Color(0.55f, 0.66f, 0.95f);
+    [Tooltip("strength of the moonlight by hour (curve runs 0..24). Only used between sunset and sunrise")]
     public AnimationCurve moonIntensity;
 
     [Header("How dark it is (lamps outside, window glow, stars): 0 day, 1 night")]
+    [Tooltip("darkness by hour (curve runs 0..24), 0 = day, 1 = night. Outside lamps switch on above about 0.45, windows glow and the daylight through them fades with it")]
     public AnimationCurve darkness;
 
     [Header("Ambient light (sky / horizon / ground)")]
+    [Tooltip("soft light from above over the day, lights the shady sides of things. Left = midnight, middle = noon")]
     public Gradient ambientSky;
+    [Tooltip("soft light from the sides (the horizon) over the day. Left = midnight, middle = noon")]
     public Gradient ambientHorizon;
+    [Tooltip("soft light bouncing up from the ground over the day, also the colour under the horizon in the sky. Left = midnight, middle = noon")]
     public Gradient ambientGround;
     [Tooltip("ambient is multiplied by this while the player is indoors, a roof keeps the sky out")]
     [Range(0f, 1f)] public float indoorAmbient = 0.55f;
@@ -31,27 +43,37 @@ public class WorldLightingSO : ScriptableObject
     public Vector2 reflections = new Vector2(0.6f, 0.18f);
 
     [Header("Fog")]
+    [Tooltip("fog colour over the day. Left = midnight, middle = noon")]
     public Gradient fogColor;
+    [Tooltip("fog thickness by hour (curve runs 0..24). Higher = thicker fog: 0.01 is a light haze, 0.03 a misty dawn")]
     public AnimationCurve fogDensity;
 
     [Header("Sky (procedural skybox)")]
+    [Tooltip("colour of the sky over the day. Left = midnight, middle = noon")]
     public Gradient skyTint;
+    [Tooltip("brightness of the sky by hour (curve runs 0..24). Higher = brighter sky")]
     public AnimationCurve skyExposure;
+    [Tooltip("how thick the air looks by hour (curve runs 0..24). Higher = redder, hazier sky, like at sunrise and sunset")]
     public AnimationCurve atmosphere;
+    [Tooltip("how much the stars show by hour (curve runs 0..24), 0 = hidden, 1 = fully shown")]
     public AnimationCurve stars;
 
     [Header("Picture (post fx)")]
+    [Tooltip("brightness of the whole picture by hour (curve runs 0..24), in stops. Higher = brighter")]
     public AnimationCurve exposure;
     [Tooltip("extra exposure indoors, the eye gets used to the dark")]
     public float indoorExposure = 0.45f;
     [Tooltip("white balance, minus = colder")]
     public AnimationCurve temperature;
+    [Tooltip("darkening at the screen edges by hour (curve runs 0..24), 0 = none, 1 = heavy")]
     public AnimationCurve vignette;
 
     [Header("Windows from outside at night")]
+    [Tooltip("glow colour of the windows seen from outside, fades in with Darkness. Black from inside on purpose")]
     [ColorUsage(false, true)] public Color windowGlow = new Color(0.75f, 0.4f, 0.15f);
 
     [Header("No clock in the scene")]
+    [Tooltip("the hour to light the scene at when there is no DayManager in it, handy for testing a look")]
     [Range(0f, 24f)] public float previewHour = 10f;
 
     // the starting look. Called when the asset is made (and by Reset in the inspector menu), never at runtime

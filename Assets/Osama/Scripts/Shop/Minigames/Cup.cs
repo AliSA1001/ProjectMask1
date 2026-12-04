@@ -3,13 +3,16 @@ using UnityEngine;
 
 // one cup on the table. It knows how to lift itself, drop back down, slide to another spot
 // and light up while the arrow points at it. The table decides when, a cup never decides anything
+[AddComponentMenu("Shop/Minigames/Cup")]
 public class Cup : MonoBehaviour
 {
     [Tooltip("The part that moves. Defaults to this object")]
     [SerializeField] private Transform body;
-    [SerializeField] private float liftHeight = 0.4f;
+    [Tooltip("How high the cup lifts to show what is under it, in metres")]
+    [SerializeField, Min(0f)] private float liftHeight = 0.4f;
     [Tooltip("Gets tinted while the player is pointing at this cup. Found automatically if empty")]
     [SerializeField] private Renderer tintRenderer;
+    [Tooltip("Tint the cup gets while the pointer is on it")]
     [SerializeField] private Color highlightColor = new Color(1f, 0.82f, 0.35f);
 
     // where the cup is standing right now, swapping moves it from one spot to another

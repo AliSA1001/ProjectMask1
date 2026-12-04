@@ -3,12 +3,18 @@ using UnityEngine;
 using UnityEngine.AI;
 
 // spawns customers outside while the shop is open. Right click the component -> "Spawn Now" to test
+[AddComponentMenu("Shop/Customers/Customer Spawner")]
+[DisallowMultipleComponent]
 public class CustomerSpawner : MonoBehaviour
 {
+    [Header("Setup")]
+    [Tooltip("The Customer prefab that gets spawned. Nothing spawns if empty")]
     [SerializeField] private Customer customerPrefab;
+    [Tooltip("Kinds of customer that can show up. Picked at random, weighted by each type's spawn weight")]
     [SerializeField] private CustomerTypeSO[] customerTypes;
 
     [Header("Points")]
+    [Tooltip("Where customers appear, outside the shop. Snapped to the NavMesh. Nothing spawns if empty")]
     [SerializeField] private Transform spawnPoint;
     [Tooltip("Where they walk to first, usually just inside the door")]
     [SerializeField] private Transform entrancePoint;
@@ -21,6 +27,7 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private Vector2 spawnInterval = new Vector2(32f, 52f);
     [Tooltip("never more than this many in the shop at once")]
     [SerializeField, Min(1)] private int maxCustomers = 2;
+    [Tooltip("Only spawn while the ShopManager says the shop is open (and never without a ShopManager). Untick to spawn all the time")]
     [SerializeField] private bool onlyWhileShopOpen = true;
 
     private readonly List<Customer> alive = new List<Customer>();

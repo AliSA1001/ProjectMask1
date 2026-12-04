@@ -8,6 +8,7 @@ using UnityEngine;
 //
 // how it shows the dirt: the Fade renderers get their alpha from the dirt (decals, webs, window grime),
 // and the Pieces shrink away one after the other (litter). A spot can use both
+[AddComponentMenu("Shop/Mess/Mess Spot")]
 public class MessSpot : MonoBehaviour, IInteractable, IInteractionPrompt, IHoldInteractable
 {
     private static readonly List<MessSpot> all = new List<MessSpot>();
@@ -16,8 +17,12 @@ public class MessSpot : MonoBehaviour, IInteractable, IInteractionPrompt, IHoldI
     // fires whenever any spot gets dirtier or cleaner
     public static event Action OnAnyChanged;
 
+    [Header("Setup")]
+    [Tooltip("Mess settings asset: names, cleaning time, tool and sounds for every kind of mess. Must be set, without it the spot cannot be cleaned")]
     [SerializeField] private MessSettingsSO settings;
+    [Tooltip("What kind of mess this is (dust, cobweb, litter...). Picks the prompt, cleaning time, tool and sounds from the settings")]
     [SerializeField] private MessKind kind = MessKind.Dust;
+    [Tooltip("What it sits on. Buying a new floor / walls / windows in the ledger wipes the mess on that surface")]
     [SerializeField] private MessSurface surface = MessSurface.Floor;
     [Tooltip("empty = the name from the settings")]
     [SerializeField] private string label;

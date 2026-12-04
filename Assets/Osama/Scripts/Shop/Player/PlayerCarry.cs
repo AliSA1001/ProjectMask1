@@ -4,10 +4,14 @@ using UnityEngine;
 
 // what the player is holding right now. Kept dead simple on purpose, when the inventory is ready
 // this is the only class that has to change (make it read/write the inventory instead of this list)
+// goes on the player, one only
+[AddComponentMenu("Shop/Player/Player Carry")]
+[DisallowMultipleComponent]
 public class PlayerCarry : MonoBehaviour
 {
     public static PlayerCarry instance { get; private set; }
 
+    [Tooltip("How many items the player can carry at once")]
     [SerializeField, Min(1)] private int capacity = 6;
 
     private readonly List<ShopItem> items = new List<ShopItem>();

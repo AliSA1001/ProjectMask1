@@ -6,20 +6,27 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "LootTable", menuName = "Shop/Minigames/Loot Table")]
 public class LootTableSO : ScriptableObject
 {
+    // one product that can come out of the box
     [Serializable]
     public class Entry
     {
+        [Tooltip("the product that can come out")]
         public ProductSO product;
+        [Tooltip("how likely it is next to the others. 2 = twice as likely as 1, 0 = never")]
         [Min(0f)] public float weight = 1f;
     }
 
+    // one condition the loot can come out in
     [Serializable]
     public class ConditionChance
     {
+        [Tooltip("the condition the item comes out in")]
         public ConditionSO condition;
+        [Tooltip("how likely it is next to the others. 2 = twice as likely as 1, 0 = never")]
         [Min(0f)] public float weight = 1f;
     }
 
+    [Tooltip("the products that can come out, each item rolled on its own")]
     public Entry[] entries;
     [Tooltip("how many items, rolled between x and y")]
     public Vector2Int itemCount = new Vector2Int(2, 4);

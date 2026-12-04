@@ -3,12 +3,14 @@ using UnityEngine;
 
 // where customers line up and where the player rings them up.
 // Interacting with the counter serves whoever is first in line, interacting with the customer works too
+[AddComponentMenu("Shop/World/Checkout Counter")]
 public class CheckoutCounter : MonoBehaviour, IInteractable, IInteractionPrompt
 {
-    [Tooltip("Index 0 is the spot right at the counter")]
+    [Header("Setup")]
+    [Tooltip("Spots where customers stand in line. Index 0 is the spot right at the counter. Empty = everyone stands on the counter itself")]
     [SerializeField] private Transform[] queuePoints;
-    [Tooltip("Customers past the last point keep lining up with this spacing")]
-    [SerializeField] private float overflowSpacing = 1.2f;
+    [Tooltip("Customers past the last point keep lining up with this spacing, in metres")]
+    [SerializeField, Min(0f)] private float overflowSpacing = 1.2f;
 
     private readonly List<Customer> queue = new List<Customer>();
 
@@ -57,6 +59,7 @@ public class CheckoutCounter : MonoBehaviour, IInteractable, IInteractionPrompt
         ICheckoutInterceptor interceptor = FindInterceptor(customer);
         if (interceptor != null)
         {
+            customer.BeingServed = true; // no giving up in the middle of a haggle
             interceptor.Intercept(customer, this);
             return true;
         }

@@ -3,23 +3,34 @@ using UnityEngine;
 
 // the little panel for the bet: the offer, the result, and the push or take choice.
 // every field is optional, leave one empty and it just gets skipped
+[AddComponentMenu("Shop/Minigames/Coin Flip UI")]
 public class CoinFlipUI : MonoBehaviour
 {
+    [Header("Parts")]
+    [Tooltip("Shown while there is an offer or a result on screen. Empty = the body text object is toggled instead")]
     [SerializeField] private GameObject panel;
+    [Tooltip("Text for the heading: DOUBLE OR NOTHING, PUSH IT?, THE SHOP or THE MASK")]
     [SerializeField] private TMP_Text titleText;
+    [Tooltip("Text for the offer, the money on the table and the keys to press")]
     [SerializeField] private TMP_Text bodyText;
 
     [Header("Key names, just for the text")]
+    [Tooltip("Shown as the accept key. Keep it the same as Accept Key on the Coin Flip Game")]
     [SerializeField] private string acceptKeyName = "E";
+    [Tooltip("Shown as the decline key. Keep it the same as Decline Key on the Coin Flip Game")]
     [SerializeField] private string declineKeyName = "Q";
 
     [Header("Colours")]
+    [Tooltip("Heading colour when the player wins a round")]
     [SerializeField] private Color winColor = new Color(0.55f, 1f, 0.55f);
+    [Tooltip("Heading colour when the player loses")]
     [SerializeField] private Color loseColor = new Color(1f, 0.45f, 0.4f);
+    [Tooltip("Heading colour while the bet is on offer")]
     [SerializeField] private Color neutralColor = new Color(0.93f, 0.82f, 0.6f);
 
-    [Tooltip("how long the win or lose line stays up before the panel goes away")]
-    [SerializeField] private float resultHold = 1.6f;
+    [Header("Timing")]
+    [Tooltip("how long the win or lose line stays up before the panel goes away, in seconds")]
+    [SerializeField, Min(0f)] private float resultHold = 1.6f;
 
     private CoinFlipGame game;
     private float resultTimer;

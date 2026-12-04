@@ -5,16 +5,17 @@ using UnityEngine;
 public class AppraisalSettingsSO : ScriptableObject
 {
     [Header("What a stamp does to the price")]
-    [Tooltip("called genuine and it was")]
+    [Tooltip("price multiplier when you called it genuine and it was. 1.35 = sells for 35% more")]
     [Min(0f)] public float certifiedMultiplier = 1.35f;
-    [Tooltip("caught a fake. It still sells, as a replica")]
+    [Tooltip("price multiplier when you caught a fake. It still sells, as a replica")]
     [Min(0f)] public float forgeryMultiplier = 0.4f;
-    [Tooltip("wrong call either way")]
+    [Tooltip("price multiplier after a wrong call either way")]
     [Min(0f)] public float doubtfulMultiplier = 0.6f;
     [Tooltip("paid right away when you catch a forgery, as a part of what it would have sold for")]
     [Range(0f, 2f)] public float bountyFraction = 0.5f;
 
     [Header("Marks on the item")]
+    [Tooltip("how many marks go on each item, the maker's stamp included. More = more to look for with the lens")]
     [Min(1)] public int marksPerItem = 3;
     [Tooltip("most tells a forgery can have")]
     [Min(1)] public int maxFakeTells = 2;
@@ -40,11 +41,13 @@ public class AppraisalSettingsSO : ScriptableObject
     [Header("Lens")]
     [Tooltip("the marks are too small to make out by eye: only the lens shows them, until the call is made")]
     public bool marksOnlyInLens = true;
+    [Tooltip("how much the lens magnifies. Higher = bigger marks but a smaller patch seen at once")]
     [Min(1f)] public float lensZoom = 3.5f;
     [Tooltip("seconds the lens has to rest on a mark to note it down")]
     [Min(0f)] public float dwellSeconds = 0.35f;
 
     [Header("Sound")]
+    [Tooltip("the lens finding a mark")]
     public AudioClip found;
     [Tooltip("the pencil noting a mark down, right after the find. A random one of these")]
     public AudioClip[] noteScribble;
@@ -52,9 +55,13 @@ public class AppraisalSettingsSO : ScriptableObject
     public AudioClip allFound;
     [Tooltip("the brass rim of the lens on the felt, louder the faster it moves")]
     public AudioClip lensSlide;
+    [Tooltip("the CERTIFIED stamp coming down")]
     public AudioClip stampGenuine;
+    [Tooltip("the FORGERY stamp coming down")]
     public AudioClip stampFake;
+    [Tooltip("the WRONG CALL stamp, when the player got it wrong either way")]
     public AudioClip wrongCall;
+    [Tooltip("the bounty paid out for catching a forgery")]
     public AudioClip coins;
 
     // the name written under a found mark. The stamp is never told apart from its copies here: that is the game

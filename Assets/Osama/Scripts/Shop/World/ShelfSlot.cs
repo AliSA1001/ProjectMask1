@@ -6,20 +6,24 @@ using UnityEngine;
 // one spot on a shelf. Holds a stack of the same item (same product, condition and appraisal stamp),
 // as many as the shelf's expansion level allows. Shows a model for every copy and a small price card in front.
 // the full details (rarity, condition, how many) only show up when the player looks at the slot
+// lives on a child of a Shelf, one per spot
+[AddComponentMenu("Shop/World/Shelf Slot")]
 public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
 {
+    [Header("Stacking")]
     [Tooltip("Where the model gets spawned. Defaults to this transform")]
     [SerializeField] private Transform anchor;
-    [Tooltip("where each extra copy goes, front to back like a real shop shelf")]
+    [Tooltip("where each extra copy goes, front to back like a real shop shelf. Local offset in metres between copies")]
     [SerializeField] private Vector3 stackStep = new Vector3(0.035f, 0f, 0.09f); // back and a little sideways, so the ones behind peek out
 
-    [Header("Price card (all optional)")]
+    [Header("Price card (set up by the Tools > Shop builders, all optional)")]
     [Tooltip("the little folded card, hidden while the slot is empty")]
     [SerializeField] private GameObject priceCard;
     [Tooltip("renderer of the card. Its face material is swapped to the rarity's card")]
     [SerializeField] private Renderer priceCardRenderer;
-    [Tooltip("which material slot on the card is the printed face")]
-    [SerializeField] private int priceCardFaceIndex;
+    [Tooltip("which material slot on the card is the printed face (0 = the first material)")]
+    [SerializeField, Min(0)] private int priceCardFaceIndex;
+    [Tooltip("Child text on the card that shows the price, coloured by rarity")]
     [SerializeField] private TMP_Text priceLabel;
 
     public Shelf Shelf { get; private set; }

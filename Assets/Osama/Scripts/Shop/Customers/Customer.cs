@@ -4,6 +4,7 @@ using UnityEngine;
 
 // the customer brain. Walks in -> grabs stuff off the shelves -> lines up at the checkout -> leaves.
 // Movement goes through ICustomerMover so the NavMesh can be swapped without touching this file
+[AddComponentMenu("Shop/Customers/Customer")]
 public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
 {
     public enum State
@@ -17,18 +18,29 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         Leaving
     }
 
+    [Header("Setup")]
+    [Tooltip("What kind of customer this is (speed, patience, what they want, look). The spawner fills it in, set it only for a customer placed by hand")]
     [SerializeField] private CustomerTypeSO customerType;
+
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("Child point where a grabbed item is held. Replaced by the \"HandPoint\" of the real character model if it has one")]
     [SerializeField] private Transform handPoint;
 
     [Header("Placeholder look")]
+    [Tooltip("Child that holds the placeholder body. Swapped for the customer type's model if it has one")]
     [SerializeField] private Transform visualRoot;
+    [Tooltip("Placeholder body renderer, tinted with the customer type's body colour")]
     [SerializeField] private Renderer bodyRenderer;
+    [Tooltip("Placeholder mask renderer, tinted with the customer type's mask colour")]
     [SerializeField] private Renderer maskRenderer;
 
     [Header("Tuning")]
-    [SerializeField] private float browseTime = 3f;
-    [SerializeField] private int maxBrowseTries = 3;
-    [SerializeField] private float turnSpeed = 360f;
+    [Tooltip("Seconds the customer hangs around before looking at the shelves again when nothing was for sale")]
+    [SerializeField, Min(0f)] private float browseTime = 3f;
+    [Tooltip("How many times they look again on empty shelves before leaving unhappy")]
+    [SerializeField, Min(0)] private int maxBrowseTries = 3;
+    [Tooltip("How fast they turn to face the shelf or the counter, in degrees per second")]
+    [SerializeField, Min(0f)] private float turnSpeed = 360f;
 
     public CustomerTypeSO Type => customerType;
     public State CurrentState { get; private set; }
@@ -36,6 +48,8 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     public int BasketCount => basket.Count;
     public int BasketTotal { get; private set; }
     public bool Paid { get; private set; }
+    // the counter sets this while the player is busy ringing this customer up (haggling), so the patience stops
+    public bool BeingServed { get; set; }
     public bool IsWaitingForCheckout => CurrentState == State.WaitingForCheckout;
     public bool IsCarrying => handVisual != null;
     public Transform HandItem => handVisual != null ? handVisual.transform : null;
@@ -173,7 +187,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
 
             case State.WaitingForCheckout:
                 if (checkout != null) FaceTowards(checkout.transform.position);
-                if (Patience > 0f && Time.time - queueJoinTime > Patience) GiveUp();
+                if (!BeingServed && Patience > 0f && Time.time - queueJoinTime > Patience) GiveUp();
                 break;
 
             case State.Leaving:

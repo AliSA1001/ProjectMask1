@@ -36,7 +36,9 @@
 
 ## لو تبغى تركبه في سين جديد
 
-1. اللاعب: نفس Player حق علي، وحط عليه `PlayerInteraction` و `PlayerCarry`. في `PlayerInput` وجّه حدث Interact إلى `PlayerInteraction.OnInteract` بدل `Movement.OnInteract` (حق علي يشتغل كل فريم وانت ضاغط، حقنا يشتغل ضغطة وحدة).
+الأسهل تنسخ الجاهز من سين ShopTest، والطريقة في `START_HERE_AR.md`. وهذي الخطوات لو تبي تسويها بيدك من الصفر:
+
+1. اللاعب: نفس Player حق علي، وحط عليه `PlayerInteraction` و `PlayerCarry`. في `PlayerInput` وجّه حدث Interact إلى `PlayerInteraction.OnInteract` بدل حق علي (`Movement.OnInteract` في لاعبه القديم، `InteractWithOther.OnInteract` في الجديد). لو خليت الاثنين كل شي ينضغط مرتين.
 2. كائن فيه `ShopManager` ومعه ملف `ShopSettings`.
 3. كاشير من Prefab `CheckoutCounter`، نقاط الطابور جاهزة فيه.
 4. رفوف من Prefab `Shelf` بأي عدد ومكان، تسجل نفسها لحالها.
@@ -48,8 +50,8 @@
 
 ## وين تعدل
 
-- منتج جديد: Create > Shop > Product، وحط الموديل في `displayPrefab`.
-- زبون جديد أو شخصية قصة: Create > Shop > Customer Type، شخصيته في `visualPrefab` والأغراض اللي يبغاها في `wantedProducts`.
+- منتج جديد: Create > Shop > Items > Product، وحط الموديل في `displayPrefab`.
+- زبون جديد أو شخصية قصة: Create > Shop > Customers > Customer Type، شخصيته في `visualPrefab` والأغراض اللي يبغاها في `wantedProducts`.
 - طريقة اختيار الزبون للرف: `ShopManager.FindSlotFor`.
 - حركة بغير NavMesh: اكتب كلاس يطبق `ICustomerMover` وحطه بدل `NavMeshCustomerMover`.
 - الإنفنتوري: `PlayerCarry` هو المكان الوحيد اللي يتغير.

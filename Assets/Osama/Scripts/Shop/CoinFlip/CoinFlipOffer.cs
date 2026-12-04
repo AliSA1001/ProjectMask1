@@ -2,8 +2,11 @@ using UnityEngine;
 
 // goes on the customer prefab. Rolls once whether this customer wants to gamble and whether he cheats.
 // the cheater tell is the whole point: a player who looks at the mask before saying yes does better
+[AddComponentMenu("Shop/Minigames/Coin Flip Offer")]
 public class CoinFlipOffer : MonoBehaviour, ICheckoutInterceptor
 {
+    [Header("Setup")]
+    [Tooltip("The coin flip settings asset: how often a customer wants to bet, the smallest basket worth it, and how often he cheats. Never offers if empty")]
     [SerializeField] private CoinFlipSettingsSO settings;
 
     [Header("Tell")]
@@ -11,6 +14,7 @@ public class CoinFlipOffer : MonoBehaviour, ICheckoutInterceptor
     [SerializeField] private GameObject cheaterTell;
     [Tooltip("optional, tints the mask a bit on a cheater")]
     [SerializeField] private Renderer maskRenderer;
+    [Tooltip("Colour the mask gets on a cheater. Needs Mask Renderer")]
     [SerializeField] private Color cheaterMaskTint = new Color(0.78f, 0.72f, 0.55f);
 
     public bool IsCheater { get; private set; }

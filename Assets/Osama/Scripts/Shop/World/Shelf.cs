@@ -7,18 +7,26 @@ using UnityEngine;
 //
 // upgrading swaps only what is under Look Root (frame, boards, trim). The slots and whatever is
 // sitting in them stay exactly where they are, so an upgrade never knocks stock off the shelf
+[AddComponentMenu("Shop/World/Shelf")]
+[DisallowMultipleComponent]
 public class Shelf : MonoBehaviour
 {
     private static readonly List<Shelf> all = new List<Shelf>();
     public static IReadOnlyList<Shelf> All => all;
 
+    [Header("Setup")]
     [Tooltip("which kind of shelf this is, decides its levels. The ShelfSpot sets it when bought")]
     [SerializeField] private ShelfTypeSO shelfType;
+
+    [Header("Parts (set up by the Tools > Shop builders)")]
     [Tooltip("empty object that holds the shelf's look. Gets cleared and refilled on every upgrade, so keep the slots OUT of it")]
     [SerializeField] private Transform lookRoot;
+    [Tooltip("Where a customer stands to grab stuff from this shelf. Empty = the shelf's own position")]
     [SerializeField] private Transform customerStandPoint;
     [Tooltip("Leave empty to grab every ShelfSlot under this object")]
     [SerializeField] private ShelfSlot[] slots;
+
+    [Header("Customers")]
     [Tooltip("untick for storeroom racks: customers never buy from them and the slots show no price card")]
     [SerializeField] private bool forSale = true;
 

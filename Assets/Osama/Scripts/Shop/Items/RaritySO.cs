@@ -3,9 +3,10 @@ using UnityEngine;
 // one asset per rarity: Common, Rare, Epic, Legendary.
 // everything about a tier lives in here, the price it adds and every bit of art that shows it.
 // want a fifth tier one day? make another asset, no code
-[CreateAssetMenu(fileName = "Rarity", menuName = "Shop/Rarity")]
+[CreateAssetMenu(fileName = "Rarity", menuName = "Shop/Items/Rarity")]
 public class RaritySO : ScriptableObject
 {
+    [Tooltip("name of the tier as the player reads it, written in the tier colour. Empty = the asset's file name")]
     public string displayName = "Common";
     [Tooltip("0 for the most common one. Only used to sort and compare tiers")]
     [Min(0)] public int tier;
@@ -32,6 +33,7 @@ public class RaritySO : ScriptableObject
     [Header("Finding one")]
     [Tooltip("plays on top of the normal pick up sound. Empty for the everyday rarities")]
     public AudioClip pickupSting;
+    [Tooltip("volume of that sting, 0..1")]
     [Range(0f, 1f)] public float stingVolume = 0.8f;
     [Tooltip("a burst of glitter in the rarity colour when picked up")]
     public bool sparkle;

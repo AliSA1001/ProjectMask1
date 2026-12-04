@@ -5,14 +5,21 @@ using UnityEngine.UI;
 
 // the parts every mini-game screen has: a title card, a hint line, a timer and the big result stamp.
 // each mini-game's own screen builds on this. Every field is optional
+[AddComponentMenu("Shop/Stations/Minigame Screen")]
 public class MinigameScreen : MonoBehaviour
 {
+    [Header("Parts (set up by the Tools > Shop builders)")]
     [Tooltip("everything that shows while the game runs")]
     [SerializeField] protected GameObject root;
+    [Tooltip("Text for the big title at the top (CLEANING, APPRAISAL, LOCKPICKING...)")]
     [SerializeField] protected TMP_Text titleText;
+    [Tooltip("Text for the line under the title, usually the item's name")]
     [SerializeField] protected TMP_Text infoText;
+    [Tooltip("Text for the controls line along the bottom")]
     [SerializeField] protected TMP_Text hintText;
+    [Tooltip("Filled image for the time left. Its parent object is hidden when the game has no timer")]
     [SerializeField] protected Image timerFill;
+    [Tooltip("Text that shows the seconds left")]
     [SerializeField] protected TMP_Text timerText;
     [Tooltip("the stamp that slams down at the end: CLEAN, CERTIFIED, OPEN...")]
     [SerializeField] protected TMP_Text resultText;

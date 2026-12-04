@@ -10,9 +10,13 @@ using UnityEngine.InputSystem;
 // It works like the real thing (DirtLayer): a tool only cleans while you rub it over the surface, dried crust
 // hardly gives until it has been sprayed and left to soak a moment, the brush churns soaked crust into mud,
 // the rag wipes the mud and the dust off, and wet mud runs down the item, so you work from the top
+[AddComponentMenu("Shop/Minigames/Cleaning Station")]
 public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
 {
+    [Header("Setup")]
+    [Tooltip("The cleaning settings asset: the tools, the time and grime per condition, how water and mud behave, and the sounds. The bench does nothing if empty")]
     [SerializeField] private CleaningSettingsSO settings;
+    [Header("Parts (set up by the Tools > Shop builders)")]
     [Tooltip("where the item sits, on the mat")]
     [SerializeField] private Transform itemPoint;
     [Tooltip("the bench's own camera, off until a game starts")]
@@ -36,6 +40,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private bool otherSideHint;
     private bool helpOpen;
     private const string HelpSeen = "MaskShop.Help.CleaningBench";
+    private int openedFrame = -1; // the E that opened the bench must not also close the help card
 
     private ShopItem item;
     private CleaningSettingsSO.Grade grade;
@@ -186,6 +191,8 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         muddyFor = 0f;
         shownHint = null;
         playing = true;
+        openedFrame = Time.frameCount;
+        if (Mouse.current != null) lastMouse = Mouse.current.position.ReadValue();
 
         if (ui != null)
         {
@@ -203,7 +210,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
     private void Update()
     {
-        if (!playing) return;
+        if (!playing || Time.frameCount == openedFrame) return;
 
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
@@ -220,6 +227,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         {
             audioOut.SetLoop(null, 0f);
             if (ui != null) ui.MoveCursor(mouse.position.ReadValue(), false, false);
+            lastMouse = mouse.position.ReadValue(); // so closing the card does not count as one big drag
             if (mouse.leftButton.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame
                 || kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame)
             {
@@ -263,8 +271,10 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         float turn = 0f;
         if (kb.aKey.isPressed) turn += 1f;
         if (kb.dKey.isPressed) turn -= 1f;
-        if (mouse.rightButton.isPressed) turn -= (mousePos.x - lastMouse.x) * 0.02f * 60f;
-        if (turntable != null) turntable.Rotate(Vector3.up, turn * settings.turnSpeed * Time.deltaTime, Space.World);
+        float angle = turn * settings.turnSpeed * Time.deltaTime;
+        // the mouse already moved a set distance this frame, so no deltaTime here (same speed at any fps)
+        if (mouse.rightButton.isPressed) angle -= (mousePos.x - lastMouse.x) * 0.02f * settings.turnSpeed;
+        if (turntable != null) turntable.Rotate(Vector3.up, angle, Space.World);
 
         CleaningSettingsSO.Tool held = CurrentTool;
         bool pressing = mouse.leftButton.isPressed && !mouse.rightButton.isPressed;

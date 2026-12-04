@@ -3,15 +3,18 @@ using UnityEngine;
 // the state an item was found in. Whatever comes back from the night is grimy and sells for less.
 // The cleaning bench does not change it: it adds its own bonus on top (ShopItem.cleaned, ShopSettings.cleanBonus).
 // The condition sets how much grime there is and how long the bench gives you
-[CreateAssetMenu(fileName = "Condition", menuName = "Shop/Condition")]
+[CreateAssetMenu(fileName = "Condition", menuName = "Shop/Items/Condition")]
 public class ConditionSO : ScriptableObject
 {
+    [Tooltip("name shown next to the item in prompts, at the haggle table and on the cleaning bench. Empty = the asset's file name")]
     public string displayName = "Clean";
-    [Tooltip("0 for the filthiest one")]
+    [Tooltip("0 for the filthiest one. Each condition needs its own number, it sorts them from filthy to pristine")]
     [Min(0)] public int grade;
     [Tooltip("how much this grade multiplies the price. Under 1 hurts, over 1 helps")]
     [Min(0f)] public float priceMultiplier = 1f;
+    [Tooltip("colour for this condition in menus. Not used by the game yet")]
     public Color color = Color.white;
+    [Tooltip("little picture for this condition in menus. Not used by the game yet")]
     public Sprite icon;
 
     [Tooltip("the next grade up. Empty = nothing to clean, and the item counts as spotless in the price")]
@@ -20,6 +23,7 @@ public class ConditionSO : ScriptableObject
     [Header("How it looks on the model")]
     [Tooltip("the model gets pulled towards this colour, grime on a dirty item")]
     public Color modelTint = new Color(0.32f, 0.24f, 0.16f);
+    [Tooltip("how far the model gets pulled towards that colour, 0 = not at all, 1 = fully. Scrubbing at the bench takes it back off")]
     [Range(0f, 1f)] public float tintStrength;
 
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;

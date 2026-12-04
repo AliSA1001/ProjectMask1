@@ -10,11 +10,12 @@ using UnityEngine.Playables;
 //
 //   CutsceneManager.instance.IsPlaying
 //   CutsceneManager.instance.OnCutsceneStarted / OnCutsceneEnded
+[AddComponentMenu("Cutscenes/Cutscene Manager")]
 public class CutsceneManager : MonoBehaviour
 {
     public static CutsceneManager instance { get; private set; }
 
-    [Tooltip("How long the skip button has to be held. 0 = instant")]
+    [Tooltip("Seconds the skip button (Space, Esc or gamepad A) has to be held. 0 = instant")]
     [SerializeField, Min(0f)] private float holdToSkipSeconds = 0.75f;
 
     public Cutscene Current { get; private set; }
@@ -180,18 +181,17 @@ public class CutsceneManager : MonoBehaviour
     // the player's input goes first so buttons that are held get released cleanly, then the scripts that act on it
     private void LockPlayer()
     {
+        // every PlayerInput, Ali's guns, knife and inventory have their own
+        foreach (PlayerInput input in PlayerInput.all.ToArray()) Disable(input);
+
         Movement player = Movement.instance;
         if (player == null)
         {
-            Debug.LogWarning("Cutscene: no player found (Movement.instance is null), nothing was locked");
+            Debug.LogWarning("Cutscene: no player found (Movement.instance is null), only the input was locked");
             return;
         }
 
         Transform root = player.transform;
-        PlayerInput input = root.GetComponentInParent<PlayerInput>();
-        if (input == null) input = root.GetComponentInChildren<PlayerInput>(true);
-
-        Disable(input);
         Disable(player);
         foreach (Pistol gun in root.GetComponentsInChildren<Pistol>(true)) Disable(gun);
         foreach (PlayerInteraction interaction in root.GetComponentsInChildren<PlayerInteraction>(true)) Disable(interaction);

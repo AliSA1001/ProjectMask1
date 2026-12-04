@@ -2,6 +2,7 @@ using UnityEngine;
 
 // goes on the customer prefab next to CoinFlipOffer. Rolls once whether this customer haggles;
 // if he does, ringing him up opens the haggling screen instead of a plain sale
+[AddComponentMenu("Shop/Minigames/Haggle Offer")]
 public class HaggleOffer : MonoBehaviour, ICheckoutInterceptor
 {
     private Customer customer;

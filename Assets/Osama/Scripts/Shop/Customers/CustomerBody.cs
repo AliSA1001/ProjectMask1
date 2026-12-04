@@ -5,13 +5,18 @@ using UnityEngine;
 // comes close. The model just needs parts called Body, Head, ArmL, ArmR, LegL, LegR with their pivots at the joints.
 // The steps line up with CustomerAudio's footsteps (same stride)
 [RequireComponent(typeof(Customer))]
+[AddComponentMenu("Shop/Customers/Customer Body")]
 public class CustomerBody : MonoBehaviour
 {
+    [Header("Tuning")]
+    [Tooltip("How far the legs swing forward and back while walking, in degrees")]
     [SerializeField] private float legSwing = 22f;
+    [Tooltip("How far the arms swing while walking, in degrees")]
     [SerializeField] private float armSwing = 14f;
+    [Tooltip("How much the body rises and sinks with each step, in metres")]
     [SerializeField] private float bob = 0.024f;
-    [Tooltip("how far away the player can be for the head to turn after him")]
-    [SerializeField] private float lookDistance = 4f;
+    [Tooltip("how far away the player can be for the head to turn after him, in metres")]
+    [SerializeField, Min(0f)] private float lookDistance = 4f;
 
     private Customer customer;
     private CustomerAudio voice;

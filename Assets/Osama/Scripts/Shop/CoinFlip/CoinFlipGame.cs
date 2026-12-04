@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 // the important bit: the result is rolled BEFORE the coin moves, and the animation is told what to show.
 // doing it the other way round (real physics, read whatever face ends up on top) means we cannot control
 // the odds at all, and the coin loves to land on its edge or roll off the table
+[AddComponentMenu("Shop/Minigames/Coin Flip Game")]
 public class CoinFlipGame : MonoBehaviour
 {
     public enum Step
@@ -20,6 +21,8 @@ public class CoinFlipGame : MonoBehaviour
 
     public static CoinFlipGame instance { get; private set; }
 
+    [Header("Setup")]
+    [Tooltip("The coin flip settings asset: the odds, how many rounds, cheaters. Empty = no coin is flipped, taking the bet just takes the normal price")]
     [SerializeField] private CoinFlipSettingsSO settings;
     [Tooltip("the thing that tosses the coin. Leave empty and the flip resolves instantly, handy for testing")]
     [SerializeField] private MonoBehaviour presenterBehaviour;
@@ -27,7 +30,9 @@ public class CoinFlipGame : MonoBehaviour
     [SerializeField] private Behaviour[] disableDuringFlip;
 
     [Header("Keys, until we add real input actions")]
+    [Tooltip("Takes the bet, or flips again after a win. Keep Accept Key Name on the Coin Flip UI the same")]
     [SerializeField] private Key acceptKey = Key.E;
+    [Tooltip("Refuses the bet, or takes the money and stops. Keep Decline Key Name on the Coin Flip UI the same")]
     [SerializeField] private Key declineKey = Key.Q;
 
     public Step CurrentStep { get; private set; } = Step.Idle;

@@ -3,19 +3,26 @@ using UnityEngine;
 // the little brass bell over the shop door. Rings and swings when anybody walks through the doorway (a trigger box
 // on this object), and tells the MessKeeper a customer came in, they sometimes bring dirt with them
 [RequireComponent(typeof(BoxCollider))]
+[AddComponentMenu("Shop/Decor/Door Bell")]
 public class DoorBell : MonoBehaviour
 {
+    [Header("Bell")]
     [Tooltip("the bell itself, swings around its own pivot")]
     [SerializeField] private Transform bell;
+    [Tooltip("Bell sounds, one picked at random each time someone walks through")]
     [SerializeField] private AudioClip[] rings;
+    [Tooltip("Volume of the bell, 0..1")]
     [Range(0f, 1f)] [SerializeField] private float volume = 0.7f;
-    [SerializeField] private float cooldown = 1.2f;
+    [Tooltip("Seconds before the bell can ring again, so a group walking in rings it once")]
+    [SerializeField, Min(0f)] private float cooldown = 1.2f;
+    [Tooltip("How far the bell swings when it rings, in degrees")]
     [SerializeField] private float swingAngle = 22f;
     [Header("Opening and closing")]
     [Tooltip("the bolt drawn back and the sign turned to OPEN")]
     [SerializeField] private AudioClip openSound;
     [Tooltip("the bolt shot home for the night")]
     [SerializeField] private AudioClip closeSound;
+    [Tooltip("Volume of the open / close sounds, 0..1")]
     [Range(0f, 1f)] [SerializeField] private float doorVolume = 0.8f;
 
     private float lastRing = -10f;

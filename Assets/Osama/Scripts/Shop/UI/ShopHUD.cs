@@ -6,28 +6,41 @@ using UnityEngine.UI;
 
 // money, what the player is carrying, open/closed and a little "+$17" when a sale goes through.
 // All fields are optional, leave one empty and it gets skipped
+[AddComponentMenu("Shop/UI/Shop HUD")]
 public class ShopHUD : MonoBehaviour
 {
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("Text that shows the player's money. Rolls to the new value and flashes green (money in) or red (money out)")]
     [SerializeField] private TMP_Text moneyText;
+    [Tooltip("Text that lists what the player is carrying and which item gets placed next")]
     [SerializeField] private TMP_Text carryText;
+    [Tooltip("Text that shows OPEN or CLOSED")]
     [SerializeField] private TMP_Text shopStateText;
+    [Tooltip("Text that pops up \"+$17  Customer\" when a sale goes through")]
     [SerializeField] private TMP_Text saleText;
-    [SerializeField] private float salePopupTime = 2.5f;
+    [Header("Timing")]
+    [Tooltip("Seconds the sale popup stays on screen")]
+    [SerializeField, Min(0f)] private float salePopupTime = 2.5f;
 
     [Header("Reputation (optional)")]
     [Tooltip("five Filled images, one per star, filled left to right")]
     [SerializeField] private Image[] starFills;
+    [Tooltip("Text that shows the shop's reputation title for its current stars")]
     [SerializeField] private TMP_Text reputationTitle;
     [Tooltip("one short line when something changes the shop's name (a customer stormed out, the shop got cleaner)")]
     [SerializeField] private TMP_Text noticeText;
-    [SerializeField] private float noticeTime = 3.2f;
+    [Tooltip("Seconds each notice line stays on screen. It fades in fast and fades out slowly")]
+    [SerializeField, Min(0f)] private float noticeTime = 3.2f;
+    [Tooltip("Colour of a notice line with good news")]
     [SerializeField] private Color goodNotice = new Color(0.93f, 0.86f, 0.66f);
+    [Tooltip("Colour of a notice line with bad news")]
     [SerializeField] private Color badNotice = new Color(0.9f, 0.45f, 0.36f);
 
     [Header("Stepping aside")]
     [Tooltip("faded out while the bench, the appraisal desk or the lockbox is open, so they do not peek out from under its cards")]
     [SerializeField] private GameObject[] hideAtStations;
-    [SerializeField] private float fadeSpeed = 6f;
+    [Tooltip("How fast those objects fade out and back in. 6 = a full fade in about 0.17 seconds. Higher = faster")]
+    [SerializeField, Min(0f)] private float fadeSpeed = 6f;
 
     private Coroutine saleRoutine;
     private CanvasGroup[] stepAside;

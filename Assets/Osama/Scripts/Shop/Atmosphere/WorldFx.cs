@@ -3,11 +3,12 @@ using UnityEngine;
 // little bursts in the world: a puff of dust when something gets swept, a golden glitter when a legendary
 // gets picked up. One particle system per look, made at start, everything else just calls the static helpers.
 // put one in the scene with the two materials (the scene builder does that)
+[AddComponentMenu("Shop/Atmosphere/World Fx")]
 public class WorldFx : MonoBehaviour
 {
     public static WorldFx instance { get; private set; }
 
-    [Tooltip("soft round dot, alpha blended (Particles/Unlit, transparent)")]
+    [Tooltip("soft round dot, alpha blended (Particles/Unlit, transparent). Used for dust puffs, no dust shows if empty")]
     [SerializeField] private Material dustMaterial;
     [Tooltip("soft round dot, additive, for glints and sparkles")]
     [SerializeField] private Material glowMaterial;

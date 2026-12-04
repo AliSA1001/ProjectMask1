@@ -31,7 +31,7 @@
 
 1. على كانفس الـ HUD (Screen Space - Overlay) سوي أوبجكت فاضي اسمه `ScreenAmbience` وحط عليه سكربت `ScreenAmbience`. خله **أول وحد** في ترتيب الكانفس عشان نصوص الـ HUD تظل فوق الطبقات.
 2. تأكد إن الكاميرا فيها **Post Processing** مفعل (Camera > Rendering > Post Processing ✔)، وإلا بتشتغل الصور بس بدون تأثير الصورة.
-3. سوي البروفايلات: كليك يمين في `Assets/Osama/Data` > Create > Shop > Ambience Profile. سو أربعة (عشب، بخار، دخان، بوش) وعبيها من الجدول تحت.
+3. سوي البروفايلات: كليك يمين في `Assets/Osama/Data` > Create > Shop > Shop World > Ambience Profile. سو أربعة (عشب، بخار، دخان، بوش) وعبيها من الجدول تحت.
 4. لكل منطقة: أوبجكت فاضي + `Box Collider` عليه ✔ Is Trigger + سكربت `AmbienceZone`، وحط البروفايل المناسب. مدّ الصندوق على المساحة اللي تبي التأثير فيها.
 5. لو منطقتين متداخلات، اللي رقم `Priority` فيها أكبر هي اللي تطلع.
 

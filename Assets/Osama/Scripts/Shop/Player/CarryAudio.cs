@@ -8,10 +8,12 @@ using UnityEngine;
 // the steps come from Movement (Ali's script) without touching it: it picks a new random pitch on its footstep
 // AudioSource right before every step sound, so a pitch change = a step. If that source can't be found it
 // falls back to its own step timer while the player moves
+// goes on the player, next to PlayerCarry
+[AddComponentMenu("Shop/Player/Carry Audio")]
 public class CarryAudio : MonoBehaviour
 {
     [Tooltip("seconds between steps when the footstep source of Movement is not there")]
-    [SerializeField] private float fallbackStepTime = 0.5f;
+    [SerializeField, Min(0f)] private float fallbackStepTime = 0.5f;
 
     private AudioSource stepSource;
     private float lastPitch;

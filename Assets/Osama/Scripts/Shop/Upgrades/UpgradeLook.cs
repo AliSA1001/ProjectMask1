@@ -5,14 +5,16 @@ using UnityEngine;
 // shows one ShopUpgrade in the room: swaps materials (the floor boards, the wallpaper) and switches objects on
 // and off (candles at level 0, oil lamps from level 1, a chandelier at level 3). Put it anywhere in the shop,
 // several looks can point at the same upgrade. Being in the scene is also what puts the upgrade in the ledger
+[AddComponentMenu("Shop/Upgrades/Upgrade Look")]
 public class UpgradeLook : MonoBehaviour
 {
     [Serializable]
     public class MaterialSwap
     {
+        [Tooltip("The object whose material changes with the upgrade level (floor, wall...)")]
         public Renderer renderer;
-        [Tooltip("which material slot of that renderer")]
-        public int slot;
+        [Tooltip("which material slot of that renderer (0 = the first material)")]
+        [Min(0)] public int slot;
         [Tooltip("one per level. An empty entry keeps the material of the level before")]
         public Material[] perLevel;
     }
@@ -20,15 +22,20 @@ public class UpgradeLook : MonoBehaviour
     [Serializable]
     public class ObjectSet
     {
+        [Tooltip("Object that gets switched on and off with the upgrade level (candles, lamps, a chandelier...)")]
         public GameObject target;
-        [Tooltip("shown from this level on")]
-        public int minLevel;
+        [Tooltip("shown from this level on (0 = before anything is bought)")]
+        [Min(0)] public int minLevel;
         [Tooltip("and up to this level (99 = forever)")]
         public int maxLevel = 99;
     }
 
+    [Header("Setup")]
+    [Tooltip("Which shop upgrade this shows. Being in the scene is what puts it in the ledger")]
     [SerializeField] private ShopUpgradeSO upgrade;
+    [Tooltip("Materials swapped per level, like new floor boards or wallpaper")]
     [SerializeField] private List<MaterialSwap> materials = new List<MaterialSwap>();
+    [Tooltip("Objects switched on and off per level")]
     [SerializeField] private List<ObjectSet> objects = new List<ObjectSet>();
 
     public ShopUpgradeSO Upgrade => upgrade;

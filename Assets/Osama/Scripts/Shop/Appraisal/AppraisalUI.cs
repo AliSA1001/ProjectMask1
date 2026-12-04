@@ -5,23 +5,33 @@ using UnityEngine.UI;
 
 // the screen over the appraisal desk: the reference card, the notes of what the lens found, the lens itself
 // and the two verdict buttons
+[AddComponentMenu("Shop/Minigames/Appraisal UI")]
 public class AppraisalUI : MinigameScreen
 {
     [Header("Reference card")]
+    [Tooltip("Picture of the real maker's mark the item should carry")]
     [SerializeField] private Image referenceImage;
+    [Tooltip("Text for the maker's name on the card")]
     [SerializeField] private TMP_Text referenceName;
+    [Tooltip("Text for the short note under the card on what the real mark looks like")]
     [SerializeField] private TMP_Text referenceNote;
 
     [Header("Notes (one slot per mark)")]
+    [Tooltip("One per slot: the picture of a mark the lens found. Its parent object is the slot, hidden when the item has fewer marks")]
     [SerializeField] private Image[] noteImages;
+    [Tooltip("One per slot, same order as Note Images: the mark's name, then REAL or FAKE after the call")]
     [SerializeField] private TMP_Text[] noteLabels;
 
     [Header("Lens")]
+    [Tooltip("The lens circle that follows the mouse")]
     [SerializeField] private RectTransform lens;
+    [Tooltip("The picture inside the lens that shows the zoomed view. Its width also sets how big the lens is when looking for marks")]
     [SerializeField] private RawImage lensView;
 
     [Header("Verdict")]
+    [Tooltip("Button that calls the item genuine, same as the G key")]
     [SerializeField] private Button genuineButton;
+    [Tooltip("Button that calls the item fake, same as the F key")]
     [SerializeField] private Button fakeButton;
 
     public event Action<bool> OnVerdict; // true = called it fake

@@ -11,12 +11,15 @@ using UnityEngine.Playables;
 //   onStarted / onFinished are UnityEvents, use them for "after the cutscene do X" without writing code
 //   (onFinished also fires when the player skips)
 [RequireComponent(typeof(PlayableDirector))]
+[AddComponentMenu("Cutscenes/Cutscene")]
 public class Cutscene : MonoBehaviour
 {
+    [Header("Setup")]
     [Tooltip("Used to remember that a Play Once cutscene already played. Empty = the GameObject name")]
     [SerializeField] private string cutsceneId;
     [Tooltip("Plays one time per run of the game, later Play() calls are ignored")]
     [SerializeField] private bool playOnce;
+    [Tooltip("The player can hold Space, Esc or the gamepad A button to skip it. Skipping jumps to the end, so On Finished still runs")]
     [SerializeField] private bool canSkip = true;
 
     [Header("While it plays")]
@@ -30,7 +33,9 @@ public class Cutscene : MonoBehaviour
     [SerializeField] private GameObject[] hideWhilePlaying;
 
     [Header("Events")]
+    [Tooltip("Runs when the cutscene starts playing")]
     public UnityEvent onStarted;
+    [Tooltip("Runs when the cutscene ends or is skipped. Use it for what happens next (open a door, start the next cutscene...)")]
     public UnityEvent onFinished;
 
     private PlayableDirector director;

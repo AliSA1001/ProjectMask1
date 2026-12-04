@@ -16,13 +16,16 @@ public enum Appraisal
 [Serializable]
 public struct ShopItem
 {
+    [Tooltip("what the item is (name, base price, model)")]
     public ProductSO product;
+    [Tooltip("the state it was found in. Empty = the default condition in ShopSettings")]
     public ConditionSO condition;
-    // hidden truth, only the appraisal desk shows it. The player never sees this flag directly
+    [Tooltip("hidden truth, only the appraisal desk shows it. The player never sees this flag directly")]
     public bool fake;
+    [Tooltip("what the appraisal desk stamped on it. None = nobody looked at it yet")]
     public Appraisal appraisal;
-    // how much of its grime came off at the cleaning bench, 0 to 100 in steps of 10. 0 = never cleaned.
-    // Every 10% adds 10% to the price, so a spotless item sells for double (ShopSettings.GetSellPrice)
+    // every 10% adds a tenth of the clean bonus to the price (ShopSettings.GetSellPrice)
+    [Tooltip("how much of its grime came off at the cleaning bench, 0 to 100 in steps of 10. 0 = never cleaned")]
     public int cleaned;
 
     public ShopItem(ProductSO product, ConditionSO condition, bool fake = false, Appraisal appraisal = Appraisal.None, int cleaned = 0)

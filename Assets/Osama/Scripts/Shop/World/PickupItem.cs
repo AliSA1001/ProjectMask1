@@ -2,8 +2,11 @@ using UnityEngine;
 
 // a product lying around in the world. Look at it to see what it is, press interact to grab it
 [RequireComponent(typeof(BoxCollider))]
+[AddComponentMenu("Shop/World/Pickup Item")]
 public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 {
+    [Header("Item")]
+    [Tooltip("Which product this is (name, price, model). The model is spawned from it")]
     [SerializeField] private ProductSO product;
     [Tooltip("how dirty it is when found. Empty = the default condition from ShopSettings")]
     [SerializeField] private ConditionSO condition;
@@ -11,12 +14,16 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     [SerializeField] private bool fake;
     [Tooltip("ignore the box above and roll it from the product's fake chance when the game starts")]
     [SerializeField] private bool rollFake = true;
+    [Tooltip("Result of the appraisal desk. None = not checked yet (the normal value for a found item)")]
     [SerializeField] private Appraisal appraisal;
     [Tooltip("how much of its grime the cleaning bench took off, 0-100")]
     [SerializeField, Range(0, 100)] private int cleaned;
+
+    [Header("Look")]
     [Tooltip("Optional. If empty the model gets spawned from product.displayPrefab on Start")]
     [SerializeField] private Transform visual;
-    [SerializeField] private float minColliderSize = 0.35f; // small stuff is a pain to aim at otherwise
+    [Tooltip("Smallest size of the grab box in metres on each side, so tiny items are still easy to aim at")]
+    [SerializeField, Min(0f)] private float minColliderSize = 0.35f; // small stuff is a pain to aim at otherwise
 
     public ProductSO Product => product;
     public ShopItem Item => new ShopItem(product, condition, fake, appraisal, cleaned);

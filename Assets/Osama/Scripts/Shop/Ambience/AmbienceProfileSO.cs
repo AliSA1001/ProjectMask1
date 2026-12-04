@@ -1,11 +1,11 @@
 using UnityEngine;
 
 // one look for one area: the screen overlay plus how far the post fx get pushed while the player is inside.
-// make one per area (grass, steam, smoke, bush) from Assets > Create > Shop > Ambience Profile
-[CreateAssetMenu(menuName = "Shop/Ambience Profile", fileName = "AmbienceProfile")]
+// make one per area (grass, steam, smoke, bush) from Assets > Create > Shop > Shop World > Ambience Profile
+[CreateAssetMenu(menuName = "Shop/Shop World/Ambience Profile", fileName = "AmbienceProfile")]
 public class AmbienceProfileSO : ScriptableObject
 {
-    [Tooltip("Just a label, nothing reads it")]
+    [Tooltip("Just a label. It only names the overlay object in the Hierarchy while playing")]
     public string displayName = "Area";
 
     [Header("Screen overlay")]
@@ -13,11 +13,12 @@ public class AmbienceProfileSO : ScriptableObject
     public Sprite overlay;
     [Tooltip("Tints the overlay, the alpha here multiplies with Overlay Alpha")]
     public Color overlayTint = Color.white;
+    [Tooltip("How see-through the overlay is once fully faded in. 0 = invisible, 1 = solid")]
     [Range(0f, 1f)] public float overlayAlpha = 0.85f;
     [Tooltip("Seconds to fade in when he walks in")]
-    public float fadeIn = 0.8f;
+    [Min(0f)] public float fadeIn = 0.8f;
     [Tooltip("Seconds to fade out when he walks out")]
-    public float fadeOut = 1.2f;
+    [Min(0f)] public float fadeOut = 1.2f;
 
     [Header("Overlay motion")]
     [Tooltip("How far it sways sideways, in canvas pixels")]
@@ -34,11 +35,15 @@ public class AmbienceProfileSO : ScriptableObject
     [Header("Post fx")]
     [Tooltip("Unticked = this area leaves the picture alone and only draws the overlay")]
     public bool usePostFx = true;
+    [Tooltip("How dark the screen edges get while inside the area. 0 = none, 1 = heavy")]
     [Range(0f, 1f)] public float vignette = 0.3f;
+    [Tooltip("Colour of those dark edges. Black = plain shadow, a colour tints the edges instead")]
     public Color vignetteColor = Color.black;
+    [Tooltip("How soft the edge of the vignette is. Higher = a softer, wider fade")]
     [Range(0.01f, 1f)] public float vignetteSmoothness = 0.4f;
     [Tooltip("Minus drains the colour, plus makes it louder")]
     [Range(-100f, 100f)] public float saturation = 0f;
+    [Tooltip("Minus flattens the picture, plus makes darks darker and lights lighter")]
     [Range(-100f, 100f)] public float contrast = 0f;
     [Tooltip("Stops in light. Minus darkens the whole picture")]
     [Range(-2f, 2f)] public float exposure = 0f;

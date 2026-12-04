@@ -5,7 +5,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Hallmark", menuName = "Shop/Minigames/Hallmark")]
 public class HallmarkSO : ScriptableObject
 {
+    [Tooltip("name on the reference card at the appraisal desk, shown in capitals. Empty = the asset's file name")]
     public string displayName = "Crown & Shield";
+    [Tooltip("the real stamp: shown on the reference card and stamped on every genuine piece")]
     public Sprite genuine;
     [Tooltip("near copies a forger would get slightly wrong")]
     public Sprite[] fakes;

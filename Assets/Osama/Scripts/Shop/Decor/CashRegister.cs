@@ -2,12 +2,19 @@ using System.Collections;
 using UnityEngine;
 
 // the brass till on the counter. Every sale rings it and the drawer slides out and back
+[AddComponentMenu("Shop/Decor/Cash Register")]
 public class CashRegister : MonoBehaviour
 {
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("Child drawer that slides out on every sale. Optional")]
     [SerializeField] private Transform drawer;
-    [Tooltip("how far the drawer comes out, in its parent's space")]
+    [Tooltip("how far the drawer comes out, in its parent's space, in metres")]
     [SerializeField] private Vector3 drawerOut = new Vector3(0f, 0f, 0.16f);
+
+    [Header("Sound")]
+    [Tooltip("Till rings, one picked at random on every sale")]
     [SerializeField] private AudioClip[] ring;
+    [Tooltip("Volume of the ring, 0..1")]
     [Range(0f, 1f)] [SerializeField] private float volume = 0.75f;
 
     private Vector3 closed;
