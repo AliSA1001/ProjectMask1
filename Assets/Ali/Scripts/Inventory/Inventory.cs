@@ -387,10 +387,10 @@ public class Inventory : MonoBehaviour
          
             return false;
     }
-    public int HandleSendAmmo(int ammoType , int currentAmmoCount , int maxAmmo, bool isOneByOneBulletInsert)
+
+    
+    public int HandleSendAmmo(int ammoType, int currentAmmoCount, int maxAmmo, bool isOneByOneBulletInsert)
     {
-        if (!isOneByOneBulletInsert)
-        {
             int ammoCount = 0;
             int ammoNeededCount = maxAmmo - currentAmmoCount;
             Slot equppedSlot = hotbarSlots[equippedHotBarIndex];
@@ -425,46 +425,8 @@ public class Inventory : MonoBehaviour
 
             equppedSlot.AddAmmo(ammoCount);
             return ammoCount;
-        }
-        else
-        {
-            int ammoCount = 0;
-            int ammoNeededCount = 1;
-            Slot equppedSlot = hotbarSlots[equippedHotBarIndex];
-
-            foreach (Slot slot in allAmmo)
-            {
-                ItemSO item = slot.GetItem();
-                if (item != null) // check if we event have an item
-                {
-                    if (ammoType == item.ammoGunNumber)
-                    {
-                        if (ammoNeededCount <= 0)
-                        {
-                            return ammoCount;
-                        }
-                        if (slot.GetAmount() >= ammoNeededCount)
-                        {
-                            slot.RemoveAmount(ammoNeededCount);
-                            ammoCount += ammoNeededCount;
-                            equppedSlot.AddAmmo(ammoCount);
-                            return ammoCount;
-                        }
-                        else
-                        {
-                            ammoCount += slot.GetAmount();
-                            ammoNeededCount -= slot.GetAmount();
-                            slot.RemoveAmount(slot.GetAmount());
-                        }
-                    }
-                }
-            }
-
-            equppedSlot.AddAmmo(ammoCount);
-            return ammoCount;
-
-        }
-        }
+        
+    }
     private void OnAmmoUse()
     {
         Slot equppedSlot = hotbarSlots[equippedHotBarIndex];

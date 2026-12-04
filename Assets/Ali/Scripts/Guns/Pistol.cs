@@ -108,19 +108,35 @@ public class Pistol : MasterGun
     }
     private void OnBulletInsert(int bulletNumber)
     {
-        gunAmmo += Inventory.HandleSendAmmo(ammoTypeNumber, gunAmmo, maxAmmo, isOneByOneBulletInsertGun);
+        // 1. How many bullets should this insert add?
+        int roomLeft = maxAmmo - gunAmmo;
+        int toInsert = Mathf.Min(ChamberBulletsMaxCapacity[bulletNumber], roomLeft);
 
-        int nextbullet = bulletNumber + 1;
-        bool isLastBullet = nextbullet >= ChamberBulletsStates.Length;
-        if (isLastBullet || ChamberBulletsStates[nextbullet])
-        {
-            gunAnimator.Play("Reload_End_Pistol");
-            isReloading = false;
-           for (int i = 0;ChamberBulletsStates.Length > i; ++i)
-           {
-               ChamberBulletsStates[i] = true;
-           }
-        }
+        // 2. Ask inventory for exactly that many
+        int addedAmmo = Inventory.HandleSendAmmo(
+            ammoTypeNumber,
+            gunAmmo,
+            gunAmmo + toInsert,   // target total, not per-chamber capacity
+            isOneByOneBulletInsertGun);
+
+        gunAmmo += addedAmmo;
+        HandleCapacity();
+        HandleChamberState();
+
+        // 3. Decide whether to stop
+        bool inventoryRanOut = addedAmmo < toInsert;
+        bool gunIsFull = gunAmmo >= maxAmmo;
+        bool isLastChamber = bulletNumber + 1 >= ChamberBulletsMaxCapacity.Length;
+
+        if (inventoryRanOut || gunIsFull || isLastChamber)
+            EndReload();
+    }
+
+    private void EndReload()
+    {
+        isReloading = false;
+        gunAnimator.SetBool("IsReloding", false);
+        gunAnimator.Play("Reload_End_Pistol");
     }
 
     protected override void HandleShooting()
