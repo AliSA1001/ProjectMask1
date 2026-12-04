@@ -1,9 +1,9 @@
 public interface IShopCarrier
 {
     ShopUnit Next { get; }
-    bool CanHold(ShopUnit unit);
-    string ExplainRefusal(ShopUnit unit);
+    bool IsFull { get; }
     void Hold(ShopUnit unit);
     ShopUnit TakeNext();
+    bool TrySelect(ShopProduct product);
     void DescribeLoad(ShopPrompt status);
 }

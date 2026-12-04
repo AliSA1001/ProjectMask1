@@ -13,7 +13,6 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     [SerializeField, Min(0.1f)] private float decisionSeconds = 0.8f;
     [SerializeField, Min(0f)] private float pickSeconds = 1.1f;
     [SerializeField, Min(5f)] private float walkTimeout = 30f;
-    [SerializeField, Min(1f)] private float featuredWeight = 4f;
     [SerializeField, Min(0.5f)] private float turnSpeed = 6f;
 
     private NavMeshAgent agent;
@@ -22,28 +21,33 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     private Transform handPoint;
     private ShopShelfSlot target;
     private GameObject carried;
+    private ShopInteractor shopkeeper;
     private float patience;
     private int queuePosition = -1;
+    private bool browses;
+    private bool asked;
     private bool leaving;
 
     public event Action<ShopCustomer, ShopDeparture> Left;
 
     public ShopUnit Basket { get; private set; }
+    public string Question { get; private set; }
+    public ShopProduct Want { get; private set; }
+    public int Mood { get; private set; }
+    public bool Searched { get; private set; }
+    public ShopProduct Wanted => Basket.IsEmpty ? Want : Basket.Product;
+    public GameObject Look { get; private set; }
     public Transform BadgePoint { get; private set; }
-    public bool IsQueueing => !Basket.IsEmpty;
-    public bool IsReadyToPay => IsQueueing && queuePosition == 0 && HasArrived;
+    public bool IsQueueing => queuePosition >= 0 && !leaving;
+    public bool IsAtCounter => IsQueueing && queuePosition == 0 && HasArrived;
     public bool IsCarrying => carried != null;
     public float Patience => Mathf.Clamp01(patience / patienceSeconds);
     public float Speed => agent.velocity.magnitude;
 
+    private bool IsReadyToPay => IsAtCounter && !Basket.IsEmpty;
+    private string WaitingNode => Question.Remove(Question.IndexOf('_')) + "_Waiting";
     private bool HasArrived => agent.isOnNavMesh && !agent.pathPending &&
                                agent.remainingDistance <= Mathf.Max(0.2f, agent.stoppingDistance + 0.05f);
-
-    private string Activity =>
-        leaving ? "Heading out" :
-        IsQueueing ? "Waiting in line with " + Basket.Name :
-        target != null ? "Reaching for something" :
-        "Looking around";
 
     private void Awake()
     {
@@ -53,14 +57,19 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
 
     public void Dress(GameObject look)
     {
+        Look = look;
         Transform[] parts = Instantiate(look, transform, false).GetComponentsInChildren<Transform>(true);
         handPoint = Array.Find(parts, part => part.name == "HandPoint");
         BadgePoint = Array.Find(parts, part => part.name == "HeadTop");
     }
 
-    public void Begin(ShopVisit context)
+    public void Begin(ShopVisit context, ShopProduct want, string question, int mood, bool browseFirst)
     {
         visit = context;
+        Want = want;
+        Question = question;
+        Mood = mood;
+        browses = browseFirst;
         patience = patienceSeconds;
         if (TryWalk(visit.Entrance)) StartCoroutine(Visit());
         else Destroy(gameObject);
@@ -91,31 +100,74 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     {
         if (IsReadyToPay)
             prompt.SetTitle(Basket.Name + "   " + ShopText.Money(Basket.Price))
-                .AddLine("Patience " + ShopText.Percent(Patience))
                 .Offer(ShopVerb.Use, "Ring up the sale", () => visit.Checkout.TryServe(this));
-        else
-            prompt.SetTitle("Customer").AddLine(Activity);
+        else if (IsAtCounter)
+            prompt.Offer(ShopVerb.Use, "Talk", () => shopkeeper = interactor);
     }
 
     private IEnumerator Visit()
     {
         yield return Walk();
-        float browseLeft = browseSeconds;
-        while (!IsQueueing)
+        if (browses) yield return Browse();
+        if (Basket.IsEmpty && Question == null)
         {
-            yield return new WaitForSeconds(decisionSeconds);
-            browseLeft -= decisionSeconds;
-            if (TryChooseGoods()) yield return Pick();
-            else if (browseLeft <= 0f) Leave(ShopDeparture.FoundNothing);
-            else if (HasArrived) TryWalk(visit.Shelves[Random.Range(0, visit.Shelves.Count)].StandPosition);
+            Leave(ShopDeparture.FoundNothing);
+            yield break;
         }
 
         visit.Checkout.Join(this);
         while (true)
         {
             yield return null;
-            WaitInLine();
+            if (shopkeeper == null) WaitInLine();
+            else yield return Talk();
         }
+    }
+
+    private IEnumerator Browse()
+    {
+        for (float left = browseSeconds; left > 0f && Basket.IsEmpty; left -= decisionSeconds)
+        {
+            yield return new WaitForSeconds(decisionSeconds);
+            if (TryChooseGoods()) yield return Pick();
+            else if (HasArrived) TryWalk(visit.Shelves[Random.Range(0, visit.Shelves.Count)].StandPosition);
+        }
+    }
+
+    private IEnumerator Talk()
+    {
+        IShopCarrier holder = shopkeeper.HolderOf(Want);
+        shopkeeper = null;
+        yield return visit.Talk(asked ? WaitingNode : Question, this, holder != null);
+        string answer = visit.Answer;
+        if (answer == "sold" && holder.TrySelect(Want))
+        {
+            Basket = holder.TakeNext();
+            carried = Want.CreateDisplay(handPoint);
+            visit.Checkout.TryServe(this);
+        }
+        else if (answer == "wait" || answer == "shelf")
+        {
+            patience = patienceSeconds;
+            asked = true;
+            Searched = answer == "shelf";
+            if (Searched) yield return Fetch();
+        }
+        else Leave(answer switch
+        {
+            "later" => ShopDeparture.Later,
+            "tomorrow" => ShopDeparture.Tomorrow,
+            "refuse" => ShopDeparture.Refused,
+            _ => ShopDeparture.Declined
+        });
+    }
+
+    private IEnumerator Fetch()
+    {
+        visit.Checkout.Release(this, default);
+        queuePosition = -1;
+        yield return Browse();
+        visit.Checkout.Join(this);
     }
 
     private IEnumerator Pick()
@@ -148,7 +200,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
 
     private bool TryChooseGoods()
     {
-        if (!visit.TryPickGoods(featuredWeight, out ShopShelf shelf, out ShopShelfSlot slot) ||
+        if (!visit.TryPickGoods(Want, out ShopShelf shelf, out ShopShelfSlot slot) ||
             !TryWalk(shelf.StandPosition) || !slot.TryReserve(this))
             return false;
 
@@ -160,7 +212,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     {
         ShopCheckout checkout = visit.Checkout;
         int position = checkout.PositionOf(this);
-        patience -= Time.deltaTime * (position == 0 ? 1f : rearPatienceRate);
+        patience -= Time.deltaTime * (asked && Basket.IsEmpty ? (Mood == 0 ? 0f : rearPatienceRate) : position == 0 ? 1f : rearPatienceRate);
         if (patience <= 0f)
         {
             Leave(ShopDeparture.LostPatience);

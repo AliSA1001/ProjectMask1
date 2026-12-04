@@ -14,7 +14,8 @@ public sealed class ShopInteractor : MonoBehaviour, IShopPersistent
     [SerializeField, Min(1)] private int handCapacity = 6;
 
     private readonly InputActionMap keys = new InputActionMap("Shop");
-    private ShopHands hands;
+    private PlayerInput input;
+    private ShopLoad hands;
     private IShopCarrier equipped;
     private string useKey;
     private bool inventoryOpen;
@@ -25,12 +26,14 @@ public sealed class ShopInteractor : MonoBehaviour, IShopPersistent
     public ShopPrompt Prompt { get; } = new ShopPrompt();
     public ShopPrompt Load { get; } = new ShopPrompt();
     public IShopCarrier Carrier => equipped ?? hands;
-    private bool CanAct => isActiveAndEnabled && !inventoryOpen && !combinedInventoryOpen;
+    public int HandCount => hands.Units.Count;
+    public bool CanAct => isActiveAndEnabled && input.enabled && !inventoryOpen && !combinedInventoryOpen;
 
     private void Awake()
     {
-        hands = new ShopHands(handCapacity);
-        useKey = GetComponent<PlayerInput>().actions["Interact"].GetBindingDisplayString();
+        hands = new ShopLoad("Hands", handCapacity);
+        input = GetComponent<PlayerInput>();
+        useKey = input.actions["Interact"].GetBindingDisplayString();
         Bind(ShopVerb.UseAll, "<Keyboard>/f");
         Bind(ShopVerb.Cycle, "<Keyboard>/q");
         Bind(ShopVerb.Drop, "<Keyboard>/g");
@@ -61,11 +64,13 @@ public sealed class ShopInteractor : MonoBehaviour, IShopPersistent
 
     public string KeyFor(ShopVerb verb) => verb == ShopVerb.Use ? useKey : keys[verb.ToString()].GetBindingDisplayString();
     public void Unequip() => equipped = null;
+    public IShopCarrier HolderOf(ShopProduct product) => Carrier.TrySelect(product) ? Carrier : hands.TrySelect(product) ? hands : null;
     public void Capture(ShopSnapshot snapshot) => snapshot.AddUnits(HandsKey, hands.Units);
     public void Restore(ShopSnapshot snapshot) => hands.Restore(snapshot.TakeUnits(HandsKey));
 
     public void Equip(IShopCarrier carrier, Transform item)
     {
+        while (!hands.IsEmpty && !carrier.IsFull) carrier.Hold(hands.TakeNext());
         equipped = carrier;
         item.SetParent(view.transform, false);
         item.SetLocalPositionAndRotation(carryOffset, Quaternion.identity);
@@ -87,7 +92,8 @@ public sealed class ShopInteractor : MonoBehaviour, IShopPersistent
         Prompt.Clear();
         target?.Describe(this, Prompt);
         Load.Clear();
-        Carrier.DescribeLoad(Load);
+        if (equipped != null || !hands.IsEmpty) Carrier.DescribeLoad(Load);
+        Load.RemoveOffersUsedBy(Prompt);
     }
 
     private IShopInteractable FindTarget()

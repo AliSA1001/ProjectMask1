@@ -3,5 +3,9 @@ public enum ShopDeparture
     Served,
     FoundNothing,
     LostPatience,
-    SentHome
+    SentHome,
+    Later,
+    Tomorrow,
+    Refused,
+    Declined
 }

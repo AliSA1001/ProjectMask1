@@ -22,6 +22,6 @@ public sealed class ShopCustomerBadge : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(transform.position - viewer.position);
         ring.fillAmount = customer.Patience;
         ring.color = patienceColors.Evaluate(customer.Patience);
-        icon.sprite = customer.Basket.Product.Icon;
+        icon.sprite = customer.Wanted.Icon;
     }
 }

@@ -1,0 +1,194 @@
+title: Shop_Variables
+---
+<<declare $product = "">>
+<<declare $carrying = false>>
+<<declare $onShelf = false>>
+<<declare $searched = false>>
+<<declare $patience = 1>>
+<<declare $mood = 1>>
+<<declare $hour = 8>>
+<<declare $answer = "">>
+===
+
+title: Visitor_Ask
+---
+=> Customer: Morning. I've had a good look round, but I can't find any {$product}. <<if $mood == 1 and $hour < 11>>
+=> Customer: Sorry to bother you. Any {$product} tucked away somewhere? <<if $mood == 1>>
+=> Customer: I went round your shelves twice, I promise. No {$product}. Any in the back? <<if $mood == 1>>
+=> Customer: Mind if I ask you something? <<if $mood == 1>>
+    Customer: I'm after {$product}. I couldn't see any out front.
+=> Customer: No {$product} on the shelves. <<if $mood == 2>>
+=> Customer: You out of {$product}, or just not putting any out? <<if $mood == 2>>
+=> Customer: I need {$product}. Got any or not? <<if $mood == 2>>
+=> Customer: Barely past opening and your shelves are already bare. Any {$product}? <<if $mood == 2 and $hour < 10>>
+=> Customer: Please tell me you have {$product} somewhere. <<if $mood == 3>>
+=> Customer: I've walked half the district for {$product}. You're my last stop. <<if $mood == 3>>
+=> Customer: Sorry. I'm a bit out of breath. <<if $mood == 3>>
+    Customer: Any {$product} left? Anywhere at all?
+=> Customer: Glad you're still open. Any {$product} left? <<if $hour >= 15>>
+=> Customer: I've been standing here a while. Have you got {$product} or not? <<if $mood == 2 and $patience < 0.4>>
+=> Customer: Busy in here. Any {$product}, if it's no trouble? <<if $mood != 2 and $patience < 0.4>>
+=> Customer: Ration tins? The soup line ran dry before I got to the front. <<if $product == "ration tins">>
+=> Customer: My kids haven't had a proper meal in two days. Any ration tins? <<if $product == "ration tins">>
+=> Customer: I'll take any tin that still has food in it. <<if $product == "ration tins">>
+=> Customer: Bandages, if you have them. Caught my arm on the fence wire. <<if $product == "bandages">>
+=> Customer: My brother came back from the ruins bleeding. I need bandages. <<if $product == "bandages">>
+=> Customer: The clinic's boiling rags again. Got any real bandages? <<if $product == "bandages">>
+=> Customer: Pistol rounds. Something was scratching at our door all night. <<if $product == "pistol ammo">>
+=> Customer: The night watch is short on rounds. You sell pistol ammo? <<if $product == "pistol ammo">>
+=> Customer: A sealed jar, any size. I've got seeds to keep dry. <<if $product == "old jars">>
+=> Customer: My mother wants an old jar for pickling. She won't stop asking. <<if $product == "old jars">>
+=> Customer: The healer needs snake venom for her antivenom. You stock that? <<if $product == "snake venom">>
+=> Customer: Snake venom. Don't look at me like that, it's for medicine. <<if $product == "snake venom">>
+=> Customer: Someone swore you had an amethyst. Were they lying? <<if $product == "amethysts" and $mood == 2>>
+=> Customer: An amethyst, for a wedding ring. Any chance? <<if $product == "amethysts">>
+-> Here, I've got one on me. <<if $carrying>>
+    <<set $answer to "sold">>
+    => Customer: Oh, that's perfect. Thank you. <<if $mood == 1>>
+    => Customer: You're a lifesaver. <<if $mood == 1>>
+    => Customer: Good. I'll pay now. <<if $mood == 2>>
+    => Customer: That'll do. <<if $mood == 2>>
+    => Customer: Thank goodness. <<if $mood == 3>>
+    => Customer: You don't know what this means. <<if $mood == 3>>
+-> There's some on the shelf, just over there. <<if $onShelf and not $carrying>>
+    <<set $answer to "shelf">>
+    => Customer: Is there? I must have walked straight past. <<if $mood == 1>>
+    => Customer: Over there? I'd lose my head if this mask weren't holding it on. <<if $mood == 1>>
+    => Customer: Could've sworn I checked. Fine. <<if $mood == 2>>
+    => Customer: Then I'll fetch it myself. <<if $mood == 2>>
+    => Customer: Sorry, my head's all over the place today. <<if $mood == 3>>
+    => Customer: I'm sorry, I didn't see. I'll look again. <<if $mood == 3>>
+-> Give me a moment, I'll check the back. <<if not $carrying>>
+    <<set $answer to "wait">>
+    => Customer: Of course. I'll be right here. <<if $mood == 1>>
+    => Customer: Thank you. I'm in no hurry. <<if $mood == 1>>
+    => Customer: Be quick. <<if $mood == 2>>
+    => Customer: Fine. I'm counting. <<if $mood == 2>>
+    => Customer: Thank you. I'll wait. <<if $mood == 3>>
+    => Customer: Please. I'll wait as long as it takes. <<if $mood == 3>>
+-> None right now. Come back in a few hours. <<if $hour < 14>>
+    <<set $answer to "later">>
+    => Customer: A few hours. All right, I'll be back. <<if $mood == 1>>
+    => Customer: I'll find something to do till then. <<if $mood == 1>>
+    => Customer: I'll hold you to that. <<if $mood == 2>>
+    => Customer: Fine. But I'm not walking here a third time. <<if $mood == 2>>
+    => Customer: I'll come back. Please keep some for me. <<if $mood == 3>>
+    => Customer: A few hours. I can do that. Please don't forget me. <<if $mood == 3>>
+-> None today. Try again tomorrow. <<if $hour >= 14>>
+    <<set $answer to "tomorrow">>
+    => Customer: First thing in the morning, then. <<if $mood == 1>>
+    => Customer: I'll come by after the soup line. See you then. <<if $mood == 1>>
+    => Customer: Don't make me walk here for nothing. <<if $mood == 2>>
+    => Customer: A whole day. Wonderful. <<if $mood == 2>>
+    => Customer: All right. I'll manage somehow until then. <<if $mood == 3>>
+    => Customer: It'll be a long night. I'll be back in the morning. <<if $mood == 3>>
+-> Sorry, we don't have any.
+    <<set $answer to "no">>
+    => Customer: Ah, well. Thanks anyway. <<if $mood == 1>>
+    => Customer: Worth asking. You take care. <<if $mood == 1>>
+    => Customer: Figures. <<if $mood == 2>>
+    => Customer: Then I'll try the market. <<if $mood == 2>>
+    => Customer: Oh. I see. <<if $mood == 3>>
+    => Customer: I don't know where else to look. <<if $mood == 3>>
+===
+
+title: Visitor_Waiting
+---
+<<if $carrying>>
+    => Customer: Is that for me? <<if $mood != 2>>
+    => Customer: You found some! <<if $mood == 1>>
+    => Customer: That it? <<if $mood == 2>>
+    => Customer: Took your time. That mine? <<if $mood == 2 and $patience < 0.5>>
+    => Customer: Please say that's for me. <<if $mood == 3>>
+    -> Here you go.
+        <<set $answer to "sold">>
+        => Customer: Thank you. Truly. <<if $mood == 1>>
+        => Customer: Worth the wait. <<if $mood != 3>>
+        => Customer: Finally. <<if $mood == 2>>
+        => Customer: Bless you. <<if $mood == 3>>
+        => Customer: I could cry. Thank you. <<if $mood == 3>>
+    -> Sorry, this one's spoken for.
+        <<set $answer to "no">>
+        => Customer: Oh. Well. Never mind, then. <<if $mood == 1>>
+        => Customer: Then why show it to me? <<if $mood == 2>>
+        => Customer: Unbelievable. <<if $mood == 2>>
+        => Customer: Right. Of course. Someone needs it more. <<if $mood == 3>>
+<<else>>
+    <<if $searched>>
+        => Customer: I looked where you said. Nothing there now. <<if $mood != 2>>
+        => Customer: Someone must have got there first. <<if $mood == 1>>
+        => Customer: Your shelf's empty. Someone beat me to it. <<if $mood == 2>>
+    <<else>>
+        => Customer: Any luck? <<if $mood == 1>>
+        => Customer: Found anything? I've been admiring your shelves. <<if $mood == 1>>
+        => Customer: Well? <<if $mood == 2>>
+        => Customer: Still nothing? I can't wait all day. <<if $mood == 2>>
+        => Customer: Did you find any? <<if $mood == 3>>
+        => Customer: Is there any left? Please say yes. <<if $mood == 3>>
+        => Customer: I'm still here. Any {$product}? <<if $patience < 0.4>>
+    <<endif>>
+    -> There's some on the shelf now. <<if $onShelf>>
+        <<set $answer to "shelf">>
+        => Customer: Good. I'll have a look.
+        => Customer: Right. I'll go and see.
+    -> Still looking. One more minute.
+        <<set $answer to "wait">>
+        => Customer: Make it quick. <<if $mood == 2>>
+        => Customer: All right. <<if $mood != 2>>
+        => Customer: I'll be here. <<if $mood != 2>>
+    -> None left after all. Come back in a few hours. <<if $hour < 14>>
+        <<set $answer to "later">>
+        => Customer: You could have said so sooner. <<if $mood == 2>>
+        => Customer: All right. Later, then. <<if $mood != 2>>
+    -> None left after all. Try tomorrow. <<if $hour >= 14>>
+        <<set $answer to "tomorrow">>
+        => Customer: Right. Tomorrow it is. <<if $mood == 2>>
+        => Customer: Keep some for me, then. I'll come in the morning. <<if $mood != 2>>
+    -> Sorry, we're out.
+        <<set $answer to "no">>
+        => Customer: Thanks for looking, anyway. <<if $mood == 1>>
+        => Customer: All that waiting for nothing. <<if $mood == 2>>
+        => Customer: Right. I'll think of something. <<if $mood == 3>>
+<<endif>>
+===
+
+title: Visitor_Return
+---
+=> Customer: Morning. You said to come back for the {$product}. <<if $hour < 11>>
+=> Customer: It's me again. Did the {$product} come in? <<if $mood == 1>>
+=> Customer: Hello again! Any luck with the {$product}? <<if $mood == 1>>
+=> Customer: Back, like you said. Any {$product}? <<if $mood == 2>>
+=> Customer: You told me to come back. So, the {$product}? <<if $mood == 2>>
+=> Customer: I came back. Please tell me the {$product} came in. <<if $mood == 3>>
+=> Customer: I hope you kept some {$product} for me. <<if $mood == 3>>
+-> Here, as promised. <<if $carrying>>
+    <<set $answer to "sold">>
+    => Customer: You kept your word. Thank you. <<if $mood == 1>>
+    => Customer: I knew you'd come through. <<if $mood == 1>>
+    => Customer: Good. Your word's worth something, then. <<if $mood == 2>>
+    => Customer: Huh. You actually kept some back for me. <<if $mood == 2>>
+    => Customer: Thank you. Thank you. <<if $mood == 3>>
+    => Customer: I was so afraid you'd sell out before I got here. <<if $mood == 3>>
+-> There's some on the shelf now. Help yourself. <<if $onShelf and not $carrying>>
+    <<set $answer to "shelf">>
+    => Customer: Wonderful. <<if $mood == 1>>
+    => Customer: About time. <<if $mood == 2>>
+    => Customer: That's a relief. <<if $mood == 3>>
+-> Let me check the back. <<if not $carrying>>
+    <<set $answer to "wait">>
+    => Customer: I'll wait right here. <<if $mood != 2>>
+    => Customer: Go on, then. <<if $mood == 2>>
+-> Not yet. Come back in a few hours. <<if $hour < 14>>
+    <<set $answer to "later">>
+    => Customer: That's what you said last time. <<if $mood == 2>>
+    => Customer: All right. One more trip. <<if $mood != 2>>
+-> Not yet. Tomorrow, I promise. <<if $hour >= 14>>
+    <<set $answer to "tomorrow">>
+    => Customer: That's what you said last time. <<if $mood == 2>>
+    => Customer: One more night, then. <<if $mood != 2>>
+-> None came in. Sorry.
+    <<set $answer to "no">>
+    => Customer: Well, thanks for trying. <<if $mood == 1>>
+    => Customer: Then I'll stop asking. <<if $mood == 2>>
+    => Customer: I see. <<if $mood == 3>>
+===

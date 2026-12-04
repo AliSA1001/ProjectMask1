@@ -39,7 +39,6 @@ public sealed class ShopCheckout : MonoBehaviour, IShopInteractable
     public void Describe(ShopInteractor interactor, ShopPrompt prompt)
     {
         ShopCustomer front = Front;
-        if (front != null && front.IsReadyToPay) front.Describe(interactor, prompt);
-        else prompt.SetTitle("Counter").AddLine(front == null ? "Nobody is waiting" : "A customer is on the way");
+        if (front != null && front.IsAtCounter) front.Describe(interactor, prompt);
     }
 }
