@@ -20,7 +20,8 @@ public class MasterGun : MonoBehaviour
     [SerializeField] protected float fireRate = 0.5f;
     [SerializeField] protected float bulletSpeed = 50f;
     [SerializeField] protected int gunAmmo = 999;
-    [SerializeField] private int maxAmmo = 80;
+    [SerializeField] protected int maxAmmo = 80;
+    [SerializeField] protected bool isOneByOneBulletInsertGun = false;
 
     [Header("HipFire")]//HipFire
     [SerializeField] private float UnAimDownSightSpeed;
@@ -72,7 +73,7 @@ public class MasterGun : MonoBehaviour
     [Header("Conection")]
     [SerializeField] private ReloadEvent reloadEvent;
     [SerializeField] private NewRecoil recoilNewScript;
-    private bool isReloading = false;
+    protected bool isReloading = false;
 
     //events 
     public static Action<bool> OnShoting;
@@ -84,7 +85,7 @@ public class MasterGun : MonoBehaviour
     [SerializeField] private TMP_Text text_Ammo;
 
     // Timer to track when we can shoot again
-    protected float nextFireTime;
+   protected float nextFireTime;
 
 
     //input button
@@ -97,16 +98,16 @@ public class MasterGun : MonoBehaviour
 
 
     // Conection to the inventory to get the ammo for the gun 
-    [SerializeField] private Inventory Inventory;
-    [SerializeField] private int ammoTypeNumber;
-    [SerializeField] private GameObject container;
-    [SerializeField] private GameObject combineInventoryContainer;
+    [SerializeField] protected Inventory Inventory;
+    [SerializeField] protected int ammoTypeNumber;
+    [SerializeField] protected GameObject container;
+    [SerializeField] protected GameObject combineInventoryContainer;
     
 
     public static Action OnAmmoUse;
 
 
-    private void Awake()
+    protected void Awake()
     {
         recoilData = new float[8] { recoilX, recoilY, recoilZ, aimRecoilX, aimRecoilY, aimRecoilZ, snappiness, returnSpeed };
         gunAudioSource = GetComponent<AudioSource>();
@@ -131,7 +132,7 @@ public class MasterGun : MonoBehaviour
 
        // text_Ammo.text = gunAmmo.ToString();
     }
-    private void OnEnable()
+    protected virtual void OnEnable()
     {
         if(reloadEvent != null)
         reloadEvent.OnReload += OnReload;
@@ -144,7 +145,7 @@ public class MasterGun : MonoBehaviour
 
 
     }
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
         if (reloadEvent != null)
             reloadEvent.OnReload -= OnReload;
@@ -154,24 +155,24 @@ public class MasterGun : MonoBehaviour
 
     }
 
-    private void OnMagAdd()
+    protected virtual void OnMagAdd()// for sounds
     {
         gunAudioSource.PlayOneShot(magAdded);
     }
 
-    private void OnMagRemove()
+    protected virtual void OnMagRemove() //for sounds
     {
         gunAudioSource.PlayOneShot(magRemove);
     }
 
-    public void NewAmmoAmount(int amount)
+    public virtual void NewAmmoAmount(int amount)
     {
         gunAmmo = amount;
     }
-   private void OnReload()
+    protected virtual void OnReload() // here we send ammo to the inventory
     {
-        gunAmmo += Inventory.HandleSendAmmo(ammoTypeNumber, gunAmmo, maxAmmo);
-        isReloading = false ;
+        gunAmmo += Inventory.HandleSendAmmo(ammoTypeNumber, gunAmmo, maxAmmo , isOneByOneBulletInsertGun);
+        isReloading = false ; 
         gunAnimator.SetBool("IsReloding", isReloading);
 
     }
@@ -204,14 +205,18 @@ public class MasterGun : MonoBehaviour
     {
         if (attackTrigger && nextFireTime <= Time.time)
         {
+           
+
             if (gunAmmo <= 0)
             {
                 return;
             }
             else
             {
+                // if it is auto gun
                 gunAnimator.SetBool("IsShoting", true);
-                ShootFeedback.Play();
+                // if it is one shot gun
+                gunAnimator.SetTrigger("Shoting");
                 recoilNewScript.RecoilFire();
                 HandleShotSounds();
                 HandleSubtractFromInventory();
@@ -343,7 +348,6 @@ public class MasterGun : MonoBehaviour
 
 
         }
-        gunAnimator.SetLayerWeight(1,aimLayerWighet);
     }
 
     private void OnIsInCombainInventory(bool isCombineInventoryOpen)
@@ -386,7 +390,7 @@ public class MasterGun : MonoBehaviour
 
         }
     }
-    public void OnReload(InputAction.CallbackContext context)
+    public virtual void OnReload(InputAction.CallbackContext context)
     {
         if(Inventory.DoWeHaveTheRightAmmoType(ammoTypeNumber))
         {
