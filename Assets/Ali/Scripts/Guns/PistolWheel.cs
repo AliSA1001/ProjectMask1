@@ -5,6 +5,9 @@ public class PistolWheel : MonoBehaviour
     [SerializeField] private Transform PisolWheelTransform;
     [SerializeField] private float wheelSpeed;
     [SerializeField] private Transform[] bullets;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip mag;
+    [SerializeField] private AudioClip bulletInsertSound;
 
     private Quaternion targetRotation;
     
@@ -40,5 +43,13 @@ public class PistolWheel : MonoBehaviour
         targetRotation = new Quaternion(0,0, 0, 0);
 
         PisolWheelTransform.localRotation = new Quaternion(0,0, 0, 0);
+
+        audioSource.PlayOneShot(mag);
+    }
+    public void OnBulletInsert(int ChamberNumber)
+    {
+        audioSource.PlayOneShot(bulletInsertSound);
+        Transform currentBullet = bullets[ChamberNumber];
+        currentBullet.localScale = Vector3.one;
     }
 }

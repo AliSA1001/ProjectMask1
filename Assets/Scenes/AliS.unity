@@ -14151,7 +14151,7 @@ MonoBehaviour:
   magAdded: {fileID: 8300000, guid: 5d6d4ff74da326c4d803723caedde707, type: 3}
   hitLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   blendSmoothTime: 0.1
   reloadEvent: {fileID: 880805758}
   recoilNewScript: {fileID: 1064114819}
@@ -14161,6 +14161,11 @@ MonoBehaviour:
   ammoTypeNumber: 1
   container: {fileID: 482452506}
   combineInventoryContainer: {fileID: 203838483}
+--- !u!82 &1881963667 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 998578617421821499, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+  m_PrefabInstance: {fileID: 2147892962249754377}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1883273460
 GameObject:
   m_ObjectHideFlags: 0
@@ -19331,6 +19336,18 @@ PrefabInstance:
       propertyPath: combineInventoryContainer
       value: 
       objectReference: {fileID: 203838483}
+    - target: {fileID: 2671738246951779629, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: mag
+      value: 
+      objectReference: {fileID: 8300000, guid: a04355099a5d1934c9a73ef6a63c6168, type: 3}
+    - target: {fileID: 2671738246951779629, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: audioSource
+      value: 
+      objectReference: {fileID: 1881963667}
+    - target: {fileID: 2671738246951779629, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: bulletInsertSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 91e82459380d7354caaa7a87004465aa, type: 3}
     - target: {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: gunAmmo
       value: 5
@@ -19499,7 +19516,8 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -19507,7 +19525,7 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 880805750}
     - targetCorrespondingSourceObject: {fileID: 6246738630513774290, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
-      insertIndex: 2
+      insertIndex: 1
       addedObject: {fileID: 1881963664}
   m_SourcePrefab: {fileID: 100100000, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
 --- !u!4 &2154221591046042384
