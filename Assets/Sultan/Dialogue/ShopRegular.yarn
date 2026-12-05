@@ -1,0 +1,146 @@
+title: Regular_Asking
+---
+<<if visited_count("Regular_Asking") == 0>>
+    => Old Man: Good day. Forgive an old man, but do you ever come by a king's mirror? The kind that shows the face under the mask.
+    => Old Man: They say a king's mirror shows who you were before. Could you find one for me?
+    => Old Man: My eyes are failing, but I'd know a king's mirror anywhere. Might one come your way?
+<<else>>
+    => Old Man: Me again. I know what you said, but I had to ask. Has a king's mirror come your way?
+    => Old Man: Good day. Still looking for that king's mirror. Anything?
+    => Old Man: I asked before, I know. A king's mirror. Has one turned up?
+<<endif>>
+-> As it happens, I have one right here. <<if $carrying>>
+    <<set $answer to "sold">>
+    <<jump Regular_Sold>>
+-> There's one on the shelf over there. <<if $onShelf and not $carrying>>
+    <<set $answer to "shelf">>
+    <<jump Regular_Shelf>>
+-> Yes, come later and we'll see.
+    <<set $answer to "later">>
+    <<jump Regular_Later>>
+-> No.
+    <<set $answer to "no">>
+    => Old Man: Then I'll ask again tomorrow. Nothing stays lost forever.
+    => Old Man: Well, it was a long shot. I'll look in another day.
+    => Old Man: Ah. There can't be many left in the world. Good day to you.
+===
+
+title: Regular_Promised
+---
+<<if $carrying and visited_count("Regular_Offer") > 0>>
+    => Old Man: There it is again. Will you let me have it this time?
+    => Old Man: You're holding my mirror again. Please tell me today's the day.
+    <<jump Regular_Offer>>
+<<elseif $carrying>>
+    => Old Man: Wait. What's that in your hands? Is that a king's mirror?
+    => Old Man: Is that a king's mirror you're holding? Don't tease an old man.
+    <<jump Regular_Offer>>
+<<elseif visited_count("Regular_Offer") > 0>>
+    => Old Man: I've seen the mirror with my own eyes now. Is today the day?
+    => Old Man: Since you showed me that mirror, I can hardly sleep. May I have it today?
+<<else>>
+    => Old Man: I came back, as you said. Any sign of the mirror? <<if visited_count("Regular_Promised") == 0>>
+    => Old Man: Here I am again. Has the mirror turned up? <<if visited_count("Regular_Promised") == 0>>
+    => Old Man: Back again. These old legs know the way to your door by now. The mirror? <<if visited_count("Regular_Promised") >= 1>>
+    => Old Man: I've lost count of my visits. Has the mirror come? <<if visited_count("Regular_Promised") >= 2>>
+    => Old Man: I thought I'd try early today. Any luck with the mirror? <<if $hour < 10>>
+<<endif>>
+<<jump Regular_Search>>
+===
+
+title: Regular_Refused
+---
+<<if $carrying>>
+    => Old Man: You still have it. Have you thought it over?
+    => Old Man: I didn't sleep last night. Will you sell me that mirror now?
+    <<jump Regular_Offer>>
+<<endif>>
+=> Old Man: I've thought of little else since I saw that mirror. Will you sell it to me now?
+=> Old Man: About the mirror. Have you changed your mind?
+<<jump Regular_Search>>
+===
+
+title: Regular_Waiting
+---
+<<if $carrying>>
+    => Old Man: Is that it? Let me see it.
+    => Old Man: There. In your hands. Is that it?
+    <<jump Regular_Offer>>
+<<endif>>
+<<if $searched>>
+    => Old Man: I looked, but it wasn't there. Someone else's hands, perhaps.
+    => Old Man: Not on the shelf. Not that these eyes could find, anyway.
+<<else>>
+    => Old Man: Well? Any luck?
+    => Old Man: I can wait. I've waited this long.
+    => Old Man: Still looking? No hurry. Well, a little hurry. I'm not young.
+<<endif>>
+<<jump Regular_Search>>
+===
+
+title: Regular_Offer
+---
+-> Here it is.
+    <<set $answer to "sold">>
+    <<jump Regular_Sold>>
+-> No, it's not for sale.
+    <<set $answer to "refuse">>
+    => Old Man: Everything has a price, friend. I'll come back tomorrow and we'll talk.
+    => Old Man: Not for sale? Sleep on it. I'll come back tomorrow.
+    => Old Man: Stubborn. So am I. I'll be back in the morning.
+    => Old Man: Still no. Then I'll keep coming until it's yes. <<if visited_count("Regular_Offer") > 0>>
+-> No. Come back later.
+    <<set $answer to "later">>
+    => Old Man: Later. Now that I've seen it, I'll be back. Don't let anyone else have it. <<if $hour < 14>>
+    => Old Man: Right in front of me, and I'm to wait? Fine. A few hours. <<if $hour < 14>>
+    => Old Man: Then I'll come at first light. Keep it safe for me tonight. <<if $hour >= 14>>
+    => Old Man: I'll dream about it tonight, I expect. Until the morning. <<if $hour >= 14>>
+===
+
+title: Regular_Search
+---
+-> It's on the shelf, over there. <<if $onShelf>>
+    <<set $answer to "shelf">>
+    <<jump Regular_Shelf>>
+-> Wait here, I'll go and get it.
+    <<set $answer to "wait">>
+    => Old Man: Go on. I'm not going anywhere.
+    => Old Man: I'll wait. I've had plenty of practice.
+    => Old Man: Take your time. I'll lean on your counter, if you don't mind.
+-> It's not for sale. <<if visited_count("Regular_Offer") > 0>>
+    <<set $answer to "refuse">>
+    => Old Man: Then I'll keep asking. I've little else to do.
+    => Old Man: Still no? I'll be back tomorrow all the same.
+    => Old Man: You're a hard one. Good day, then.
+-> Not yet.
+    <<set $answer to "tomorrow">>
+    => Old Man: Then I'll leave you be until tomorrow.
+    => Old Man: Another night, then. I've slept through worse.
+    => Old Man: Patience, I keep telling myself. Until tomorrow, friend.
+-> Come back later.
+    <<set $answer to "later">>
+    <<jump Regular_Later>>
+===
+
+title: Regular_Sold
+---
+=> Old Man: At last. Worth every coin.
+=> Old Man: My hands are shaking. Thank you.
+=> Old Man: After all these years. Here, take my coin.
+===
+
+title: Regular_Shelf
+---
+=> Old Man: On the shelf? These eyes of mine. Let me look.
+=> Old Man: Right under my nose. Let me see it.
+===
+
+title: Regular_Later
+---
+=> Old Man: Later, then. I've waited years. A few more hours won't hurt. <<if $hour < 14>>
+=> Old Man: I'll sit by the well a while and come back. <<if $hour < 14>>
+=> Old Man: I'll find some shade and pretend I'm not counting the hours. <<if $hour < 14>>
+=> Old Man: The day's nearly done. I'll come back tomorrow. <<if $hour >= 14>>
+=> Old Man: It's late, and it's a long walk home. I'll come back in the morning. <<if $hour >= 14>>
+=> Old Man: The light's going. I'll try my luck in the morning. <<if $hour >= 14>>
+===

@@ -6,7 +6,7 @@ using UnityEngine;
 [Serializable]
 public sealed class ShopSnapshot
 {
-    private const int CurrentVersion = 3;
+    private const int CurrentVersion = 6;
 
     [Serializable]
     private struct Entry
@@ -18,68 +18,85 @@ public sealed class ShopSnapshot
         public float durability;
     }
 
+    [Serializable]
+    private struct Visitor
+    {
+        public int look;
+        public string want;
+        public int mood;
+        public float due;
+    }
+
     [SerializeField] private int version = CurrentVersion;
-    [SerializeField] private List<Entry> stocks = new List<Entry>();
     [SerializeField] private List<Entry> units = new List<Entry>();
+    [SerializeField] private List<Visitor> visitors = new List<Visitor>();
+    [SerializeField] private List<string> memoryKeys = new List<string>();
+    [SerializeField] private List<float> memoryValues = new List<float>();
     private readonly ShopProductCatalog catalog;
 
     public ShopSnapshot(ShopProductCatalog catalog) => this.catalog = catalog;
 
-    [field: SerializeField] public int Shift { get; set; }
-    [field: SerializeField] public ShopRecords Records { get; set; } = new ShopRecords();
+    [field: SerializeField] public int Day { get; set; }
+    [field: SerializeField] public float Hour { get; set; }
+    [field: SerializeField] public long Money { get; set; }
+    [field: SerializeField] public int RegularStage { get; set; }
+    [field: SerializeField] public float RegularDue { get; set; }
+    [field: SerializeField] public float NextDrop { get; set; }
     public bool IsCurrent => version == CurrentVersion;
     public IEnumerable<ShopUnit> Leftovers => units.Select(ToUnit).Where(unit => !unit.IsEmpty);
 
-    public IEnumerable<InventoryStack> TakeStocks(string location) => Take(stocks, location).Select(ToStack).Where(stack => !stack.IsEmpty);
-    public IEnumerable<ShopUnit> TakeUnits(string location) => Take(units, location).Select(ToUnit).Where(unit => !unit.IsEmpty);
+    public IEnumerable<(int look, ShopProduct want, int mood, float due)> Visitors => visitors
+        .Select(visitor => (visitor.look, want: catalog.TryResolve(visitor.want, out ShopProduct want, out _) ? want : null, visitor.mood, visitor.due))
+        .Where(visitor => visitor.want != null);
 
-    public void AddStocks(string location, IEnumerable<InventoryStack> source)
+    public Dictionary<string, float> Memory
     {
-        foreach (InventoryStack stack in source)
-            if (catalog.TryGetProduct(stack.Item, out ShopProduct product))
-                Add(stocks, location, product, stack);
+        get => memoryKeys.Zip(memoryValues, (key, value) => (key, value)).ToDictionary(note => note.key, note => note.value);
+        set
+        {
+            memoryKeys = value.Keys.ToList();
+            memoryValues = value.Values.ToList();
+        }
+    }
+
+    public void AddVisitor(int look, ShopProduct want, int mood, float due)
+    {
+        if (catalog.TryGetId(want, out string id)) visitors.Add(new Visitor { look = look, want = id, mood = mood, due = due });
+    }
+
+    public IEnumerable<ShopUnit> TakeUnits(string location)
+    {
+        List<Entry> taken = units.FindAll(entry => entry.location == location);
+        units.RemoveAll(entry => entry.location == location);
+        return taken.Select(ToUnit).Where(unit => !unit.IsEmpty);
     }
 
     public void AddUnits(string location, IEnumerable<ShopUnit> source)
     {
         foreach (ShopUnit unit in source)
-            Add(units, location, unit.Product, unit.Stock);
-    }
-
-    private void Add(List<Entry> target, string location, ShopProduct product, InventoryStack stack)
-    {
-        if (!catalog.TryGetId(product, out string id))
         {
-            Debug.LogError($"{product} has no catalog id, so it was left out of the save.");
-            return;
+            if (!catalog.TryGetId(unit.Product, out string id))
+            {
+                Debug.LogError($"{unit.Product} has no catalog id, so it was left out of the save.");
+                continue;
+            }
+
+            units.Add(new Entry
+            {
+                location = location,
+                product = id,
+                amount = unit.Stock.Amount,
+                ammo = unit.Stock.Ammo,
+                durability = unit.Stock.Durability
+            });
         }
-
-        target.Add(new Entry
-        {
-            location = location,
-            product = id,
-            amount = stack.Amount,
-            ammo = stack.Ammo,
-            durability = stack.Durability
-        });
-    }
-
-    private static List<Entry> Take(List<Entry> source, string location)
-    {
-        List<Entry> taken = source.FindAll(entry => entry.location == location);
-        source.RemoveAll(entry => entry.location == location);
-        return taken;
-    }
-
-    private InventoryStack ToStack(Entry entry)
-    {
-        catalog.TryResolve(entry.product, out _, out ItemSO item);
-        return new InventoryStack(item, entry.amount, entry.ammo, entry.durability);
     }
 
     private ShopUnit ToUnit(Entry entry)
     {
-        catalog.TryResolve(entry.product, out ShopProduct product, out _);
-        return entry.amount == 0 ? ShopUnit.Loose(product) : ShopUnit.Tracked(product, ToStack(entry));
+        catalog.TryResolve(entry.product, out ShopProduct product, out ItemSO item);
+        return entry.amount == 0
+            ? ShopUnit.Loose(product)
+            : ShopUnit.Tracked(product, new InventoryStack(item, entry.amount, entry.ammo, entry.durability));
     }
 }

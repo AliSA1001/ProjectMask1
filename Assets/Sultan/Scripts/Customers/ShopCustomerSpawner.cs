@@ -7,7 +7,6 @@ using Random = UnityEngine.Random;
 
 public sealed class ShopCustomerSpawner : MonoBehaviour, IShopPersistent
 {
-    private const string PromisedKey = "promised";
     private const string ReturnNode = "Visitor_Return";
 
     [Serializable]
@@ -17,19 +16,28 @@ public sealed class ShopCustomerSpawner : MonoBehaviour, IShopPersistent
         public ShopProduct want;
     }
 
+    private enum Stage { Asking, Promised, Refused, Served }
+
     [SerializeField] private ShopCustomer template;
     [SerializeField] private GameObject[] looks = Array.Empty<GameObject>();
     [SerializeField] private Errand[] errands = Array.Empty<Errand>();
-    [SerializeField] private ShopShift shift;
+    [SerializeField] private GameObject regularLook;
+    [SerializeField] private ShopProduct regularWant;
+    [SerializeField] private ShopHours hours;
     [SerializeField] private ShopVisit visit;
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private Vector2 spawnInterval = new Vector2(5f, 9f);
     [SerializeField, Min(0f)] private float firstVisitDelay = 2f;
     [SerializeField, Min(1)] private int maxCustomers = 3;
+    [SerializeField, Min(0.5f)] private float laterHours = 3f;
+    [SerializeField] private bool regularReturnsOnOpen = true;
 
     private readonly List<ShopCustomer> customers = new List<ShopCustomer>();
-    private readonly Queue<(GameObject look, ShopProduct want)> promised = new Queue<(GameObject, ShopProduct)>();
-    private int returning;
+    private readonly List<(GameObject look, ShopProduct want, int mood, float due)> expected = new List<(GameObject, ShopProduct, int, float)>();
+    private ShopCustomer regular;
+    private Stage stage;
+    private float regularDue;
+    private bool returnAtOnce;
     private float nextVisit = float.PositiveInfinity;
 
     public event Action<ShopCustomer, ShopDeparture> CustomerLeft;
@@ -38,73 +46,102 @@ public sealed class ShopCustomerSpawner : MonoBehaviour, IShopPersistent
 
     private void OnEnable()
     {
-        shift.Opened += Open;
-        shift.Closing += SendEveryoneHome;
+        hours.Opened += Open;
+        hours.Closing += SendEveryoneHome;
     }
 
     private void OnDisable()
     {
-        shift.Opened -= Open;
-        shift.Closing -= SendEveryoneHome;
+        hours.Opened -= Open;
+        hours.Closing -= SendEveryoneHome;
     }
 
     private void Update()
     {
         customers.RemoveAll(customer => customer == null);
-        if (!shift.AcceptsCustomers || Time.time < nextVisit) return;
+        if (!hours.IsOpen || Time.time < nextVisit) return;
 
         nextVisit = Time.time + Random.Range(spawnInterval.x, spawnInterval.y);
         if (customers.Count < maxCustomers) SpawnNext();
     }
 
-    public void Capture(ShopSnapshot snapshot) =>
-        snapshot.AddUnits(PromisedKey, promised.Select(promise => ShopUnit.Loose(promise.want)));
+    public void Capture(ShopSnapshot snapshot)
+    {
+        snapshot.RegularStage = (int)stage;
+        snapshot.RegularDue = regularDue;
+        snapshot.Memory = visit.Memory;
+        foreach (var visitor in expected)
+            snapshot.AddVisitor(Array.IndexOf(looks, visitor.look), visitor.want, visitor.mood, visitor.due);
+    }
 
     public void Restore(ShopSnapshot snapshot)
     {
-        foreach (ShopUnit unit in snapshot.TakeUnits(PromisedKey))
-            promised.Enqueue((looks[Random.Range(0, looks.Length)], unit.Product));
+        stage = (Stage)snapshot.RegularStage;
+        regularDue = snapshot.RegularDue;
+        visit.Memory = snapshot.Memory;
+        foreach (var visitor in snapshot.Visitors.Where(visitor => visitor.look >= 0 && visitor.look < looks.Length))
+            expected.Add((looks[visitor.look], visitor.want, visitor.mood, visitor.due));
     }
 
-    private void Open(ShopShift openedShift)
+    private void Open(ShopHours source)
     {
         nextVisit = Time.time + firstVisitDelay;
-        returning = promised.Count;
+        returnAtOnce = regularReturnsOnOpen;
     }
 
     private void SpawnNext()
     {
-        if (returning > 0)
+        int due = expected.FindIndex(visitor => hours.Now >= visitor.due);
+        if (regular == null && stage != Stage.Served && (returnAtOnce || hours.Now >= regularDue))
         {
-            returning--;
-            (GameObject look, ShopProduct want) = promised.Dequeue();
-            Spawn(look, ReturnNode, want);
-            return;
+            returnAtOnce = false;
+            regular = Spawn(regularLook, regularWant, "Regular_" + stage, 0, false);
         }
-
-        Errand errand = errands[Random.Range(0, errands.Length)];
-        Spawn(looks[Random.Range(0, looks.Length)], errand.asks ? "Visitor_Ask" : null, errand.want);
+        else if (due >= 0)
+        {
+            var visitor = expected[due];
+            expected.RemoveAt(due);
+            Spawn(visitor.look, visitor.want, ReturnNode, visitor.mood, false);
+        }
+        else
+        {
+            Errand errand = errands[Random.Range(0, errands.Length)];
+            Spawn(looks[Random.Range(0, looks.Length)], errand.want, errand.asks ? "Visitor_Ask" : null, Random.Range(1, 4), true);
+        }
     }
 
-    private void Spawn(GameObject look, string question, ShopProduct want)
+    private ShopCustomer Spawn(GameObject look, ShopProduct want, string question, int mood, bool browses)
     {
-        if (!NavMesh.SamplePosition(spawnPoint.position, out NavMeshHit hit, 1f, NavMesh.AllAreas)) return;
+        if (!NavMesh.SamplePosition(spawnPoint.position, out NavMeshHit hit, 1f, NavMesh.AllAreas)) return null;
 
         ShopCustomer customer = Instantiate(template, hit.position, spawnPoint.rotation);
         customer.Dress(look);
         customer.Left += Settle;
         customers.Add(customer);
-        customer.Begin(visit, question, want);
+        customer.Begin(visit, want, question, mood, browses);
+        return customer;
     }
 
     private void Settle(ShopCustomer leaver, ShopDeparture reason)
     {
-        if (reason == ShopDeparture.Promised || (reason == ShopDeparture.SentHome && leaver.Question == ReturnNode))
-            promised.Enqueue((leaver.Look, leaver.Want));
+        bool promised = reason == ShopDeparture.Later || reason == ShopDeparture.Tomorrow;
+        float due = (reason == ShopDeparture.Later ? hours.Now + laterHours : hours.Tomorrow) + Random.Range(0f, 2f);
+        if (leaver == regular)
+        {
+            regularDue = due;
+            if (reason == ShopDeparture.Served) stage = Stage.Served;
+            else if (reason == ShopDeparture.Refused) stage = Stage.Refused;
+            else if (promised) stage = Stage.Promised;
+        }
+        else if (promised || (reason == ShopDeparture.SentHome && leaver.Question == ReturnNode))
+        {
+            expected.Add((leaver.Look, leaver.Want, leaver.Mood, due));
+        }
+
         CustomerLeft?.Invoke(leaver, reason);
     }
 
-    private void SendEveryoneHome(ShopShift closingShift)
+    private void SendEveryoneHome(ShopHours source)
     {
         foreach (ShopCustomer customer in customers)
             if (customer != null) customer.Leave(ShopDeparture.SentHome);
