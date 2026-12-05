@@ -17,7 +17,8 @@ public class PistolWheel : MonoBehaviour
 
     private void Start()
     {
-        targetRotation = PisolWheelTransform.localRotation;
+        initialRotation = PisolWheelTransform.localRotation;
+        targetRotation = initialRotation;
         
     }
 
@@ -42,9 +43,9 @@ public class PistolWheel : MonoBehaviour
 
    public void OnReloadWheel()
     {
-        targetRotation = new Quaternion(0,0, 0, 0);
+        targetRotation = initialRotation;
 
-        PisolWheelTransform.localRotation = new Quaternion(0,0, 0, 0);
+        PisolWheelTransform.localRotation = initialRotation;
 
         audioSource.PlayOneShot(mag);
     }
