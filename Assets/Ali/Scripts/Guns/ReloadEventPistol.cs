@@ -1,23 +1,14 @@
 using System;
 using UnityEngine;
 
-public class ReloadEventPistol : MonoBehaviour
+public class ReloadEventPistol : ReloadEvent
 {
-
-    public event Action OnReload;
-
-    public event Action<int> OnBulletInsert;
-   
-
-    
-
-    private void OnEndReload()
+    [SerializeField] private Pistol2 pistol2;
+    protected override void OnEndReload()
     {
-        OnReload?.Invoke();
+
+        pistol2.HandleRefillTheMag();
+        base.OnEndReload();
     }
 
-    private void  OnBullet_One_Insert_Caller(int bulletNumber)
-    {
-        OnBulletInsert?.Invoke(bulletNumber);
-    }
 }

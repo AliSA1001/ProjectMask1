@@ -7027,6 +7027,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3f6335a4652aa649948e2a3d3628367, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReloadEventPistol
+  pistol2: {fileID: 1881963668}
 --- !u!114 &880805756 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2671738246951779629, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
@@ -14107,7 +14108,12 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 6246738630513774290, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
   m_PrefabInstance: {fileID: 2147892962249754377}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1881963664
+--- !u!82 &1881963667 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 998578617421821499, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+  m_PrefabInstance: {fileID: 2147892962249754377}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1881963668
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -14116,9 +14122,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1881963659}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5efd9a99aa2108a468f2bad3694e256d, type: 3}
+  m_Script: {fileID: 11500000, guid: 519121b02f344f54dba77db1fac056d3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MasterGun
+  m_EditorClassIdentifier: Assembly-CSharp::Pistol2
   maincam: {fileID: 0}
   gunRange: 100
   gunDamage: 10
@@ -14130,7 +14136,7 @@ MonoBehaviour:
   UnAimDownSightSpeed: 2
   recoilX: -5
   recoilY: 5
-  recoilZ: 0.35
+  recoilZ: 35
   aimDownSightSpeed: 0
   isAiming: 0
   aimRecoilX: 0
@@ -14147,8 +14153,8 @@ MonoBehaviour:
   bulletHoles: {fileID: 2462405574108921655, guid: e6d36bb0ebdf6cc4dacdeee8b6e8a0ce, type: 3}
   ShotSounds:
   - {fileID: 8300000, guid: 16717d7e5bc75394f8a77e8d877a23e1, type: 3}
-  magRemove: {fileID: 8300000, guid: af50e8c90df922f4285dc45d6ae931aa, type: 3}
-  magAdded: {fileID: 8300000, guid: 5d6d4ff74da326c4d803723caedde707, type: 3}
+  magRemove: {fileID: 8300000, guid: 16717d7e5bc75394f8a77e8d877a23e1, type: 3}
+  magAdded: {fileID: 8300000, guid: 6bd165fb4c98a534ebba8f5741478ae9, type: 3}
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -14161,11 +14167,8 @@ MonoBehaviour:
   ammoTypeNumber: 1
   container: {fileID: 482452506}
   combineInventoryContainer: {fileID: 203838483}
---- !u!82 &1881963667 stripped
-AudioSource:
-  m_CorrespondingSourceObject: {fileID: 998578617421821499, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
-  m_PrefabInstance: {fileID: 2147892962249754377}
-  m_PrefabAsset: {fileID: 0}
+  ChamberBulletsStates: 0101010101
+  pistolWheel: {fileID: 880805756}
 --- !u!1 &1883273460
 GameObject:
   m_ObjectHideFlags: 0
@@ -19403,15 +19406,15 @@ PrefabInstance:
     - target: {fileID: 3827070959441182268, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_ActionEvents.Array.data[6].m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1881963664}
+      objectReference: {fileID: 1881963668}
     - target: {fileID: 3827070959441182268, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1881963664}
+      objectReference: {fileID: 1881963668}
     - target: {fileID: 3827070959441182268, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_ActionEvents.Array.data[8].m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1881963664}
+      objectReference: {fileID: 1881963668}
     - target: {fileID: 3827070959441182268, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_ActionEvents.Array.data[6].m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: OnAttack
@@ -19426,15 +19429,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3827070959441182268, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_ActionEvents.Array.data[6].m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: MasterGun, Assembly-CSharp
+      value: Pistol2, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 3827070959441182268, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_ActionEvents.Array.data[7].m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: MasterGun, Assembly-CSharp
+      value: Pistol2, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 3827070959441182268, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_ActionEvents.Array.data[8].m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: MasterGun, Assembly-CSharp
+      value: Pistol2, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 3998989539518240006, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: combineInventoryContainer
@@ -19516,8 +19519,7 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 2721719725070629535, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -19526,7 +19528,7 @@ PrefabInstance:
       addedObject: {fileID: 880805750}
     - targetCorrespondingSourceObject: {fileID: 6246738630513774290, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       insertIndex: 1
-      addedObject: {fileID: 1881963664}
+      addedObject: {fileID: 1881963668}
   m_SourcePrefab: {fileID: 100100000, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
 --- !u!4 &2154221591046042384
 Transform:

@@ -8185,6 +8185,7 @@ MonoBehaviour:
   bulletSpeed: 500
   gunAmmo: 999
   maxAmmo: 80
+  isOneByOneBulletInsertGun: 0
   UnAimDownSightSpeed: 5
   recoilX: -2
   recoilY: 2
@@ -11631,6 +11632,9 @@ MonoBehaviour:
   - {fileID: 1243402765655855037}
   - {fileID: 1597922819105665708}
   - {fileID: 3351255565713739816}
+  audioSource: {fileID: 0}
+  mag: {fileID: 0}
+  bulletInsertSound: {fileID: 0}
 --- !u!114 &264998632424256182
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12496,6 +12500,7 @@ MonoBehaviour:
   bulletSpeed: 50
   gunAmmo: 0
   maxAmmo: 8
+  isOneByOneBulletInsertGun: 0
   UnAimDownSightSpeed: 0
   recoilX: 0
   recoilY: 0
@@ -12530,6 +12535,10 @@ MonoBehaviour:
   container: {fileID: 0}
   combineInventoryContainer: {fileID: 0}
   ChamberBulletsStates: 
+  ChamberBulletsMaxCapacity: 
+  ChamberBulletsCurrentCapacity: 
+  reloadEventPistol: {fileID: 0}
+  pistolWheel: {fileID: 0}
 --- !u!114 &4864915462528682974
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12942,6 +12951,7 @@ MonoBehaviour:
   bulletSpeed: 500
   gunAmmo: 999
   maxAmmo: 80
+  isOneByOneBulletInsertGun: 0
   UnAimDownSightSpeed: 5
   recoilX: -2
   recoilY: 2
@@ -16335,6 +16345,7 @@ MonoBehaviour:
   bulletSpeed: 500
   gunAmmo: 999
   maxAmmo: 80
+  isOneByOneBulletInsertGun: 0
   UnAimDownSightSpeed: 0
   recoilX: -1
   recoilY: 2
@@ -19892,7 +19903,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5806905378702127615}
-  - component: {fileID: 2721719725070629535}
   - component: {fileID: 998578617421821499}
   - component: {fileID: 3827070959441182268}
   m_Layer: 0
@@ -19923,60 +19933,6 @@ Transform:
   - {fileID: 2988554657738320046}
   m_Father: {fileID: 7010189848367150190}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
---- !u!114 &2721719725070629535
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6246738630513774290}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a65ac50315d1764c9d9788f21bc6794, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pistol
-  maincam: {fileID: 0}
-  gunRange: 100
-  gunDamage: 10
-  fireRate: 0.5
-  bulletSpeed: 300
-  gunAmmo: 5
-  maxAmmo: 5
-  UnAimDownSightSpeed: 2
-  recoilX: -5
-  recoilY: 5
-  recoilZ: 0.35
-  aimDownSightSpeed: 0
-  isAiming: 0
-  aimRecoilX: 0
-  aimRecoilY: 0
-  aimRecoilZ: 0
-  snappiness: 6
-  returnSpeed: 2
-  muzzleEffect: {fileID: 0}
-  muzzleEffectDuration: 0.1
-  gunAnimator: {fileID: 7124479606014649432}
-  bulletTrail: {fileID: 1282306406444555056, guid: 35f33b4f4e5616840a3901fe65d0fc20, type: 3}
-  impactParticleSystem: {fileID: 2426294438614132778, guid: 1bf098267b4a6a643978cd370ed17a1d, type: 3}
-  trailSpawnPoint: {fileID: 2157914854483717275}
-  bulletHoles: {fileID: 2462405574108921655, guid: e6d36bb0ebdf6cc4dacdeee8b6e8a0ce, type: 3}
-  ShotSounds:
-  - {fileID: 8300000, guid: 16717d7e5bc75394f8a77e8d877a23e1, type: 3}
-  magRemove: {fileID: 8300000, guid: af50e8c90df922f4285dc45d6ae931aa, type: 3}
-  magAdded: {fileID: 8300000, guid: 5d6d4ff74da326c4d803723caedde707, type: 3}
-  hitLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  blendSmoothTime: 1.7
-  reloadEvent: {fileID: 8534726037498851576}
-  recoilNewScript: {fileID: 5905192057863698137}
-  text_Ammo: {fileID: 0}
-  ShootFeedback: {fileID: 7629963423542742304}
-  Inventory: {fileID: 0}
-  ammoTypeNumber: 1
-  container: {fileID: 0}
-  combineInventoryContainer: {fileID: 0}
-  ChamberBulletsStates: 0000000000
 --- !u!82 &998578617421821499
 AudioSource:
   m_ObjectHideFlags: 0
@@ -20125,7 +20081,7 @@ MonoBehaviour:
     m_ActionName: 'Movement_Normal/Interact[/Keyboard/e]'
   - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2721719725070629535}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: Pistol, Assembly-CSharp
         m_MethodName: OnAttack
         m_Mode: 0
@@ -20141,7 +20097,7 @@ MonoBehaviour:
     m_ActionName: 'guns/Shot[/Mouse/leftButton]'
   - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2721719725070629535}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: Pistol, Assembly-CSharp
         m_MethodName: OnReload
         m_Mode: 0
@@ -20157,7 +20113,7 @@ MonoBehaviour:
     m_ActionName: 'guns/Reload[/Keyboard/r]'
   - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2721719725070629535}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: Pistol, Assembly-CSharp
         m_MethodName: OnAimDownSight
         m_Mode: 0
@@ -29168,11 +29124,6 @@ PrefabInstance:
 --- !u!4 &2496502438982493903 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7704996080988341189, guid: 1bf098267b4a6a643978cd370ed17a1d, type: 3}
-  m_PrefabInstance: {fileID: 5208692937090983178}
-  m_PrefabAsset: {fileID: 0}
---- !u!198 &7629963423542742304 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 2426294438614132778, guid: 1bf098267b4a6a643978cd370ed17a1d, type: 3}
   m_PrefabInstance: {fileID: 5208692937090983178}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5461235047740916881

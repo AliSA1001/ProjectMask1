@@ -23,25 +23,25 @@ public class Pistol : MasterGun
         
     }
 
-    protected override void OnEnable()
-    {
-       if(reloadEventPistol != null)
-        {
-            reloadEventPistol.OnBulletInsert += OnBulletInsert;
-        }
-       HandleCapacity();
-       HandleChamberState();
+   // protected override void OnEnable()
+   // {
+     //  if(reloadEventPistol != null)
+      //  {
+         //   reloadEventPistol.OnBulletInsert += OnBulletInsert;
+      //  }
+      /// HandleCapacity();
+      // HandleChamberState();
 
 
-    }
-    protected override void OnDisable()
-    {
-        if (reloadEventPistol != null)
-        {
-            reloadEventPistol.OnBulletInsert -= OnBulletInsert;
+   // }
+  // protected override void OnDisable()
+  //  {
+       // if (reloadEventPistol != null)
+       // {
+         //   reloadEventPistol.OnBulletInsert -= OnBulletInsert;
 
-        }
-    }
+       // }
+   // }
 
     protected void HandleChamberState()
     {

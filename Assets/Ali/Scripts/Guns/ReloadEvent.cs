@@ -7,15 +7,16 @@ public class ReloadEvent : MonoBehaviour
     public event Action OnMagRemove;
     public event Action OnMagAdd;
 
-    private void OnEndReload()
+    protected virtual void OnEndReload()
     {
         OnReload?.Invoke();
+
     }
-    private void OnMagRemoveStart()
+    protected void OnMagRemoveStart()
     {
         OnMagRemove?.Invoke();
     }
-    private void OnMagAddStart()
+    protected void OnMagAddStart()
     {
         OnMagAdd?.Invoke();
     }

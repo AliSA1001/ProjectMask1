@@ -10,7 +10,9 @@ public class PistolWheel : MonoBehaviour
     [SerializeField] private AudioClip bulletInsertSound;
 
     private Quaternion targetRotation;
-    
+    private Quaternion initialRotation;
+
+
 
 
     private void Start()
