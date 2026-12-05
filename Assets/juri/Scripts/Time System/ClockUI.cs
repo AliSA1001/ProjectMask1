@@ -16,7 +16,7 @@ public class ClockUI : MonoBehaviour
         if (dayCycle == null) return;
 
         string text = "Day " + dayCycle.Day + " - " + dayCycle.GetClockText();
-        if (dayCycle.IsMorning && !dayCycle.CanTalkToCharacters) text += " (too late to talk)";
+        if (dayCycle.IsTooLateToTalk) text += " (too late to talk)";
         if (dayCycle.IsPaused) text += " (paused)";
 
         if (label.text != text) label.text = text;

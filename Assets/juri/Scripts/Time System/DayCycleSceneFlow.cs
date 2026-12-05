@@ -29,13 +29,19 @@ public class DayCycleSceneFlow : MonoBehaviour
     private void GoToMorningScene(int day)
     {
         Debug.Log("Day " + day + " morning");
-        LoadScene(morningScene);
+
+        DayData today = dayCycle.Today;
+        if (today != null && !string.IsNullOrEmpty(today.morningScene)) LoadScene(today.morningScene);
+        else LoadScene(morningScene);
     }
 
     private void GoToNightScene(int day)
     {
         Debug.Log("Day " + day + " night");
-        LoadScene(nightScene);
+
+        DayData today = dayCycle.Today;
+        if (today != null && !string.IsNullOrEmpty(today.nightScene)) LoadScene(today.nightScene);
+        else LoadScene(nightScene);
     }
 
     private void LoadScene(string sceneName)

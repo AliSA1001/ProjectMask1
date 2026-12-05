@@ -33,7 +33,7 @@ public class TestPlayer : MonoBehaviour
     private void Update()
     {
         if (runner != null && runner.IsDialogueRunning) return;
-
+        if (EventCutscene.IsAnyPlaying) return;
         Look();
         Move();
 

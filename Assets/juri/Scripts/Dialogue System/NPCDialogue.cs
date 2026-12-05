@@ -19,9 +19,11 @@ public class NPCDialogue : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         if (runner == null || runner.IsDialogueRunning) return null;
 
-        if (DayCycleManager.Instance != null && !DayCycleManager.Instance.CanTalkToCharacters)
+        DayCycleManager dayCycle = DayCycleManager.Instance;
+        if (dayCycle != null && !dayCycle.CanTalkToCharacters)
         {
-            return characterName + "\nToo late to talk";
+            if (dayCycle.IsTooLateToTalk) return characterName + "\nToo late to talk";
+            return characterName;
         }
 
         return characterName + "\n>Talk";
@@ -34,11 +36,7 @@ public class NPCDialogue : MonoBehaviour, IInteractable, IInteractionPrompt
         if (Time.time < canTalkAgainAt) return;
         canTalkAgainAt = Time.time + 0.5f;
 
-        if (DayCycleManager.Instance != null && !DayCycleManager.Instance.CanTalkToCharacters)
-        {
-            Debug.Log("Too late to talk today");
-            return;
-        }
+        if (DayCycleManager.Instance != null && !DayCycleManager.Instance.CanTalkToCharacters) return;
 
         runner.StartDialogue(startNode);
     }
