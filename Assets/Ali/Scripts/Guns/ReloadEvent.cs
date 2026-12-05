@@ -10,7 +10,6 @@ public class ReloadEvent : MonoBehaviour
     protected virtual void OnEndReload()
     {
         OnReload?.Invoke();
-
     }
     protected void OnMagRemoveStart()
     {

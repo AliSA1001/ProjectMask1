@@ -14133,15 +14133,15 @@ MonoBehaviour:
   gunAmmo: 5
   maxAmmo: 5
   isOneByOneBulletInsertGun: 0
-  UnAimDownSightSpeed: 2
+  UnAimDownSightSpeed: 15
   recoilX: -5
   recoilY: 5
-  recoilZ: 35
-  aimDownSightSpeed: 0
+  recoilZ: 0.35
+  aimDownSightSpeed: 15
   isAiming: 0
-  aimRecoilX: 0
-  aimRecoilY: 0
-  aimRecoilZ: 0
+  aimRecoilX: -2
+  aimRecoilY: -2
+  aimRecoilZ: 0.16
   snappiness: 6
   returnSpeed: 2
   muzzleEffect: {fileID: 0}

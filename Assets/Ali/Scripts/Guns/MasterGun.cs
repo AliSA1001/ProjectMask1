@@ -74,6 +74,7 @@ public class MasterGun : MonoBehaviour
     [SerializeField] private ReloadEvent reloadEvent;
     [SerializeField] private NewRecoil recoilNewScript;
     protected bool isReloading = false;
+    protected GunSwayAndBob gunSwayAndBob;
 
     //events 
     public static Action<bool> OnShoting;
@@ -111,6 +112,7 @@ public class MasterGun : MonoBehaviour
     {
         recoilData = new float[8] { recoilX, recoilY, recoilZ, aimRecoilX, aimRecoilY, aimRecoilZ, snappiness, returnSpeed };
         gunAudioSource = GetComponent<AudioSource>();
+        gunSwayAndBob = GetComponentInParent<GunSwayAndBob>();
         
     }
     public void Start()
@@ -339,6 +341,10 @@ public class MasterGun : MonoBehaviour
             // gunCurrentPos = Vector3.Lerp(gunCurrentPos, aimDownSightPos.localPosition, aimDownSightSpeed * Time.deltaTime);
             aimLayerWighet = Mathf.Lerp(aimLayerWighet, 1, aimDownSightSpeed * Time.deltaTime);
             camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 30, 5 *  Time.deltaTime);
+
+            gunSwayAndBob.swayRotation = false;
+            gunSwayAndBob.bobOffset = false;
+            gunSwayAndBob.bobSway = false;
         }
         else
         {
@@ -346,8 +352,12 @@ public class MasterGun : MonoBehaviour
           aimLayerWighet =  Mathf.Lerp(aimLayerWighet, 0, UnAimDownSightSpeed * Time.deltaTime);
             camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 60, 5 * Time.deltaTime);
 
-
+            gunSwayAndBob.swayRotation = true;
+            gunSwayAndBob.bobOffset = true;
+            gunSwayAndBob.bobSway = true;
         }
+        gunAnimator.SetLayerWeight(1, aimLayerWighet);
+
     }
 
     private void OnIsInCombainInventory(bool isCombineInventoryOpen)
@@ -394,8 +404,10 @@ public class MasterGun : MonoBehaviour
     {
         if(Inventory.DoWeHaveTheRightAmmoType(ammoTypeNumber))
         {
-            if (context.started && gunAmmo < maxAmmo && !isReloading && !container.activeInHierarchy && !combineInventoryContainer.activeInHierarchy)
+            if (context.started && gunAmmo < maxAmmo && !isReloading && !container.activeInHierarchy && !combineInventoryContainer.activeInHierarchy )
             {
+                if (isAiming) { isAiming = false; }
+
                 isReloading = true;
                 gunAnimator.SetTrigger("Reloding");
                 gunAnimator.SetBool("IsReloding", isReloading);
