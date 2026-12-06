@@ -547,6 +547,37 @@ public class Inventory : MonoBehaviour
     }
 
 
+    public bool SearchTheInventoryForAnItmeSO(ItemSO[] items , bool destroyOnUse)
+    {
+        bool[] itmesState = new bool[items.Length];
+        int[] slotNumber = new int[items.Length];
+
+        for (int i = 0; i < items.Length; i++)
+
+            for (int y = 0; y < allSlots.Count; y++)
+            {
+                if (allSlots[y].GetItem() == items[i])
+                {
+                   itmesState[i] = true;
+                    slotNumber[i] = y;
+                   break;
+                }
+                
+            }
+        return false;  
+
+        if (destroyOnUse)
+        {
+            for (int x = 0; x < slotNumber.Length; x++)
+            {
+                allSlots[slotNumber[x]].ClearSlot();
+            }
+        }
+        
+        return true;
+    }
+
+
     public void OnHotBarSelection1(InputAction.CallbackContext context)
     {
         if (context.performed)
