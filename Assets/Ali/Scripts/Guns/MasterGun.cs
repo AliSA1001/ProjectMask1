@@ -411,7 +411,7 @@ public class MasterGun : MonoBehaviour
                 isReloading = true;
                 gunAnimator.SetTrigger("Reloding");
                 gunAnimator.SetBool("IsReloding", isReloading);
-                Invoke("ResetReloadState", 2);
+                Invoke("ResetReloadState", 4.5f);
 
             }
         }

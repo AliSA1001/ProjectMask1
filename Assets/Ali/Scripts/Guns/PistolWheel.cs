@@ -31,7 +31,7 @@ public class PistolWheel : MonoBehaviour
     }
     public void OnShotingGun( )
     {
-        targetRotation *= Quaternion.Euler(0, 90, 0);
+        targetRotation *= Quaternion.Euler(0, 72, 0);
 
        
     }
