@@ -19,4 +19,4 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: f27a651b57625cf47b860b3ea34be69a, type: 3}
   cleansInto: {fileID: 11400000, guid: 7df272ff0ae54a64b86b12038c674fe1, type: 2}
   modelTint: {r: 0.26, g: 0.19, b: 0.12, a: 1}
-  tintStrength: 0
+  tintStrength: 0.12

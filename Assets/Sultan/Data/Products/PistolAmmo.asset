@@ -17,3 +17,4 @@ MonoBehaviour:
   price: 12
   displayPrefab: {fileID: 760000000001, guid: 3e18428c606f5495a0e3a8000714af4c, type: 3}
   icon: {fileID: 21300000, guid: e55694282912d25469302ceab19137b2, type: 3}
+  soundKind: 2
