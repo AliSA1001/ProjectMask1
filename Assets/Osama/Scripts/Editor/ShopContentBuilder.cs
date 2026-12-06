@@ -35,6 +35,7 @@ public static class ShopContentBuilder
     public const string ShelfSpotPrefabPath = ShopPrefabDir + "/ShelfSpot.prefab";
     public const string LedgerPrefabPath = ShopPrefabDir + "/Ledger.prefab";
     public const string LedgerBookPrefabPath = ShopPrefabDir + "/LedgerBook.prefab";
+    public const string ShopSignPrefabPath = ShopPrefabDir + "/ShopSign.prefab";
 
     internal const string HeaderFontPath = ShopFonts.HeaderPath;
 
@@ -110,6 +111,7 @@ public static class ShopContentBuilder
         BuildShelfSpotPrefab();
         BuildLedgerBookPrefab(mats);
         BuildLedgerPrefab();
+        BuildShopSignPrefab(mats);
         AssetDatabase.SaveAssets();
     }
 
@@ -131,6 +133,7 @@ public static class ShopContentBuilder
     public static GameObject ShelfSpotPrefab => AssetDatabase.LoadAssetAtPath<GameObject>(ShelfSpotPrefabPath);
     public static GameObject LedgerPrefab => AssetDatabase.LoadAssetAtPath<GameObject>(LedgerPrefabPath);
     public static GameObject LedgerBookPrefab => AssetDatabase.LoadAssetAtPath<GameObject>(LedgerBookPrefabPath);
+    public static GameObject ShopSignPrefab => AssetDatabase.LoadAssetAtPath<GameObject>(ShopSignPrefabPath);
 
     // ---------------------------------------------------------------- art import
 
@@ -909,6 +912,70 @@ public static class ShopContentBuilder
         book.AddComponent<LedgerBook>();
 
         SavePrefab(book, LedgerBookPrefabPath);
+    }
+
+    // the OPEN / CLOSED board for the doorway: an iron hook at the top (the prefab's pivot, put it under the door head),
+    // a bar and two short chains, and a framed board with the word painted on both faces. Everything under the hook turns
+    private static void BuildShopSignPrefab(LookMaterials m)
+    {
+        GameObject sign = new GameObject("ShopSign");
+        Box(sign, "Hook", new Vector3(0f, -0.01f, 0f), new Vector3(0.05f, 0.02f, 0.04f), m.iron);
+
+        GameObject turn = new GameObject("Board");
+        turn.transform.SetParent(sign.transform, false);
+        Box(turn, "Bar", new Vector3(0f, -0.026f, 0f), new Vector3(0.42f, 0.012f, 0.012f), m.iron);
+        Box(turn, "ChainL", new Vector3(-0.19f, -0.066f, 0f), new Vector3(0.008f, 0.08f, 0.008f), m.iron);
+        Box(turn, "ChainR", new Vector3(0.19f, -0.066f, 0f), new Vector3(0.008f, 0.08f, 0.008f), m.iron);
+
+        const float y = -0.215f;
+        Box(turn, "Plank", new Vector3(0f, y, 0f), new Vector3(0.5f, 0.22f, 0.024f), m.plain);
+        Box(turn, "FrameTop", new Vector3(0f, y + 0.101f, 0f), new Vector3(0.5f, 0.018f, 0.03f), m.stained);
+        Box(turn, "FrameBottom", new Vector3(0f, y - 0.101f, 0f), new Vector3(0.5f, 0.018f, 0.03f), m.stained);
+        Box(turn, "FrameLeft", new Vector3(-0.241f, y, 0f), new Vector3(0.018f, 0.22f, 0.03f), m.stained);
+        Box(turn, "FrameRight", new Vector3(0.241f, y, 0f), new Vector3(0.018f, 0.22f, 0.03f), m.stained);
+
+        // one word on each face, both always say the same thing
+        TMP_FontAsset font = ShopFonts.Header != null ? ShopFonts.Header : TMP_Settings.defaultFontAsset;
+        TextMeshPro inside = SignFace(turn, "Word (inside)", new Vector3(0f, y, 0.0126f), Quaternion.Euler(0f, 180f, 0f), font);
+        TextMeshPro outside = SignFace(turn, "Word (street)", new Vector3(0f, y, -0.0126f), Quaternion.identity, font);
+
+        // a bigger box than the board, so a glance at it is enough. A trigger: people walk under it
+        BoxCollider hit = sign.AddComponent<BoxCollider>();
+        hit.isTrigger = true;
+        hit.center = new Vector3(0f, -0.18f, 0f);
+        hit.size = new Vector3(0.6f, 0.38f, 0.3f);
+
+        ShopSign shopSign = sign.AddComponent<ShopSign>();
+        SerializedObject so = new SerializedObject(shopSign);
+        so.FindProperty("board").objectReferenceValue = turn.transform;
+        SerializedProperty faces = so.FindProperty("faces");
+        faces.arraySize = 2;
+        faces.GetArrayElementAtIndex(0).objectReferenceValue = inside;
+        faces.GetArrayElementAtIndex(1).objectReferenceValue = outside;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        SavePrefab(sign, ShopSignPrefabPath);
+    }
+
+    private static TextMeshPro SignFace(GameObject parent, string name, Vector3 at, Quaternion facing, TMP_FontAsset font)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent.transform, false);
+        go.transform.localPosition = at;
+        go.transform.localRotation = facing;
+
+        TextMeshPro t = go.AddComponent<TextMeshPro>();
+        if (font != null) t.font = font;
+        t.rectTransform.sizeDelta = new Vector2(0.42f, 0.16f);
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 0.2f;
+        t.fontSizeMax = 1.4f;
+        t.fontSize = 1.4f;
+        t.alignment = TextAlignmentOptions.Center;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.text = "CLOSED";
+        t.color = new Color(0.5f, 0.12f, 0.08f);
+        return t;
     }
 
     // the full screen book. Everything on the pages is placed in the book art's own coordinates

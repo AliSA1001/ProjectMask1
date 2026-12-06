@@ -48,6 +48,7 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
 
     private bool opened;
     private bool playing;
+    private bool readyToOpen; // every pin is set, the box waits for the player to press E
     private int pinsSet;
     private float sweet;
     private float angle;
@@ -116,6 +117,7 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
         MakeTools();
 
         pinsSet = 0;
+        readyToOpen = false;
         angle = 0f;
         turn = 0f;
         strain = 0f;
@@ -202,6 +204,17 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
             return;
         }
 
+        // the lock is beaten: the player opens the lid with E
+        if (readyToOpen)
+        {
+            if (kb.eKey.wasPressedThisFrame)
+            {
+                readyToOpen = false;
+                StartCoroutine(Open());
+            }
+            return;
+        }
+
         float dt = Time.deltaTime;
         if (cooldown > 0f)
         {
@@ -283,7 +296,9 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
 
         if (pinsSet >= box.pins)
         {
-            StartCoroutine(Open());
+            readyToOpen = true;
+            Pose(0f);
+            if (ui != null) ui.SetHint("ALL PINS SET      E  OPEN THE LID      ESC  STOP");
             return;
         }
         NewSweetSpot();

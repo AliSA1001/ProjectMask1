@@ -35,7 +35,6 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         public string name;
         public bool tell;
         public bool found;
-        public float dwell;
     }
 
     // one mark to put on the item: its picture, whether it gives a forgery away, whether it is the maker's stamp
@@ -180,7 +179,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         int found = 0;
         foreach (Mark m in marks) if (m.found) found++;
         if (marks.Count == 0 || found < marks.Count)
-            ui.SetHint("FIND THE MARKS WITH THE LENS  " + found + "/" + marks.Count + Keys);
+            ui.SetHint("FIND THE MARKS WITH THE LENS, CLICK ONE TO NOTE IT  " + found + "/" + marks.Count + Keys);
         else
             ui.SetHint("ALL FOUND.  DOES THE MAKER'S MARK MATCH THE CARD?      G  GENUINE      F  FAKE");
     }
@@ -396,27 +395,39 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         lastLens = mousePos;
         audioOut.SetLoop(settings.lensSlide, Mathf.Clamp01(lensSpeed * 0.9f) * 0.45f);
 
-        // a mark resting near the middle of the lens long enough gets noted
-        float radius = ui != null ? ui.LensRadiusPixels : 120f;
+        // the player has to spot a mark in the lens and click on it: that is the proof it was seen
+        if (mouse.leftButton.wasPressedThisFrame) NoteMarkAt(mousePos);
+    }
+
+    // notes the mark nearest the middle of the lens, if one is close enough
+    private void NoteMarkAt(Vector2 mousePos)
+    {
+        float radius = (ui != null ? ui.LensRadiusPixels : 120f) * settings.noteRadius;
+        int best = -1;
+        float bestDistance = radius;
         for (int i = 0; i < marks.Count; i++)
         {
             Mark m = marks[i];
             if (m.found || m.go == null) continue;
 
             Vector3 screen = viewCamera.WorldToScreenPoint(m.go.transform.position);
-            bool under = screen.z > 0f && ((Vector2)screen - mousePos).magnitude < radius * 0.45f;
-            m.dwell = under ? m.dwell + Time.deltaTime : 0f;
-            if (m.dwell < settings.dwellSeconds) continue;
-
-            m.found = true;
-            audioOut.Play(settings.found, 0.8f);
-            Sfx.Play(Sfx.Pick(settings.noteScribble), 0.55f, Random.Range(0.95f, 1.08f), 0.14f);
-            bool all = true;
-            foreach (Mark other in marks) if (!other.found) all = false;
-            if (all) Sfx.Play(settings.allFound, 0.6f, 1f, 0.45f);
-            if (ui != null) ui.RevealNote(i, m.sprite, m.name);
-            UpdateHint();
+            float distance = ((Vector2)screen - mousePos).magnitude;
+            if (screen.z <= 0f || distance >= bestDistance) continue;
+            best = i;
+            bestDistance = distance;
         }
+
+        if (best < 0) return; // nothing there, the click just misses
+
+        Mark noted = marks[best];
+        noted.found = true;
+        audioOut.Play(settings.found, 0.8f);
+        Sfx.Play(Sfx.Pick(settings.noteScribble), 0.55f, Random.Range(0.95f, 1.08f), 0.14f);
+        bool all = true;
+        foreach (Mark other in marks) if (!other.found) all = false;
+        if (all) Sfx.Play(settings.allFound, 0.6f, 1f, 0.45f);
+        if (ui != null) ui.RevealNote(best, noted.sprite, noted.name);
+        UpdateHint();
     }
 
     private void Verdict(bool calledFake)

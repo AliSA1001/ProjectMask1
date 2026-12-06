@@ -32,6 +32,7 @@
    |---|---|---|
    | الكاشير | `Prefabs/CheckoutCounter` | والطابور جاهز فيه |
    | مكان رف | `Prefabs/Shop/ShelfSpot` | فيه خانة **Owned At Start**: لو مفعّلة الرف موجود من أول يوم، ولو لا يتشرى من الدفتر |
+   | لوحة OPEN / CLOSED | `Prefabs/Shop/ShopSign` | منها اللاعب يفتح المحل ويقفل. نقطة الأوبجكت فوق (مكان التعليق): حطها تحت عتبة باب محلك عشان تقدر تلف. لو ما حطيت لوحة، المحل يفتح لحاله الصبح. `ShopBuilding` جايب لوحته معه |
    | الدفتر | `Prefabs/Shop/LedgerBook` | اللاعب يفتحه بـ E. حطه على طاولة وخلّ قدامها فاضي (لا كرسي ولا شي يسد). منطقة الضغط أكبر من الكتاب، تكفي نظرة على الطاولة |
    | الميني قيمز | `Prefabs/Minigames/CleaningBench`، `AppraisalDesk`، `Lockbox` | |
    | محلنا كامل | `Prefabs/World/ShopBuilding` | المبنى والأثاث والأوساخ والإضاءة، لو تبيه بدل مبناك |
@@ -70,6 +71,9 @@
 | تطويرات المحل (أرضية، جدران، إضاءة...) | `Data/Upgrades/<التطوير>` | Levels > Cost / Prestige |
 | وش يطلع من الصناديق | `Data/Minigames/NightLoot` | Entries (Product + Weight) / Item Count |
 | احتمال إن الغرض مزيف | `Data/Products/<الغرض>` | Fake Chance |
+| المحل يفتح لحاله الصبح بدل ما اللاعب يفتحه من اللوحة | `ShopManager` في السين | Open By Hand (طفّها) |
+| كلمات اللوحة وألوانها | اللوحة `ShopSign` | Open Word / Closed Word / Open Color / Closed Color |
+| قد إيش العدسة متسامحة لما تضغط على علامة | `Data/Minigames/AppraisalSettings` | Note Radius |
 | الأدوات: قوة التنظيف، الوقت، دقة الوسخ | `Data/Minigames/CleaningSettings` | |
 | التثمين، المساومة، الأقفال | `Data/Minigames/AppraisalSettings`، `HaggleSettings`، `LockpickSettings` | |
 | ألوان الليل والنهار | `Data/World/WorldLighting` | |
@@ -99,7 +103,7 @@
 - مجلد `Assets/_Recovery` احذفه دايم وما ترفعه. هذي نسخ احتياطية يسويها يونتي لما يطيح، وهي اللي تسوي التعارض.
 - لو طلع تعارض في ملف داخل مجلد أحد، خذ نسخة صاحب المجلد.
 
-**فرع علي بالذات (جربناه قبل):** يندمج بدون تعارض إلا `_Recovery`. يونتي بيطلب يعيد التشغيل (علي حط Input على Both)، وبينزّل Animation Rigging و Yarn Spinner (Yarn يحتاج Git على الجهاز). بعدها لازم Build Test Scene، لأن لاعب المتجر القديم يتجمد مع `Movement` الجديد (يبي الأنيميتر وشريط الستامينا)، والبلدر يبنيه من لاعب علي الجديد. بعد البناء جربنا المشي والطاولات والدفتر، وكلها شغالة بدون أخطاء.
+**فرع علي بالذات (جربناه قبل):** يندمج بدون تعارض إلا `_Recovery`. يونتي بيطلب يعيد التشغيل (علي حط Input على Both)، وبينزّل Animation Rigging و ProBuilder و Yarn Spinner (Yarn يحتاج Git على الجهاز). بعدها لازم Build Test Scene، لأن لاعب المتجر القديم يتجمد مع `Movement` الجديد (يبي الأنيميتر وشريط الستامينا)، والبلدر يبنيه من لاعب علي الجديد. بعد البناء جربنا المشي والطاولات والدفتر، وكلها شغالة بدون أخطاء.
 
 ---
 
@@ -130,6 +134,7 @@
 | تعرف الفلوس / تضيف / تخصم | `ShopManager.instance.Money`، `AddMoney(int)`، `TrySpend(int)`، والحدث `OnMoneyChanged` |
 | تعرف لما ينباع شي | `ShopManager.instance.OnSaleCompleted (Customer, int total)` |
 | المحل فاتح أو لا | `ShopManager.instance.IsOpen`، `OnOpenChanged` |
+| تفتح أو تقفل المحل من كودك (منيو، زر، كتسين) | `ShopManager.instance.TryOpen()` (بالليل ما يفتح ويرجع false)، `SetOpen(false)` يقفله، و `CanOpen` يقول لك تقدر تفتح الحين أو لا. اللوحة تنقلب لحالها |
 | الوقت | `DayManager.instance`: `Day`، `Hour`، `Phase`، `IsNight`، والأحداث `OnDayChanged` / `OnPhaseChanged` / `OnMinuteChanged`. وفيه `SkipToNight()` و `SkipToNextDay()` |
 | عدو يطيّح غرض في الليل | `PickupItem.Spawn(new ShopItem(product, condition), position, rotation)`. الغرض يطلع على الأرض واللاعب يلقطه ويبيعه في المتجر |
 | غرض عشوائي من جدول لوت | `lootTable.Roll()` يرجع `List<ShopItem>` |

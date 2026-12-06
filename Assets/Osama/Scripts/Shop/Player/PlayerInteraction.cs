@@ -110,6 +110,7 @@ public class PlayerInteraction : MonoBehaviour
     }
 
     // nearest thing in front of the camera that isn't part of the player (the gun and arms sit right in the ray)
+    // and isn't an invisible trigger with nothing to use on it
     private bool ClosestHit(out RaycastHit best)
     {
         best = default;
@@ -124,6 +125,8 @@ public class PlayerInteraction : MonoBehaviour
         {
             if (hits[i].collider.transform.IsChildOf(transform)) continue;
             if (hits[i].distance >= bestDistance) continue;
+            // an invisible trigger nobody can use (the door bell's doorway box, a sound zone) does not block the look
+            if (hits[i].collider.isTrigger && hits[i].collider.GetComponentInParent<IInteractable>() == null) continue;
 
             bestDistance = hits[i].distance;
             best = hits[i];

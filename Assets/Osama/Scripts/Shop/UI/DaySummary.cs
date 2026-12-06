@@ -23,6 +23,7 @@ public class DaySummary : MonoBehaviour
     [SerializeField, Min(0f)] private float showFor = 14f;
 
     private bool counting;
+    private int countedDay = int.MinValue;
     private int customers, items, takings, unhappy, cleaned, certified, caught, wrongCalls;
     private string bestName;
     private int bestPrice;
@@ -71,9 +72,17 @@ public class DaySummary : MonoBehaviour
         starsAtOpen = ShopReputation.instance != null ? ShopReputation.instance.Stars : 0f;
     }
 
+    // the shop can be shut for a while and opened again the same day: keep counting the whole day,
+    // the card shows the day so far each time it closes
     private void OpenChanged(bool open)
     {
-        if (open) BeginDay();
+        int day = DayManager.instance != null ? DayManager.instance.Day : -1;
+        if (open)
+        {
+            if (day != countedDay || day < 0) BeginDay();
+            counting = true;
+            countedDay = day;
+        }
         else if (counting) Show();
     }
 

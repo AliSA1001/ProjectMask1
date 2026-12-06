@@ -18,13 +18,19 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private CheckoutCounter checkout;
     [Tooltip("Used when there is no DayManager in the scene")]
     [SerializeField] private bool openAtStart = true;
-    [Tooltip("Follow the DayManager: open during the day, closed at night")]
+    [Tooltip("Follow the DayManager: closed at night")]
     [SerializeField] private bool closeAtNight = true;
+    [Tooltip("The player opens the shop each morning by turning the OPEN / CLOSED sign (Prefabs/Shop/ShopSign). Off, or no sign in the scene: it opens by itself when the day starts")]
+    [SerializeField] private bool openByHand = true;
 
     public ShopSettingsSO Settings => settings;
     public CheckoutCounter Checkout => checkout;
     public int Money { get; private set; }
     public bool IsOpen { get; private set; }
+    // a sign is in the scene and the setting is on: mornings start closed until the player turns the sign
+    public bool OpensByHand => openByHand && ShopSign.Count > 0;
+    // nobody gets in at night, the sign can't be turned to OPEN until morning
+    public bool CanOpen => !closeAtNight || DayManager.instance == null || !DayManager.instance.IsNight;
 
     public event Action<int> OnMoneyChanged;
     public event Action<Customer, int> OnSaleCompleted;
@@ -62,17 +68,28 @@ public class ShopManager : MonoBehaviour
         if (closeAtNight && DayManager.instance != null)
         {
             DayManager.instance.OnPhaseChanged += HandlePhaseChanged;
-            SetOpen(!DayManager.instance.IsNight);
+            SetOpen(!DayManager.instance.IsNight && !OpensByHand);
         }
-        else if (openAtStart)
+        else if (openAtStart && !OpensByHand)
         {
             SetOpen(true);
         }
     }
 
+    // night shuts the shop. The morning opens it again, unless the player does that with the sign
     private void HandlePhaseChanged(DayPhase phase)
     {
-        SetOpen(phase != DayPhase.Night);
+        if (phase == DayPhase.Night) SetOpen(false);
+        else if (!OpensByHand) SetOpen(true);
+    }
+
+    // for the sign and anything that comes later (a menu button, a key, a cutscene): opens unless it is night.
+    // Closing is just SetOpen(false)
+    public bool TryOpen()
+    {
+        if (!CanOpen) return false;
+        SetOpen(true);
+        return true;
     }
 
     // closed just means no new customers show up, the ones inside finish what they were doing

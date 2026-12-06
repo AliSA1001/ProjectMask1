@@ -21,6 +21,7 @@ or the price tags / HUD stay invisible.
 | `Player/PlayerInteraction` | raycast from the camera, calls `IInteractable.Interact()` once per press, feeds the prompt UI |
 | `Player/PlayerCarry` | what the player holds (simple list). Swap for the inventory later, nothing else has to change |
 | `World/PickupItem` | product on the ground |
+| `World/ShopSign` | the OPEN / CLOSED board in the doorway, E opens or shuts the shop. Only calls `ShopManager.TryOpen` / `SetOpen(false)`, so a menu or a key can do the same |
 | `World/Shelf` + `World/ShelfSlot` | nine slots on three boards; a slot stacks copies of the same item (same product, condition, cleaning and stamp), as many as the shelf level allows |
 | `Ledger/ShelfTypeSO` | a kind of shelf and its upgrade levels: look, stack size, cost, features text |
 | `Ledger/ShelfSpot` | a place a shelf can stand. Owned at start or bought from the ledger |

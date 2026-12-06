@@ -34,6 +34,8 @@ public static class ShopTestSceneBuilder
     private const string NoticeFontPath = Root + "/Art/Fonts/NoticeArabic SDF.asset";
     private const string AliScenePath = "Assets/Scenes/AliS.unity";
     private const string AliPlayerName = "Player";
+    // under the head of the front door (2.3 m up), middle of the wall
+    internal static readonly Vector3 ShopSignSpot = new Vector3(0f, 2.3f, -4f);
 
     private class Materials
     {
@@ -1214,6 +1216,14 @@ public static class ShopTestSceneBuilder
                 book.transform.SetParent(built.root.transform, false);
                 book.transform.position = built.deskTop.position + Vector3.up * 0.025f;
                 book.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // pages towards the doorway
+            }
+
+            // the OPEN / CLOSED board hangs from the head of the front door, in the middle of the wall
+            if (ShopContentBuilder.ShopSignPrefab != null)
+            {
+                GameObject sign = (GameObject)PrefabUtility.InstantiatePrefab(ShopContentBuilder.ShopSignPrefab);
+                sign.transform.SetParent(built.root.transform, false);
+                sign.transform.position = ShopSignSpot;
             }
         }
         else

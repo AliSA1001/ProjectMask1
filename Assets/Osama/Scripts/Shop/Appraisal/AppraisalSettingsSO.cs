@@ -43,8 +43,8 @@ public class AppraisalSettingsSO : ScriptableObject
     public bool marksOnlyInLens = true;
     [Tooltip("how much the lens magnifies. Higher = bigger marks but a smaller patch seen at once")]
     [Min(1f)] public float lensZoom = 3.5f;
-    [Tooltip("seconds the lens has to rest on a mark to note it down")]
-    [Min(0f)] public float dwellSeconds = 0.35f;
+    [Tooltip("a mark is noted down when the player clicks with it this close to the middle of the lens (share of the lens radius). Higher = more forgiving")]
+    [Range(0.1f, 1f)] public float noteRadius = 0.45f;
 
     [Header("Sound")]
     [Tooltip("the lens finding a mark")]
