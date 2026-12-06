@@ -4,6 +4,7 @@ public class Table : MonoBehaviour , IInteractable
 {
     private CheckIfPlayerHaveItem checkIfPlayerHaveItem;
     private Movement movement;
+    private ToyShopPuzzle toyShopPuzzle;
 
 
     [SerializeField] private Camera tableCamera;
@@ -14,6 +15,9 @@ public class Table : MonoBehaviour , IInteractable
     {
         checkIfPlayerHaveItem = GetComponent<CheckIfPlayerHaveItem>();
         movement = Movement.instance;
+
+
+        toyShopPuzzle = GetComponent<ToyShopPuzzle>();  
     }
     public void Interact()
     {
@@ -24,7 +28,8 @@ public class Table : MonoBehaviour , IInteractable
             playerCamera.gameObject.SetActive(false);
             canves.SetActive(false);
             movement.ChengeCanMoveState(false);
-
+            
+            toyShopPuzzle.StartPuzzle = true;
         }
         else
         {

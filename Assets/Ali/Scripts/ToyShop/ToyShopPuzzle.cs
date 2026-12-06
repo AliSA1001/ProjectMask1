@@ -10,9 +10,12 @@ public class ToyShopPuzzle : MonoBehaviour
     [SerializeField] private Transform[] dollsPlatform;
     [SerializeField] private Transform marker;
 
+    
 
 
-    private bool StartPuzzle = false;
+    public bool StartPuzzle = false;
+
+   
 
 
     private void Update()
