@@ -553,19 +553,25 @@ public class Inventory : MonoBehaviour
         int[] slotNumber = new int[items.Length];
 
         for (int i = 0; i < items.Length; i++)
+        {
 
             for (int y = 0; y < allSlots.Count; y++)
             {
                 if (allSlots[y].GetItem() == items[i])
                 {
-                   itmesState[i] = true;
+                    itmesState[i] = true;
                     slotNumber[i] = y;
-                   break;
+                    break;
                 }
-                
-            }
-        return false;  
 
+            }
+
+            if (!itmesState[i])
+            {
+                return false;
+            }
+
+        }
         if (destroyOnUse)
         {
             for (int x = 0; x < slotNumber.Length; x++)

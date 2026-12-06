@@ -190,7 +190,10 @@ public class Movement : MonoBehaviour
         }
     }
 
-   
+   public void ChengeCanMoveState(bool isAllowedTGoMove)
+    {
+        CanMove = isAllowedTGoMove;
+    }
 
     private void HandleMovewmentInput()
     {

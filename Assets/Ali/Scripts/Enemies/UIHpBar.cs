@@ -19,19 +19,22 @@ public class UIHpBar : MonoBehaviour
 
     private void LateUpdate()
     {
-        Vector3 direction = (target.position - Camera.main.transform.position).normalized;
-        bool isBehind = Vector3.Dot(direction,Camera.main.transform.forward) < 0;
-        if(isBehind)
+        if (Camera.main != null)
         {
-            foreground.enabled = false;
-            background.enabled = false;
+            Vector3 direction = (target.position - Camera.main.transform.position).normalized;
+            bool isBehind = Vector3.Dot(direction, Camera.main.transform.forward) < 0;
+            if (isBehind)
+            {
+                foreground.enabled = false;
+                background.enabled = false;
+            }
+            else
+            {
+                foreground.enabled = true;
+                background.enabled = true;
+            }
+            transform.position = Camera.main.WorldToScreenPoint(target.position + offset);
+            hpSlider.value = enemyHP.GetHealth();
         }
-        else
-        {
-            foreground.enabled = true;
-            background.enabled = true;
-        }
-        transform.position = Camera.main.WorldToScreenPoint(target.position + offset);
-        hpSlider.value = enemyHP.GetHealth();
     }
 }

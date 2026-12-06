@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class InteractableObject : MonoBehaviour, IInteractable
 {
+    
     private CombineInventory combineInventory;
     private OtherInventory otherInventory;
     
