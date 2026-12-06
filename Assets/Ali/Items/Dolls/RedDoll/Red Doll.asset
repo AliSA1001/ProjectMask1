@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9128c3764c7fac42887ff8f08c7c2d1, type: 3}
+  m_Name: Red Doll
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Red Doll
+  icon: {fileID: 21300000, guid: 531d3185681005f43a32fa7aeeba65eb, type: 3}
+  maxStacksSize: 1
+  itemPrefab: {fileID: 4893387919577801618, guid: 11b40e96bd0d335488d9d33f06623c4b, type: 3}
+  handItemPrefab: {fileID: 0}
+  PickSound: {fileID: 8300000, guid: 929b6ecbc85283c49a5a644063f3698e, type: 3}
+  isFpsRealHandObject: 0
+  HandNumber: 0
+  isAmmo: 0
+  ammoGunNumber: 0
+  isMeleeObject: 0
+  canBePickedByEnemy: 0

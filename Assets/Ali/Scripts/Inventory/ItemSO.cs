@@ -8,11 +8,14 @@ public class ItemSO : ScriptableObject
     public int maxStacksSize;
     public GameObject itemPrefab;
     public GameObject handItemPrefab;
+    public AudioClip PickSound;
+
+    [Header ("Can Be Hold With Hands")]
     public bool isFpsRealHandObject;
     public int HandNumber;
     public bool isAmmo;
     public int ammoGunNumber;
-
+    
     [Header("Melee")]
     public bool isMeleeObject;
 

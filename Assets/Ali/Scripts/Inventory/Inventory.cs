@@ -51,7 +51,8 @@ public class Inventory : MonoBehaviour
     public static Action<bool> OnOpenANDCloseMainInventoryEvent;
 
 
-
+    //Sounds 
+    private AudioSource inventoryAudio;
 
     private void Awake()
     {
@@ -71,7 +72,7 @@ public class Inventory : MonoBehaviour
         allSlots.AddRange(inventorySlots);
         allSlots.AddRange(hotbarSlots);
 
-       
+       inventoryAudio = GetComponent<AudioSource>();
        
     }
     private void OnEnable()
@@ -671,6 +672,10 @@ public class Inventory : MonoBehaviour
             {
                 AddItem(item.item, item.amount , item.ammoAmount , item.durability);
                 Destroy(item.gameObject);
+                if (item.item.PickSound != null)
+                {
+                    inventoryAudio.PlayOneShot(item.item.PickSound);
+                }
                 EquipHandItem();
 
             }
