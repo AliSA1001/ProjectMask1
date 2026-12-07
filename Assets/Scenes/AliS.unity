@@ -4034,7 +4034,8 @@ Transform:
   m_LocalPosition: {x: 0.024, y: 0.6, z: -0.084}
   m_LocalScale: {x: 0.16983388, y: 0.0761756, z: 0.5283368}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 4034602707932561874}
   m_Father: {fileID: 2078293296}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &467021510
@@ -7371,7 +7372,8 @@ Transform:
   m_LocalPosition: {x: 0.34, y: 0.6, z: -0.084}
   m_LocalScale: {x: 0.16983388, y: 0.0761756, z: 0.5283368}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 6679137589366500241}
   m_Father: {fileID: 2078293296}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &886261012
@@ -11944,6 +11946,22 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 0fc18a5a-52d9-4675-aaf4-4ac6ed9e881a
     m_ActionName: 'Inventory/Exit[/Keyboard/escape]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 9e456ecb-89e9-4c1d-aa49-5039af9dcdf4
+    m_ActionName: 'ToyTablePuzzle/Move Right[/Keyboard/d]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 47379e3f-a60e-469a-b91c-034f06edc755
+    m_ActionName: 'ToyTablePuzzle/Move Left[/Keyboard/a]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 6ecd17c9-68ba-4ecb-b0a0-7b9bf5928bb1
+    m_ActionName: 'ToyTablePuzzle/Change Pose[/Keyboard/space]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 56d979e8-faac-4bdb-a599-285846828a14
+    m_ActionName: 'ToyTablePuzzle/Conform[/Mouse/leftButton]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Inventory
@@ -11962,7 +11980,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.049
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -13769,6 +13787,7 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 602629293}
+  - {fileID: 7356639989368456509}
   m_Father: {fileID: 2078293296}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &1721584445
@@ -18146,9 +18165,6 @@ Transform:
   - {fileID: 467021509}
   - {fileID: 886261011}
   - {fileID: 1733092991}
-  - {fileID: 7356639989368456509}
-  - {fileID: 4034602707932561874}
-  - {fileID: 6679137589366500241}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2078293297
@@ -18350,7 +18366,19 @@ MonoBehaviour:
     m_ActionId: 6ecd17c9-68ba-4ecb-b0a0-7b9bf5928bb1
     m_ActionName: 'ToyTablePuzzle/Change Pose[/Keyboard/space]'
   - m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2078293299}
+        m_TargetAssemblyTypeName: ToyShopPuzzle, Assembly-CSharp
+        m_MethodName: OnConformTarget
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
     m_ActionId: 56d979e8-faac-4bdb-a599-285846828a14
     m_ActionName: 'ToyTablePuzzle/Conform[/Mouse/leftButton]'
   m_NeverAutoSwitchControlSchemes: 0
@@ -19954,9 +19982,10 @@ GameObject:
   - component: {fileID: 1538751804021808895}
   - component: {fileID: 6991023236126094341}
   - component: {fileID: 28866919297877706}
+  - component: {fileID: 6991023236126094342}
   m_Layer: 0
   m_Name: Red Doll
-  m_TagString: Untagged
+  m_TagString: PuzzleToy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -21879,9 +21908,10 @@ GameObject:
   - component: {fileID: 1822542892978872953}
   - component: {fileID: 8910138221617057210}
   - component: {fileID: 4431043006194695622}
+  - component: {fileID: 8910138221617057211}
   m_Layer: 0
   m_Name: YellowDoll
-  m_TagString: Untagged
+  m_TagString: PuzzleToy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -23584,13 +23614,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8066488792251222232}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.3839054, y: -0.000659585, z: 0.0013086796, w: 0.9233713}
-  m_LocalPosition: {x: -0.0031604094, y: 0.61512244, z: -0.5620076}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.124898225, y: -0.000102937185, z: -0.0014891172, w: 0.9921684}
+  m_LocalPosition: {x: -0, y: 0.051, z: 0.006}
+  m_LocalScale: {x: 1, y: 1, z: 0.95558244}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 164622477586254759}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 14.35, y: -0.034, z: -0.176}
 --- !u!1 &2853674336719104115
 GameObject:
   m_ObjectHideFlags: 0
@@ -24773,13 +24803,14 @@ GameObject:
   - component: {fileID: 516256755525019586}
   - component: {fileID: 5771792020654091653}
   - component: {fileID: 3524218965144739367}
+  - component: {fileID: 7356639989368456510}
   m_Layer: 0
   m_Name: BlueDoll
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3654029788712950793
 Transform:
   m_ObjectHideFlags: 0
@@ -25597,8 +25628,8 @@ Transform:
   m_GameObject: {fileID: 1702572468483564494}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -1, z: -0, w: 0.0000029504295}
-  m_LocalPosition: {x: 0.02, y: 0.77, z: -0.088}
-  m_LocalScale: {x: 0.13738304, y: 2.679473, z: 0.31638312}
+  m_LocalPosition: {x: -0.023551717, y: 2.2316835, z: -0.007571493}
+  m_LocalScale: {x: 0.808926, y: 35.174953, z: 0.59882843}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 9077858397164749414}
@@ -25609,7 +25640,7 @@ Transform:
   - {fileID: 2947291411070985826}
   - {fileID: 5926186892889497766}
   - {fileID: 830034852717035566}
-  m_Father: {fileID: 2078293296}
+  m_Father: {fileID: 467021509}
   m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
 --- !u!1 &4036808272513434698
 GameObject:
@@ -29840,8 +29871,8 @@ Transform:
   m_GameObject: {fileID: 285626338996635902}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -1, z: -0, w: 0.0000029504295}
-  m_LocalPosition: {x: 0.3375, y: 0.77, z: -0.14}
-  m_LocalScale: {x: 0.13738304, y: 2.679473, z: 0.31638312}
+  m_LocalPosition: {x: -0.014720955, y: 2.2316835, z: -0.105993636}
+  m_LocalScale: {x: 0.808926, y: 35.174953, z: 0.59882843}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 614532750779537984}
@@ -29852,7 +29883,7 @@ Transform:
   - {fileID: 3011561088696907372}
   - {fileID: 2814793155090245}
   - {fileID: 1525133402237831656}
-  m_Father: {fileID: 2078293296}
+  m_Father: {fileID: 886261011}
   m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
 --- !u!4 &6699688336595678336
 Transform:
@@ -30585,6 +30616,18 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0.97, z: 0}
+--- !u!114 &6991023236126094342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285626338996635902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb4497ae04424544c89100ed4fd5af7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToyFinder
 --- !u!4 &6994694332512505897
 Transform:
   m_ObjectHideFlags: 0
@@ -31291,8 +31334,8 @@ Transform:
   m_GameObject: {fileID: 3650518070352646335}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -1, z: -0, w: 0.0000029504295}
-  m_LocalPosition: {x: -0.2722, y: 0.77, z: -0.121}
-  m_LocalScale: {x: 0.137383, y: 2.679473, z: 0.31638312}
+  m_LocalPosition: {x: -0.028852476, y: 2.2316835, z: -0.07003163}
+  m_LocalScale: {x: 0.8089257, y: 35.174953, z: 0.59882843}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2378710485654261432}
@@ -31302,8 +31345,20 @@ Transform:
   - {fileID: 651655423314286459}
   - {fileID: 8607118032663259004}
   - {fileID: 4638063240314089122}
-  m_Father: {fileID: 2078293296}
+  m_Father: {fileID: 1721584444}
   m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
+--- !u!114 &7356639989368456510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3650518070352646335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb4497ae04424544c89100ed4fd5af7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToyFinder
 --- !u!1 &7359489649388064520
 GameObject:
   m_ObjectHideFlags: 0
@@ -32276,7 +32331,7 @@ GameObject:
   - component: {fileID: 27523219643170050}
   m_Layer: 0
   m_Name: SM_Chr_Attach_Female_Hair_01_FixedScale
-  m_TagString: Untagged
+  m_TagString: PuzzleToy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -33625,6 +33680,18 @@ MonoBehaviour:
   amount: 1
   ammoAmount: 0
   durability: 100
+--- !u!114 &8910138221617057211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702572468483564494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb4497ae04424544c89100ed4fd5af7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToyFinder
 --- !u!4 &8911734446702327865
 Transform:
   m_ObjectHideFlags: 0
