@@ -13,6 +13,7 @@ public class ToyShopPuzzle : MonoBehaviour
 
     private Transform currentTarget = null;
     private Transform hoverOverTarget;
+    private bool isTargetConformed;
    
 
     
@@ -33,7 +34,14 @@ public class ToyShopPuzzle : MonoBehaviour
 
     private void Update()
     {
-      HandleMarkerMovement();
+        if (!isTargetConformed)
+        {
+            HandleMarkerMovement();
+        }
+        else
+        {
+            marker.localPosition = lowHight;
+        }
 
         if (StartPuzzle)
         {
@@ -75,10 +83,12 @@ public class ToyShopPuzzle : MonoBehaviour
         if(context.performed && currentTarget == null && StartPuzzle)
         {
             currentTarget = hoverOverTarget;
+            isTargetConformed = true;
         }
         else if(context.performed && currentTarget != null && StartPuzzle)
         {
             currentTarget = null;
+            isTargetConformed = false;
         }
     }
     public void OnPlayerMoveRight(InputAction.CallbackContext context)
@@ -252,6 +262,24 @@ public class ToyShopPuzzle : MonoBehaviour
         }
         HandleParentOfMarker();
 
+    }
+
+    public void OnChangePose(InputAction.CallbackContext context)
+    {
+        if(context.performed && currentTarget != null && StartPuzzle) 
+        {
+            Animator currentToyAnimator = currentTarget.GetComponentInChildren<ToyFinder>().GetComponent<Animator>();
+            int CureentPoseNumber = currentToyAnimator.GetInteger("PoseNumber");
+            if(CureentPoseNumber != 5)
+            {
+                currentToyAnimator.SetInteger("PoseNumber", CureentPoseNumber+1);
+            }
+            else
+            {
+                currentToyAnimator.SetInteger("PoseNumber", 0);
+
+            }
+        }
     }
 
 }

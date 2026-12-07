@@ -18362,7 +18362,19 @@ MonoBehaviour:
     m_ActionId: 47379e3f-a60e-469a-b91c-034f06edc755
     m_ActionName: 'ToyTablePuzzle/Move Left[/Keyboard/a]'
   - m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2078293299}
+        m_TargetAssemblyTypeName: ToyShopPuzzle, Assembly-CSharp
+        m_MethodName: OnChangePose
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
     m_ActionId: 6ecd17c9-68ba-4ecb-b0a0-7b9bf5928bb1
     m_ActionName: 'ToyTablePuzzle/Change Pose[/Keyboard/space]'
   - m_PersistentCalls:
@@ -20355,10 +20367,11 @@ Animator:
   m_AnimatePhysics: 0
   m_WarningMessage: "\nBinding warning: Some generic clip(s) animate transforms that
     are already bound by a Humanoid avatar. These transforms can only be changed
-    by Humanoid clips.\n\tTransform 'Finger_04'\n\tTransform 'Eyebrows'\n\tTransform
-    'Finger_04_1'\n\tTransform 'Eyes'\n\tTransform 'Finger_04'\n\tTransform 'Eyebrows'\n\tTransform
-    'Finger_04_1'\n\tTransform 'Eyes'\n\tTransform 'Finger_04'\n\tTransform 'Eyebrows'\n\tand
-    more ...\n\tFrom animation clip 'Toy_Crying'"
+    by Humanoid clips.\n\tTransform 'Finger_04_1'\n\tTransform 'Finger_04'\n\tTransform
+    'Finger_04_1'\n\tTransform 'Finger_04'\n\tTransform 'Eyebrows'\n\tTransform 'Root'\n\tTransform
+    'Eyes'\n\tTransform 'Eyebrows'\n\tTransform 'Root'\n\tTransform 'Eyes'\n\tand
+    more ...\n\tFrom animation clip 'Toy_Crying'\n\tFrom animation clip 'Toy_Dance'\n\tFrom
+    animation clip 'Toy_Sit'"
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -21759,7 +21772,7 @@ Animator:
   m_GameObject: {fileID: 285626338996635902}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 43b8bc78a133b604f86dec829cd8321e, type: 3}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b4648806df6788f4b91253a50a029ff3, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -22194,7 +22207,7 @@ Animator:
   m_GameObject: {fileID: 1702572468483564494}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 43b8bc78a133b604f86dec829cd8321e, type: 3}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b4648806df6788f4b91253a50a029ff3, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -24810,7 +24823,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &3654029788712950793
 Transform:
   m_ObjectHideFlags: 0
