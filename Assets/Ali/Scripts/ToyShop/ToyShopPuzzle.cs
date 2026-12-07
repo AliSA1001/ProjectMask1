@@ -11,7 +11,7 @@ public class ToyShopPuzzle : MonoBehaviour
     [SerializeField] private Transform[] dollsPlatform;
     [SerializeField] private Transform marker;
 
-    private Transform currentTarget;
+    private Transform currentTarget = null;
     private Transform hoverOverTarget;
    
 
@@ -72,18 +72,18 @@ public class ToyShopPuzzle : MonoBehaviour
 
     public void OnConformTarget(InputAction.CallbackContext context)
     {
-        if(context.performed && currentTarget == null)
+        if(context.performed && currentTarget == null && StartPuzzle)
         {
             currentTarget = hoverOverTarget;
         }
-        else if(context.performed && currentTarget != null)
+        else if(context.performed && currentTarget != null && StartPuzzle)
         {
             currentTarget = null;
         }
     }
     public void OnPlayerMoveRight(InputAction.CallbackContext context)
     {
-        if (context.performed && currentTarget == null)
+        if (context.performed && currentTarget == null && StartPuzzle)
         {
             if(hoverOverTarget == dollsPlatform[2])
             {
@@ -100,7 +100,7 @@ public class ToyShopPuzzle : MonoBehaviour
           
 
         }
-        if(context.performed && currentTarget != null)
+        if(context.performed && currentTarget != null && StartPuzzle)
         {
             if(currentTarget == dollsPlatform[0])
             {
@@ -166,9 +166,9 @@ public class ToyShopPuzzle : MonoBehaviour
         HandleParentOfMarker();
 
     }
-    public void OnPlayerMoveLeft(InputAction.CallbackContext context)
+    public void OnPlayerMoveLeft(InputAction.CallbackContext context )
     {
-        if (context.performed && currentTarget == null)
+        if (context.performed && currentTarget == null && StartPuzzle)
         {
             if (hoverOverTarget == dollsPlatform[2])
             {
@@ -178,12 +178,80 @@ public class ToyShopPuzzle : MonoBehaviour
             {
                 hoverOverTarget = dollsPlatform[0];
             }
-           
+            else
+            {
+                hoverOverTarget = dollsPlatform[2];
+            }
 
-           
+
+
         }
-       
+        if (context.performed && currentTarget != null && StartPuzzle)
+        {
+            if (currentTarget == dollsPlatform[0])
+            {
+                hoverOverTarget = dollsPlatform[2];
+
+                Transform saveCurrentToy = currentTarget.GetComponentInChildren<ToyFinder>().GetComponent<Transform>();
+                Transform SaveOtherToy = dollsPlatform[2].GetComponentInChildren<ToyFinder>().GetComponent<Transform>();
+
+                Vector3 saveCurrentToyLocalPos = saveCurrentToy.localPosition;
+                Vector3 saveOtherToyPos = SaveOtherToy.localPosition;
+
+                saveCurrentToy.SetParent(dollsPlatform[2]);
+                SaveOtherToy.SetParent(currentTarget);
+
+                saveCurrentToy.localPosition = saveOtherToyPos;
+                SaveOtherToy.localPosition = saveCurrentToyLocalPos;
+
+                hoverOverTarget = dollsPlatform[2];
+                currentTarget = dollsPlatform[2];
+
+            }
+            else if (currentTarget == dollsPlatform[1])
+            {
+                hoverOverTarget = dollsPlatform[0];
+
+                Transform saveCurrentToy = currentTarget.GetComponentInChildren<ToyFinder>().GetComponent<Transform>();
+                Transform SaveOtherToy = dollsPlatform[0].GetComponentInChildren<ToyFinder>().GetComponent<Transform>();
+
+                Vector3 saveCurrentToyLocalPos = saveCurrentToy.localPosition;
+                Vector3 saveOtherToyPos = SaveOtherToy.localPosition;
+
+                saveCurrentToy.SetParent(dollsPlatform[0]);
+                SaveOtherToy.SetParent(currentTarget);
+
+                saveCurrentToy.localPosition = saveOtherToyPos;
+                SaveOtherToy.localPosition = saveCurrentToyLocalPos;
+
+                hoverOverTarget = dollsPlatform[0];
+                currentTarget = dollsPlatform[0];
+
+            }
+            else if (currentTarget == dollsPlatform[2])
+            {
+                hoverOverTarget = dollsPlatform[1];
+
+                Transform saveCurrentToy = currentTarget.GetComponentInChildren<ToyFinder>().GetComponent<Transform>();
+                Transform SaveOtherToy = dollsPlatform[1].GetComponentInChildren<ToyFinder>().GetComponent<Transform>();
+
+                Vector3 saveCurrentToyLocalPos = saveCurrentToy.localPosition;
+                Vector3 saveOtherToyPos = SaveOtherToy.localPosition;
+
+                saveCurrentToy.SetParent(dollsPlatform[1]);
+                SaveOtherToy.SetParent(currentTarget);
+
+                saveCurrentToy.localPosition = saveOtherToyPos;
+                SaveOtherToy.localPosition = saveCurrentToyLocalPos;
+
+                hoverOverTarget = dollsPlatform[1];
+                currentTarget = dollsPlatform[1];
+
+            }
+
+        }
         HandleParentOfMarker();
+
     }
 
 }
