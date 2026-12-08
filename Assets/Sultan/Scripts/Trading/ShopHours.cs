@@ -11,6 +11,7 @@ public sealed class ShopHours : MonoBehaviour, IShopPersistent
 
     private bool wasTalking;
 
+    public event Action<ShopHours> DayStarted;
     public event Action<ShopHours> Opened;
     public event Action<ShopHours> Closing;
     public event Action<ShopHours> Closed;
@@ -27,7 +28,7 @@ public sealed class ShopHours : MonoBehaviour, IShopPersistent
 
     private void Update()
     {
-        if (!IsOpen) return;
+        if (!IsOpen || ShopStationPause.Active) return;
 
         Hour = Mathf.Min(closingHour, Hour + Time.deltaTime * (closingHour - openingHour) / dayLengthSeconds);
         bool talking = dialogue.IsDialogueRunning;
@@ -43,6 +44,7 @@ public sealed class ShopHours : MonoBehaviour, IShopPersistent
         {
             Day++;
             Hour = openingHour;
+            DayStarted?.Invoke(this);
         }
 
         IsOpen = true;
