@@ -1,19 +1,23 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class ToyShopPuzzle : MonoBehaviour
 {
     [SerializeField] private Transform blueDoll;
-    [SerializeField] private Transform yellowsoll;
+    [SerializeField] private Transform yellowDoll;
     [SerializeField] private Transform redDoll;
 
     [SerializeField] private Transform[] dollsPlatform;
     [SerializeField] private Transform marker;
+    [SerializeField] private AudioClip solvePuzzleSound;
 
     private Transform currentTarget = null;
     private Transform hoverOverTarget;
     private bool isTargetConformed;
+    private Table table;
+    private AudioSource audioSource;
    
 
     
@@ -30,6 +34,8 @@ public class ToyShopPuzzle : MonoBehaviour
     {
         HandleMarkerTargets();
         hoverOverTarget = dollsPlatform[0];
+        table = GetComponent<Table>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     private void Update()
@@ -46,7 +52,7 @@ public class ToyShopPuzzle : MonoBehaviour
         if (StartPuzzle)
         {
             blueDoll.gameObject.SetActive(true);
-            yellowsoll.gameObject.SetActive(true);
+            yellowDoll.gameObject.SetActive(true);
             redDoll.gameObject.SetActive(true);
 
             marker.gameObject.SetActive(true);
@@ -280,6 +286,51 @@ public class ToyShopPuzzle : MonoBehaviour
 
             }
         }
+    }
+
+    public void OnQuitPuzzle(InputAction.CallbackContext context)
+    {
+        if(context.performed && StartPuzzle)
+        {
+            currentTarget = null;
+            table.UnInteract();
+        }
+    }
+
+    public void OnCheckOfPuzzleIsSolve(InputAction.CallbackContext context)
+    {
+
+        if (context.performed && StartPuzzle)
+        {
+            // first we check the place 
+            if (blueDoll.IsChildOf(dollsPlatform[0]) && redDoll.IsChildOf(dollsPlatform[1]) && yellowDoll.IsChildOf(dollsPlatform[2]))
+            {
+                if (blueDoll.GetComponent<Animator>().GetInteger("PoseNumber") == 0 && // 4
+                    redDoll.GetComponent<Animator>().GetInteger("PoseNumber") == 0 && // 2
+                   yellowDoll.GetComponent<Animator>().GetInteger("PoseNumber") == 0) // 5
+                {
+                    Debug.Log("U Did it");
+
+                    HandleAfterThePuzzleSolve();
+
+                    return;
+                }
+            }
+            else
+            {
+                Debug.Log("no no no");
+            }
+        }
+    }
+
+    private void HandleAfterThePuzzleSolve()
+    {
+        currentTarget = null;
+        table.UnInteract();
+        table.CanInteractWith = false;
+        audioSource.PlayOneShot(solvePuzzleSound);
+
+        // here we put the event that will start the after effect 
     }
 
 }

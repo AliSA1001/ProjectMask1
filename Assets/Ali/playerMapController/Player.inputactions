@@ -537,6 +537,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "QuitPuzzle",
+                    "type": "Button",
+                    "id": "aa8cc52a-49b7-41dc-9abe-543b91fa1d5d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SolvePuzzle",
+                    "type": "Button",
+                    "id": "66d2a7b2-4b8d-421a-90a8-241b3bfd2438",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -581,6 +599,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "Conform",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "39dd33bb-beeb-40f1-8f8a-2cfed574fd40",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "QuitPuzzle",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "33a93a3f-4686-4b3a-8860-9ba00f267cb2",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SolvePuzzle",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

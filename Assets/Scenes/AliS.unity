@@ -18059,6 +18059,7 @@ GameObject:
   - component: {fileID: 2078293298}
   - component: {fileID: 2078293293}
   - component: {fileID: 2078293300}
+  - component: {fileID: 2078293301}
   m_Layer: 0
   m_Name: Table
   m_TagString: Untagged
@@ -18196,6 +18197,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56d80355aafa23e47a1a8e6d88cebcc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Table
+  CanInteractWith: 1
   tableCamera: {fileID: 1733092994}
   playerCamera: {fileID: 1009663862}
   canves: {fileID: 887058982}
@@ -18212,13 +18214,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToyShopPuzzle
   blueDoll: {fileID: 7356639989368456509}
-  yellowsoll: {fileID: 4034602707932561874}
+  yellowDoll: {fileID: 4034602707932561874}
   redDoll: {fileID: 6679137589366500241}
   dollsPlatform:
   - {fileID: 1721584444}
   - {fileID: 467021509}
   - {fileID: 886261011}
   marker: {fileID: 602629293}
+  solvePuzzleSound: {fileID: 8300000, guid: c555dd69d3069b74f85bf9bc24b47727, type: 3}
   StartPuzzle: 0
 --- !u!114 &2078293300
 MonoBehaviour:
@@ -18393,11 +18396,140 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: 56d979e8-faac-4bdb-a599-285846828a14
     m_ActionName: 'ToyTablePuzzle/Conform[/Mouse/leftButton]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2078293299}
+        m_TargetAssemblyTypeName: ToyShopPuzzle, Assembly-CSharp
+        m_MethodName: OnQuitPuzzle
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: aa8cc52a-49b7-41dc-9abe-543b91fa1d5d
+    m_ActionName: 'ToyTablePuzzle/QuitPuzzle[/Keyboard/q]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2078293299}
+        m_TargetAssemblyTypeName: ToyShopPuzzle, Assembly-CSharp
+        m_MethodName: OnCheckOfPuzzleIsSolve
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 66d2a7b2-4b8d-421a-90a8-241b3bfd2438
+    m_ActionName: 'ToyTablePuzzle/SolvePuzzle[/Keyboard/e]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: ToyTablePuzzle
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!82 &2078293301
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078293292}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 0.141
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!224 &2082457494 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2459762538693211412, guid: aeda08d515ae8aa40b2963b812f23bef, type: 3}
@@ -22820,6 +22952,10 @@ PrefabInstance:
       propertyPath: easeHpBarSlider
       value: 
       objectReference: {fileID: 1877848684}
+    - target: {fileID: 2029829314877923679, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2452696645757886199, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: Inventory
       value: 
@@ -22834,7 +22970,7 @@ PrefabInstance:
       objectReference: {fileID: 203838483}
     - target: {fileID: 3790389585003893508, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3998989539518240006, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: combineInventoryContainer
@@ -22842,7 +22978,7 @@ PrefabInstance:
       objectReference: {fileID: 203838483}
     - target: {fileID: 4409483823455068842, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: Inventory
@@ -22852,6 +22988,10 @@ PrefabInstance:
       propertyPath: container
       value: 
       objectReference: {fileID: 482452506}
+    - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: blendSmoothTime
+      value: 1.7
+      objectReference: {fileID: 0}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: combineInventoryContainer
       value: 
@@ -24823,7 +24963,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3654029788712950793
 Transform:
   m_ObjectHideFlags: 0
