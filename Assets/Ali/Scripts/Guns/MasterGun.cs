@@ -220,6 +220,7 @@ public class MasterGun : MonoBehaviour
                 // if it is one shot gun
                 gunAnimator.SetTrigger("Shoting");
                 recoilNewScript.RecoilFire();
+                muzzleEffect.Play();
                 HandleShotSounds();
                 HandleSubtractFromInventory();
 

@@ -1324,6 +1324,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -90.859, z: -90}
+--- !u!198 &149536124 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 7629963423542742304, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+  m_PrefabInstance: {fileID: 2147892962249754377}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &155227378
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22964,6 +22969,18 @@ PrefabInstance:
       propertyPath: container
       value: 
       objectReference: {fileID: 482452506}
+    - target: {fileID: 2496502438982493903, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.026
+      objectReference: {fileID: 0}
+    - target: {fileID: 2496502438982493903, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.107
+      objectReference: {fileID: 0}
+    - target: {fileID: 2496502438982493903, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.001
+      objectReference: {fileID: 0}
     - target: {fileID: 2576840861369205080, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: combineInventoryContainer
       value: 
@@ -22988,6 +23005,14 @@ PrefabInstance:
       propertyPath: container
       value: 
       objectReference: {fileID: 482452506}
+    - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: gunDamage
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: muzzleEffect
+      value: 
+      objectReference: {fileID: 149536124}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: blendSmoothTime
       value: 1.7
