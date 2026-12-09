@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 // the cleaning bench. Walk up holding a dirty item, press interact: the item goes on the mat, the view
 // drops to the bench and you scrub the grime off with the mouse before time runs out.
-// one go per item. Whatever came off counts, in steps of 10%: every 10% adds 10% to the price,
+// bring it back for another go until it is spotless. Whatever came off counts, in steps of 10%: every 10% adds 10% to the price,
 // so 30% sells for x1.3 and a spotless item for double (ShopSettings.cleanBonus).
 // Dry grime fights back; spray water on it first (tool 3) and it comes off about four times faster
 public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
@@ -68,7 +68,6 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         ShopItem held = carry.Selected;
         ConditionSO condition = held.Condition;
         if (condition == null || held.IsSpotless) return "Cleaning bench\n" + held.DisplayName + " is already spotless";
-        if (held.IsCleaned) return "Cleaning bench\n" + held.DisplayName + " has had its cleaning (" + held.cleaned + "%)";
         if (settings == null || settings.GradeFor(condition) == null) return "Cleaning bench\nNo cleaning settings for " + condition.DisplayName;
 
         return "Cleaning bench\n>Clean " + held.DisplayName + "   (spotless sells for x" + Mult(100) + ")";
@@ -96,7 +95,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
         ShopItem held = carry.Selected;
         CleaningSettingsSO.Grade g = held.Condition != null ? settings.GradeFor(held.Condition) : null;
-        if (g == null || held.IsSpotless || held.IsCleaned) return;
+        if (g == null || held.IsSpotless) return;
 
         item = carry.TakeSelected();
         grade = g;
@@ -142,9 +141,11 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (viewCamera != null && model != null) StationView.Frame(viewCamera, Bounds(model), 0.62f);
         Cursor.visible = false;
         TrimUnreachable();
+        if (item.cleaned > 0) foreach (DirtLayer layer in layers) layer.Thin(item.cleaned / 100f * settings.cleanEnough);
 
         tool = 0;
-        lastPercent = 0;
+        lastPercent = item.cleaned;
+        lastMouse = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
         otherSideHint = false;
         // the first time at the bench: what the tools are for. H brings it back any time
         nextLookCheck = 0f;
@@ -161,7 +162,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             ui.SetTools(settings.tools, tool);
             helpOpen = PlayerPrefs.GetInt(HelpSeen, 0) == 0;
             if (helpOpen) ui.ShowHelp(settings.tools);
-            ui.SetProgress(0f, 0, "x1");
+            ui.SetProgress(item.cleaned / 100f, item.cleaned, "x" + Mult(item.cleaned));
             ui.SetTimer(timeLeft, grade.seconds);
         }
     }
@@ -184,7 +185,9 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (helpOpen)
         {
             audioOut.SetLoop(null, 0f);
-            if (ui != null) ui.MoveCursor(mouse.position.ReadValue(), false, false);
+            audioOut.SetSecondLoop(settings.turnLoop, 0f);
+            lastMouse = mouse.position.ReadValue();
+            if (ui != null) ui.MoveCursor(lastMouse, false, false);
             if (mouse.leftButton.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame
                 || kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame)
             {
@@ -199,7 +202,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         // done early: what is off so far still counts
         if (kb.escapeKey.wasPressedThisFrame)
         {
-            StartCoroutine(Finish(Percent(Progress()), false));
+            StartCoroutine(Finish(Mathf.Max(item.cleaned, Percent(Progress())), false));
             return;
         }
 
@@ -225,8 +228,8 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         float turn = 0f;
         if (kb.aKey.isPressed) turn += 1f;
         if (kb.dKey.isPressed) turn -= 1f;
-        if (mouse.rightButton.isPressed) turn -= (mousePos.x - lastMouse.x) * 0.02f * 60f;
-        if (turntable != null) turntable.Rotate(Vector3.up, turn * settings.turnSpeed * Time.deltaTime, Space.World);
+        float drag = mouse.rightButton.isPressed ? (lastMouse.x - mousePos.x) * 0.02f : 0f;
+        if (turntable != null) turntable.Rotate(Vector3.up, (turn * Time.deltaTime + drag) * settings.turnSpeed, Space.World);
 
         CleaningSettingsSO.Tool held = CurrentTool;
         bool pressing = mouse.leftButton.isPressed && !mouse.rightButton.isPressed;
@@ -261,7 +264,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         AudioClip loop = held != null && held.loop != null ? held.loop : settings.scrubLoop;
         float loopVolume = held != null ? held.loopVolume : 0.45f;
         audioOut.SetLoop(loop, scrubbing && removed > 0f ? loopVolume * Mathf.Clamp01(0.55f + moved * 0.015f) : 0f);
-        audioOut.SetSecondLoop(settings.turnLoop, Mathf.Clamp01(Mathf.Abs(turn)) * 0.22f);
+        audioOut.SetSecondLoop(settings.turnLoop, Mathf.Clamp01(Mathf.Abs(turn + drag / Mathf.Max(Time.deltaTime, 1e-4f))) * 0.22f);
         bool spray = held != null && held.sprays;
         if (ui != null)
         {
@@ -283,7 +286,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
 
         float progress = Progress();
-        int percent = Percent(progress);
+        int percent = Mathf.Max(item.cleaned, Percent(progress));
         // every 10% that comes off gets a tink, climbing as the item gets cleaner
         if (percent > lastPercent)
         {
@@ -431,7 +434,12 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (viewCamera == null || turntable == null || model == null || layers.Count == 0) return;
 
         var reach = new Dictionary<DirtLayer, bool[]>();
-        foreach (DirtLayer l in layers) reach[l] = new bool[l.Size * l.Size];
+        var hits = new Dictionary<DirtLayer, List<Vector3>>();
+        foreach (DirtLayer l in layers)
+        {
+            reach[l] = new bool[l.Size * l.Size];
+            hits[l] = new List<Vector3>();
+        }
         float radius = float.MaxValue;
         if (settings.tools != null)
             foreach (CleaningSettingsSO.Tool t in settings.tools)
@@ -462,11 +470,12 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
                             hitLayer = l;
                         }
                     if (hitLayer != null)
-                        foreach (DirtLayer l in layers) l.MarkNear(reach[l], best.point, radius);
+                        foreach (DirtLayer l in layers) hits[l].Add(l.gameObject.transform.InverseTransformPoint(best.point));
                 }
         }
         turntable.rotation = start;
         Physics.SyncTransforms();
+        foreach (DirtLayer l in layers) l.MarkNear(reach[l], hits[l], radius);
         // a layer no ray found at all (a camera problem, not a clean item) keeps its grime: better too much
         // dirt than a free spotless stamp
         foreach (DirtLayer l in layers)
@@ -574,7 +583,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         return 1f - remaining / initial;
     }
 
-    // percent = the 10% step reached. 0 leaves the item as it was, so it can come back for a proper go
+    // percent = the 10% step reached. No gain leaves the item as it was, so it can come back for a proper go
     private IEnumerator Finish(int percent, bool outOfTime)
     {
         playing = false;
@@ -586,7 +595,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             ui.HideHelp();
         }
 
-        if (percent > 0)
+        if (percent > item.cleaned)
         {
             item = item.WithCleaned(percent);
             Cleaned?.Invoke(percent);
@@ -624,6 +633,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
 
         yield return new WaitForSeconds(1.6f);
+        yield return new WaitWhile(() => Keyboard.current != null && (Keyboard.current.aKey.isPressed || Keyboard.current.dKey.isPressed));
         End();
     }
 

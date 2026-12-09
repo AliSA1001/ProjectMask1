@@ -46,6 +46,6 @@ public sealed class ShopReturnsTray : MonoBehaviour, IShopInteractable, IShopPer
     {
         displays.ForEach(Destroy);
         displays.Clear();
-        displays.AddRange(stock.Units.Zip(spots, (unit, spot) => unit.Product.CreateDisplay(spot)));
+        displays.AddRange(stock.Units.Zip(spots, (unit, spot) => unit.CreateDisplay(spot)));
     }
 }

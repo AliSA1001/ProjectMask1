@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEngine;
 
 public sealed class ShopShelf : MonoBehaviour, IShopPersistent
@@ -9,7 +8,7 @@ public sealed class ShopShelf : MonoBehaviour, IShopPersistent
 
     public ShopShelfSlot[] Slots { get; private set; }
     public Vector3 StandPosition => standPoint.position;
-    public bool HasRoom => Array.Exists(Slots, slot => slot.IsEmpty);
+    public int SlotCapacity => TryGetComponent(out ShopShelfSpot spot) ? spot.Capacity : 1;
 
     private void Awake()
     {
@@ -17,22 +16,24 @@ public sealed class ShopShelf : MonoBehaviour, IShopPersistent
         if (string.IsNullOrEmpty(saveId)) Debug.LogError($"{name} needs a save id so its goods survive a reload.", this);
     }
 
+    public bool HasRoom(ShopUnit unit) => Array.Exists(Slots, slot => slot.CanTake(unit));
+
     public void Fill(IShopCarrier carrier)
     {
         foreach (ShopShelfSlot slot in Slots)
-            if (slot.IsEmpty && !carrier.Next.IsEmpty) slot.Replace(carrier.TakeNext());
+            while (slot.CanTake(carrier.Next)) slot.Put(carrier.TakeNext());
     }
 
     public void Capture(ShopSnapshot snapshot)
     {
         foreach (ShopShelfSlot slot in Slots)
-            if (!slot.IsEmpty) snapshot.AddUnits(KeyOf(slot), new[] { slot.Unit });
+            snapshot.AddUnits(KeyOf(slot), slot.Units);
     }
 
     public void Restore(ShopSnapshot snapshot)
     {
         foreach (ShopShelfSlot slot in Slots)
-            slot.Replace(snapshot.TakeUnits(KeyOf(slot)).FirstOrDefault());
+            slot.Replace(snapshot.TakeUnits(KeyOf(slot)));
     }
 
     private string KeyOf(ShopShelfSlot slot) => saveId + "/" + slot.name;

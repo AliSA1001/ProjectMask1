@@ -194,22 +194,61 @@ public class DirtLayer
         return removed;
     }
 
-    // marks the pixels within 'radius' metres of a point (the reach mask the bench builds at the start)
-    public void MarkNear(bool[] mask, Vector3 worldPoint, float radius)
+    // marks the pixels within 'radius' metres of any of the points, given in this skin's own space (the reach mask
+    // the bench builds at the start)
+    public void MarkNear(bool[] mask, System.Collections.Generic.List<Vector3> points, float radius)
     {
-        if (!Near(worldPoint, radius, out Vector3 c, out float r, out int x0, out int x1, out int y0, out int y1, out int z0, out int z1)) return;
+        if (cellStart == null || points.Count == 0) return;
+        Vector3 ls = gameObject.transform.lossyScale;
+        float r = radius / Mathf.Max(0.0001f, (Mathf.Abs(ls.x) + Mathf.Abs(ls.y) + Mathf.Abs(ls.z)) / 3f);
         float r2 = r * r;
-        for (int z = z0; z <= z1; z++)
-            for (int y = y0; y <= y1; y++)
-                for (int x = x0; x <= x1; x++)
-                {
-                    int ci = (z * gy + y) * gx + x;
-                    for (int k = cellStart[ci]; k < cellStart[ci + 1]; k++)
+        Vector3 boxMin = gridMin - Vector3.one * r;
+        Vector3 span = new Vector3(gx, gy, gz) * cell + Vector3.one * (2f * r);
+        float box = Mathf.Max(r * 0.5f, Mathf.Max(span.x, Mathf.Max(span.y, span.z)) / 64f);
+        bool ownBoxCounts = box * 1.7321f <= r;
+        int bx = Mathf.FloorToInt(span.x / box) + 1, by = Mathf.FloorToInt(span.y / box) + 1, bz = Mathf.FloorToInt(span.z / box) + 1;
+        int around = Mathf.CeilToInt(r / box);
+
+        int[] start = new int[bx * by * bz + 1];
+        int[] boxOf = new int[points.Count];
+        for (int p = 0; p < points.Count; p++)
+        {
+            Vector3 q = (points[p] - boxMin) / box;
+            int x = Mathf.FloorToInt(q.x), y = Mathf.FloorToInt(q.y), z = Mathf.FloorToInt(q.z);
+            boxOf[p] = x < 0 || y < 0 || z < 0 || x >= bx || y >= by || z >= bz ? -1 : (z * by + y) * bx + x;
+            if (boxOf[p] >= 0) start[boxOf[p] + 1]++;
+        }
+        for (int b = 0; b < bx * by * bz; b++) start[b + 1] += start[b];
+        Vector3[] sorted = new Vector3[start[bx * by * bz]];
+        int[] fill = (int[])start.Clone();
+        for (int p = 0; p < points.Count; p++)
+            if (boxOf[p] >= 0) sorted[fill[boxOf[p]]++] = points[p];
+
+        foreach (int i in cellItems)
+        {
+            if (mask[i]) continue;
+            Vector3 s = spot[i];
+            Vector3 q = (s - boxMin) / box;
+            int x = Mathf.Clamp(Mathf.FloorToInt(q.x), 0, bx - 1), y = Mathf.Clamp(Mathf.FloorToInt(q.y), 0, by - 1), z = Mathf.Clamp(Mathf.FloorToInt(q.z), 0, bz - 1);
+            int own = (z * by + y) * bx + x;
+            if (ownBoxCounts && start[own + 1] > start[own])
+            {
+                mask[i] = true;
+                continue;
+            }
+            for (int nz = Mathf.Max(0, z - around); nz <= Mathf.Min(bz - 1, z + around) && !mask[i]; nz++)
+                for (int ny = Mathf.Max(0, y - around); ny <= Mathf.Min(by - 1, y + around) && !mask[i]; ny++)
+                    for (int nx = Mathf.Max(0, x - around); nx <= Mathf.Min(bx - 1, x + around) && !mask[i]; nx++)
                     {
-                        int i = cellItems[k];
-                        if ((spot[i] - c).sqrMagnitude <= r2) mask[i] = true;
+                        int b = (nz * by + ny) * bx + nx;
+                        for (int j = start[b]; j < start[b + 1]; j++)
+                            if ((sorted[j] - s).sqrMagnitude <= r2)
+                            {
+                                mask[i] = true;
+                                break;
+                            }
                     }
-                }
+        }
     }
 
     // the grid cells a sphere touches, in this skin's own space. False when the skin has no grid or the
@@ -324,6 +363,19 @@ public class DirtLayer
             Initial += amount[i];
         }
         Remaining = Initial;
+        Upload();
+    }
+
+    public void Thin(float share)
+    {
+        for (int i = 0; i < amount.Length; i++)
+        {
+            if (amount[i] <= 0f) continue;
+            amount[i] *= 1f - share;
+            WritePixel(i);
+        }
+        Remaining = Initial * (1f - share);
+        changed = true;
         Upload();
     }
 
