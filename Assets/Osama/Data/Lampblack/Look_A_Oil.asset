@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48f5225761c03114c9cbd5ae370b339c, type: 3}
+  m_Name: Look_A_Oil
+  m_EditorClassIdentifier: Assembly-CSharp::LampblackOilSO
+  shadowBlue: {r: 0, g: 0.031, b: 0.087, a: 1}
+  shadowPull: 0.6
+  shadowTint: {r: 0.1, g: 0.165, b: 0.25, a: 1}
+  shadowOcclusion: 1
+  stepsPerStop: 1.25
+  stepSoftness: 0.22
+  ember: {r: 1, g: 0.4, b: 0.14, a: 1}
+  tallow: {r: 1, g: 0.72, b: 0.4, a: 1}
+  rimStop: -3
+  heartStop: 1
+  brightestStop: 2.5
+  coversShadow: 14
+  moonStrength: 1
+  shine: 1
+  strokes: {fileID: 2800000, guid: 39106160611835f478af6f09434db956, type: 3}
+  strokeSize: 1.8
+  strokeBend: 0.3
+  strokeExposure: 0.5
+  strokeBreaksShine: 0.85
+  onMasks: 0.12
+  dabRadius: 3
+  dabSharpness: 8
+  canvas: {fileID: 2800000, guid: b56b2f27606f7614db077b8e3c2888fe, type: 3}
+  canvasStrength: 0.045
