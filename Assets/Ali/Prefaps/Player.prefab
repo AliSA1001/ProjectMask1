@@ -1769,6 +1769,30 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 0fc18a5a-52d9-4675-aaf4-4ac6ed9e881a
     m_ActionName: 'Inventory/Exit[/Keyboard/escape]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 9e456ecb-89e9-4c1d-aa49-5039af9dcdf4
+    m_ActionName: 'ToyTablePuzzle/Move Right[/Keyboard/d]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 47379e3f-a60e-469a-b91c-034f06edc755
+    m_ActionName: 'ToyTablePuzzle/Move Left[/Keyboard/a]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 6ecd17c9-68ba-4ecb-b0a0-7b9bf5928bb1
+    m_ActionName: 'ToyTablePuzzle/Change Pose[/Keyboard/space]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 56d979e8-faac-4bdb-a599-285846828a14
+    m_ActionName: 'ToyTablePuzzle/Conform[/Mouse/leftButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: aa8cc52a-49b7-41dc-9abe-543b91fa1d5d
+    m_ActionName: 'ToyTablePuzzle/QuitPuzzle[/Keyboard/q]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 66d2a7b2-4b8d-421a-90a8-241b3bfd2438
+    m_ActionName: 'ToyTablePuzzle/SolvePuzzle[/Keyboard/e]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Movement_Normal
@@ -8217,6 +8241,7 @@ MonoBehaviour:
   blendSmoothTime: 1.7
   reloadEvent: {fileID: 8495087115010640787}
   recoilNewScript: {fileID: 5905192057863698137}
+  gunCamera: {fileID: 0}
   text_Ammo: {fileID: 0}
   ShootFeedback: {fileID: 4792347557496628683}
   Inventory: {fileID: 0}
@@ -11530,7 +11555,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &7010189848367150190
 Transform:
   m_ObjectHideFlags: 0
@@ -12542,6 +12567,7 @@ MonoBehaviour:
   blendSmoothTime: 2
   reloadEvent: {fileID: 1521251702312867376}
   recoilNewScript: {fileID: 0}
+  gunCamera: {fileID: 0}
   text_Ammo: {fileID: 0}
   ShootFeedback: {fileID: 6374412638220112204}
   Inventory: {fileID: 0}
@@ -12997,6 +13023,7 @@ MonoBehaviour:
   blendSmoothTime: 1.7
   reloadEvent: {fileID: 7573364556282517845}
   recoilNewScript: {fileID: 5905192057863698137}
+  gunCamera: {fileID: 0}
   text_Ammo: {fileID: 0}
   ShootFeedback: {fileID: 1347266365085326605}
   Inventory: {fileID: 0}
@@ -16391,6 +16418,7 @@ MonoBehaviour:
   blendSmoothTime: 1.7
   reloadEvent: {fileID: 7573364556282517845}
   recoilNewScript: {fileID: 5905192057863698137}
+  gunCamera: {fileID: 0}
   text_Ammo: {fileID: 0}
   ShootFeedback: {fileID: 2994009835363733429}
   Inventory: {fileID: 0}
@@ -19962,7 +19990,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Pistol2
   maincam: {fileID: 0}
   gunRange: 100
-  gunDamage: 10
+  gunDamage: 50
   fireRate: 0.5
   bulletSpeed: 300
   gunAmmo: 12
@@ -19979,7 +20007,7 @@ MonoBehaviour:
   aimRecoilZ: 0.16
   snappiness: 6
   returnSpeed: 2
-  muzzleEffect: {fileID: 0}
+  muzzleEffect: {fileID: 7629963423542742304}
   muzzleEffectDuration: 0.1
   gunAnimator: {fileID: 7124479606014649432}
   bulletTrail: {fileID: 1282306406444555056, guid: 35f33b4f4e5616840a3901fe65d0fc20, type: 3}
@@ -19993,9 +20021,10 @@ MonoBehaviour:
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  blendSmoothTime: 0.1
+  blendSmoothTime: 1.7
   reloadEvent: {fileID: 8534726037498851576}
   recoilNewScript: {fileID: 5905192057863698137}
+  gunCamera: {fileID: 0}
   text_Ammo: {fileID: 0}
   ShootFeedback: {fileID: 7629963423542742304}
   Inventory: {fileID: 0}
@@ -29145,15 +29174,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7704996080988341189, guid: 1bf098267b4a6a643978cd370ed17a1d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.088345625
+      value: 0.026
       objectReference: {fileID: 0}
     - target: {fileID: 7704996080988341189, guid: 1bf098267b4a6a643978cd370ed17a1d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.06703901
+      value: 0.107
       objectReference: {fileID: 0}
     - target: {fileID: 7704996080988341189, guid: 1bf098267b4a6a643978cd370ed17a1d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.009359968
+      value: 0.001
       objectReference: {fileID: 0}
     - target: {fileID: 7704996080988341189, guid: 1bf098267b4a6a643978cd370ed17a1d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -29256,7 +29285,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8573611772875646523, guid: 183fb7de93a9cb04d911fb6fb10c74c6, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

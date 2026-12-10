@@ -4,8 +4,6 @@ using UnityEngine.AI;
 public class AiChasePlayerScript : AiState
 {
     
-
-
     private AiAgent agent;
 
     private float timer = 0;
