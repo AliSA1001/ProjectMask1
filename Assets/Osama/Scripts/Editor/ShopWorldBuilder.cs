@@ -345,6 +345,7 @@ internal static class ShopWorldBuilder
         Particles("Fx_Glow", "soft_dot", true, false, Color.white);
         Particles("Fx_Shaft", "light_shaft", true, true, Color.white);
         Particles("Fx_Stars", "soft_dot", true, false, Color.white);
+        Particles("Fx_Rain", "rain_streak", false, true, RainTint);
 
         // the painted faces of the four signs
         for (int i = 0; i < 4; i++)
@@ -810,6 +811,7 @@ internal static class ShopWorldBuilder
         BuildDoorBell(shell, props);
         BuildShafts(shell, root.transform);
         BuildMess(mess, shell);
+        AddGramophoneStandIn(props);
 
         return built;
     }
@@ -1616,6 +1618,9 @@ internal static class ShopWorldBuilder
         AmbienceAudio ambience = amb.AddComponent<AmbienceAudio>();
         SetRef(ambience, "sounds", AmbienceSounds);
 
+        AddWeather(world.transform);
+        AddLook(world.transform);
+
         GameObject keeper = new GameObject("Mess Keeper");
         keeper.transform.SetParent(world.transform, false);
         MessKeeper mk = keeper.AddComponent<MessKeeper>();
@@ -1625,6 +1630,116 @@ internal static class ShopWorldBuilder
         rep.transform.SetParent(world.transform, false);
         ShopReputation reputation = rep.AddComponent<ShopReputation>();
         SetRef(reputation, "settings", ReputationSettings);
+    }
+
+    // ---------------------------------------------------------------- weather, the painted look, the gramophone box
+
+    private static readonly Color RainTint = new Color(0.8f, 0.86f, 0.96f, 0.55f);
+
+    // rain, lightning and thunder (Weather) under the World object
+    public static Weather AddWeather(Transform world)
+    {
+        ImportArt();
+        ImportSounds();
+        Material rain = Particles("Fx_Rain", "rain_streak", false, true, RainTint);
+
+        GameObject go = new GameObject("Weather");
+        go.transform.SetParent(world, false);
+        Light bolt = new GameObject("Lightning").AddComponent<Light>();
+        bolt.transform.SetParent(go.transform, false);
+        bolt.type = LightType.Directional;
+        bolt.color = new Color(0.72f, 0.8f, 1f);
+        bolt.intensity = 0f;
+        bolt.shadows = LightShadows.None;
+        bolt.enabled = false;
+
+        Weather weather = go.AddComponent<Weather>();
+        SetRef(weather, "rainMaterial", rain);
+        SetRef(weather, "lightning", bolt);
+        SetRef(weather, "rainOutside", Clip(AudioWorld, "rain_outside"));
+        SetRef(weather, "rainOnRoof", Clip(AudioWorld, "rain_roof"));
+        SetRef(weather, "rainOnGlass", Clip(AudioWorld, "rain_window"));
+        SetRefArray(weather, "thunderNear", Clips(AudioWorld, "thunder_near"));
+        SetRefArray(weather, "thunderFar", Join(Clips(AudioWorld, "thunder_mid"), Clips(AudioWorld, "thunder_far")));
+
+        // the building with its roof and porch keeps the rain out
+        ShopInterior interior = Object.FindFirstObjectByType<ShopInterior>();
+        Transform shell = interior != null ? interior.transform.Find("Shell") : null;
+        if (shell != null)
+        {
+            Bounds b = BoundsOf(shell.gameObject);
+            b.Expand(0.2f);
+            SerializedObject so = new SerializedObject(weather);
+            so.FindProperty("shelter").boundsValue = b;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        return weather;
+    }
+
+    // the painted look (Lampblack, look A) over the whole shop while playing. Skipped when its files are missing
+    public static void AddLook(Transform world)
+    {
+        LampblackLookSO look = AssetDatabase.LoadAssetAtPath<LampblackLookSO>(Root + "/Data/Lampblack/Look_A_Oil.asset");
+        Shader lit = AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/Lampblack/LampblackLit.shader");
+        if (look == null || lit == null) return;
+
+        GameObject go = new GameObject("Painted Look");
+        go.transform.SetParent(world, false);
+        LampblackLook painter = go.AddComponent<LampblackLook>();
+        SetRef(painter, "look", look);
+        SetRef(painter, "postShader", AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/Lampblack/LampblackPost.shader"));
+        SetRef(painter, "paintShader", lit);
+        SerializedObject so = new SerializedObject(painter);
+        so.FindProperty("paintTheScene").boolValue = true;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // a plain box where the gramophone goes until the 3D model comes: the record turns and the waltz plays (E).
+    // A prefab, so the model can go into it later and every scene gets it
+    public static GameObject AddGramophoneStandIn(Transform parent)
+    {
+        string path = Root + "/Prefabs/Shop/Gramophone_StandIn.prefab";
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null)
+        {
+            GameObject g = new GameObject("Gramophone_StandIn");
+
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = "Box";
+            box.transform.SetParent(g.transform, false);
+            box.transform.localPosition = new Vector3(0f, 0.45f, 0f);
+            box.transform.localScale = new Vector3(0.5f, 0.9f, 0.45f);
+            box.GetComponent<Renderer>().sharedMaterial = ModelMat("Gramophone_Wood");
+
+            GameObject record = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            record.name = "Record";
+            Object.DestroyImmediate(record.GetComponent<Collider>());
+            record.transform.SetParent(g.transform, false);
+            record.transform.localPosition = new Vector3(0f, 0.905f, 0f);
+            record.transform.localScale = new Vector3(0.36f, 0.004f, 0.36f);
+            record.GetComponent<Renderer>().sharedMaterial = ModelMat("Gramophone_Shellac");
+
+            // customers walk around it, no new navmesh needed
+            NavMeshObstacle obstacle = g.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.center = new Vector3(0f, 0.45f, 0f);
+            obstacle.size = new Vector3(0.5f, 0.9f, 0.45f);
+            obstacle.carving = true;
+
+            Gramophone gp = g.AddComponent<Gramophone>();
+            SetRef(gp, "record", record.transform);
+            SetRef(gp, "music", Clip(AudioShop, "gramophone"));
+            SetRef(gp, "needle", Clip(AudioItems, "place_shelf"));
+
+            prefab = PrefabUtility.SaveAsPrefabAsset(g, path);
+            Object.DestroyImmediate(g);
+        }
+
+        // against the back wall, between the left shelf and the floor candle by the curtained doorway
+        GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        go.transform.SetParent(parent, false);
+        go.transform.SetPositionAndRotation(new Vector3(-2.2f, 0f, 5.6f), Quaternion.Euler(0f, 180f, 0f));
+        return go;
     }
 
     // the broom and rag in the hands, and the clink of what is carried

@@ -55,14 +55,14 @@ public static class LampblackBuilder
         Add<Tonemapping>(profile).mode.Override(TonemappingMode.Neutral);
 
         Bloom bloom = Add<Bloom>(profile);
-        bloom.threshold.Override(1.1f);
-        bloom.intensity.Override(0.6f);
-        bloom.scatter.Override(0.65f);
-        bloom.tint.Override(new Color(1f, 0.82f, 0.6f));
+        bloom.threshold.Override(0.9f);
+        bloom.intensity.Override(1.1f);
+        bloom.scatter.Override(0.72f);
+        bloom.tint.Override(new Color(1f, 0.74f, 0.46f));
 
         ColorAdjustments grade = Add<ColorAdjustments>(profile);
         grade.postExposure.Override(0.3f);
-        grade.contrast.Override(8f);
+        grade.contrast.Override(12f);
 
         // old varnish: the picture closes in towards its edges
         Vignette vignette = Add<Vignette>(profile);
@@ -115,7 +115,7 @@ public static class LampblackBuilder
         foreach (Camera cam in player.GetComponentsInChildren<Camera>(true))
         {
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.13f, 0.19f, 0.3f); // the night outside the windows
+            cam.backgroundColor = new Color(0.07f, 0.12f, 0.22f); // the night outside the windows
         }
 
         GameObject lookGo = new GameObject("Look");
@@ -177,8 +177,8 @@ public static class LampblackBuilder
         light.transform.SetParent(Part(lamp, "LightPoint"), false);
         light.type = LightType.Point;
         light.color = new Color(1f, 0.72f, 0.44f);
-        light.intensity = 5f;
-        light.range = 8f;
+        light.intensity = 6.5f;
+        light.range = 9f;
         light.shadows = LightShadows.Soft;
         light.shadowStrength = 1f;
         light.shadowNearPlane = 0.15f;

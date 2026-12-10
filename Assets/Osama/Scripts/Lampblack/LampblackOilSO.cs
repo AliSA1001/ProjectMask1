@@ -34,7 +34,9 @@ public class LampblackOilSO : LampblackLookSO
     [Tooltip("How fast lamp light turns the blue of the shadow warm. 0 = they just add up and turn grey")]
     [Range(0f, 40f)] [SerializeField] private float coversShadow = 14f;
 
-    [Header("Moonlight and shine")]
+    [Header("Sun, moon and shine")]
+    [Tooltip("How much of the sky's light reaches the shadows by day. At night there is none anyway")]
+    [Range(0f, 2f)] [SerializeField] private float daylight = 1f;
     [Tooltip("Strength of cold light (moon). It stays smooth, no steps")]
     [Range(0f, 3f)] [SerializeField] private float moonStrength = 1f;
     [Tooltip("Strength of highlights, the wet look of the paint")]
@@ -43,20 +45,26 @@ public class LampblackOilSO : LampblackLookSO
     [Header("Brush strokes")]
     [Tooltip("Tiling picture of the strokes (Art/Lampblack/lampblack_strokes)")]
     [SerializeField] private Texture2D strokes;
-    [Tooltip("Size of that picture on the walls, in metres. Bigger = bigger strokes")]
+    [Tooltip("Size of that picture on a wall 3 metres away, in metres. Bigger = bigger strokes")]
     [Range(0.2f, 5f)] [SerializeField] private float strokeSize = 1.8f;
     [Tooltip("How much the strokes bend the light on a surface")]
     [Range(0f, 1.5f)] [SerializeField] private float strokeBend = 0.3f;
     [Tooltip("How much lighter or darker a stroke can be, in stops")]
     [Range(0f, 2f)] [SerializeField] private float strokeExposure = 0.5f;
-    [Tooltip("How much the bristles break up the highlights")]
-    [Range(0f, 1f)] [SerializeField] private float strokeBreaksShine = 0.85f;
+    [Tooltip("How much the colour changes from stroke to stroke, warmer here, cooler there. 0 = every stroke has the same colour")]
+    [Range(0f, 1f)] [SerializeField] private float strokeColour = 0.3f;
+    [Tooltip("How much of the strokes is left in the shadow. Low = calm dark corners")]
+    [Range(0f, 1f)] [SerializeField] private float strokesInShadow = 0.4f;
+    [Tooltip("How much the strokes tear up the highlights")]
+    [Range(0f, 1f)] [SerializeField] private float strokeBreaksShine = 0.3f;
     [Tooltip("How much of the strokes is left on the customers' masks")]
     [Range(0f, 1f)] [SerializeField] private float onMasks = 0.12f;
 
     [Header("Full screen")]
     [Tooltip("Size of the dabs of paint on the screen, in pixels at 1080p. 0 or 1 = off")]
-    [Range(0, 6)] [SerializeField] private int dabRadius = 3;
+    [Range(0f, 6f)] [SerializeField] private float dabRadius = 3f;
+    [Tooltip("How long the dabs get along the edges of things. 0 = all round")]
+    [Range(0f, 2f)] [SerializeField] private float dabLength = 1f;
     [Tooltip("How crisp the edges of the dabs are")]
     [Range(0.1f, 16f)] [SerializeField] private float dabSharpness = 8f;
     [Tooltip("Tiling picture of the cloth (Art/Lampblack/lampblack_canvas)")]
@@ -65,7 +73,7 @@ public class LampblackOilSO : LampblackLookSO
     [Range(0f, 0.5f)] [SerializeField] private float canvasStrength = 0.045f;
 
     public override string Keyword => "LAMPBLACK_OIL";
-    public override int PostPass => 0;
+    public override int PostPass => 1;
 
     public override void Send(LampblackGlobals shader)
     {
@@ -75,9 +83,10 @@ public class LampblackOilSO : LampblackLookSO
         shader.Set("_LB_OilTallow", tallow, heartStop);
         shader.Set("_LB_OilSteps", stepsPerStop, stepSoftness, moonStrength, shine);
         shader.Set("_LB_OilStroke", 1f / strokeSize, strokeBend, strokeExposure, strokeBreaksShine);
+        shader.Set("_LB_OilPaint", strokeColour, strokesInShadow, daylight);
         shader.Set("_LB_OilMask", onMasks, coversShadow, brightestStop);
         shader.Set("_LB_OilStrokeMap", strokes);
-        shader.Set("_LB_OilPost", dabRadius, dabSharpness, canvasStrength);
+        shader.Set("_LB_OilPost", dabRadius, dabSharpness, canvasStrength, dabLength);
         shader.Set("_LB_OilCanvas", canvas);
     }
 }

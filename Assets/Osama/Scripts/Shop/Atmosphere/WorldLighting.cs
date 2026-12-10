@@ -7,7 +7,8 @@ using UnityEngine.Rendering.Universal;
 // (exposure, white balance, vignette). Indoors the ambient drops (the roof keeps the sky out) so the lamps and the
 // light through the windows do the work. One in the scene, the scene builder wires it.
 //
-// other scripts read WorldLighting.instance.LightDirection / LightColor / Daylight, and WorldLighting.Darkness
+// other scripts read WorldLighting.instance.LightDirection / LightColor / Daylight, and WorldLighting.Darkness.
+// Rain (Weather) hides the sun and the stars behind clouds and thickens the fog, lightning lights up the sky
 [AddComponentMenu("Shop/Atmosphere/World Lighting")]
 [DisallowMultipleComponent]
 public class WorldLighting : MonoBehaviour
@@ -153,6 +154,7 @@ public class WorldLighting : MonoBehaviour
         LightDirection = -toLight;
 
         float strength = IsDay ? settings.sunIntensity.Evaluate(h) : settings.moonIntensity.Evaluate(h);
+        strength *= 1f - 0.7f * Weather.Rain;
         LightColor = IsDay ? settings.sunColor.Evaluate(t) : settings.moonColor;
         Daylight = IsDay ? Mathf.Clamp01(strength / 1.2f) : Mathf.Clamp01(strength / 1.2f);
         darknessNow = Mathf.Clamp01(settings.darkness.Evaluate(h));
@@ -169,15 +171,17 @@ public class WorldLighting : MonoBehaviour
 
     private void UpdateAmbient(float t)
     {
-        float dim = Mathf.Lerp(1f, settings.indoorAmbient, indoor);
+        // rain clouds take light away, a lightning flash lights everything up for a moment
+        float dim = Mathf.Lerp(1f, settings.indoorAmbient, indoor) * (1f - 0.4f * Weather.Rain + 1.5f * Weather.Flash);
         Color floor = settings.indoorMinimum * indoor;
         RenderSettings.ambientSkyColor = Max(settings.ambientSky.Evaluate(t) * dim, floor);
         RenderSettings.ambientEquatorColor = Max(settings.ambientHorizon.Evaluate(t) * dim, floor);
         RenderSettings.ambientGroundColor = Max(settings.ambientGround.Evaluate(t) * dim, floor * 0.7f);
         RenderSettings.reflectionIntensity = Mathf.Lerp(settings.reflections.x, settings.reflections.y, indoor) * Mathf.Lerp(1f, 0.35f, darknessNow);
 
-        RenderSettings.fogColor = settings.fogColor.Evaluate(t);
-        RenderSettings.fogDensity = Mathf.Max(0f, settings.fogDensity.Evaluate(Hour));
+        Color fog = settings.fogColor.Evaluate(t);
+        RenderSettings.fogColor = Color.Lerp(fog, new Color(0.3f, 0.32f, 0.35f) * fog.maxColorComponent, 0.5f * Weather.Rain);
+        RenderSettings.fogDensity = Mathf.Max(0f, settings.fogDensity.Evaluate(Hour)) + 0.012f * Weather.Rain;
     }
 
     private static Color Max(Color a, Color b)
@@ -189,7 +193,7 @@ public class WorldLighting : MonoBehaviour
     {
         if (skyInstance == null) return;
         skyInstance.SetColor("_SkyTint", settings.skyTint.Evaluate(t));
-        skyInstance.SetFloat("_Exposure", Mathf.Max(0f, settings.skyExposure.Evaluate(Hour)));
+        skyInstance.SetFloat("_Exposure", Mathf.Max(0f, settings.skyExposure.Evaluate(Hour)) * (1f - 0.5f * Weather.Rain) + 2f * Weather.Flash);
         skyInstance.SetFloat("_AtmosphereThickness", Mathf.Max(0f, settings.atmosphere.Evaluate(Hour)));
         skyInstance.SetColor("_GroundColor", settings.ambientGround.Evaluate(t) * 1.6f);
         // the "sun" disc is the moon at night, smaller
@@ -221,7 +225,7 @@ public class WorldLighting : MonoBehaviour
     {
         if (stars == null) return;
 
-        float alpha = Mathf.Clamp01(settings.stars.Evaluate(Hour));
+        float alpha = Mathf.Clamp01(settings.stars.Evaluate(Hour)) * (1f - Weather.Rain);
         starRenderer.enabled = alpha > 0.01f;
         if (!starRenderer.enabled) return;
 

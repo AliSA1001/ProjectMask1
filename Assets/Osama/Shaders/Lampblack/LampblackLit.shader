@@ -104,6 +104,14 @@ Shader "Osama/Lampblack/Lit"
             Cull[_Cull]
             AlphaToMask[_AlphaToMask]
 
+            // face masks leave a 1 in the stencil, everything else a 0. LampblackPost reads it
+            Stencil
+            {
+                Ref [_LampblackMask]
+                WriteMask 1
+                Pass Replace
+            }
+
             HLSLPROGRAM
             #pragma target 3.5
 

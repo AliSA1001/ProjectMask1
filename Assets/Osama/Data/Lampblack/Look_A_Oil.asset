@@ -22,17 +22,17 @@ MonoBehaviour:
   tallow: {r: 1, g: 0.72, b: 0.4, a: 1}
   rimStop: -3
   heartStop: 1
-  brightestStop: 2.5
+  brightestStop: 2
   coversShadow: 14
   moonStrength: 1
   shine: 1
   strokes: {fileID: 2800000, guid: 39106160611835f478af6f09434db956, type: 3}
-  strokeSize: 1.8
+  strokeSize: 1.4
   strokeBend: 0.3
   strokeExposure: 0.5
-  strokeBreaksShine: 0.85
-  onMasks: 0.12
+  strokeBreaksShine: 0.3
+  onMasks: 0.02
   dabRadius: 3
   dabSharpness: 8
   canvas: {fileID: 2800000, guid: b56b2f27606f7614db077b8e3c2888fe, type: 3}
-  canvasStrength: 0.045
+  canvasStrength: 0.035

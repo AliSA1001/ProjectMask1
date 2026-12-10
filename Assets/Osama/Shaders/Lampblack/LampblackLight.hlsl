@@ -2,14 +2,16 @@
 #define LAMPBLACK_LIGHT_INCLUDED
 
 // what every look shares: it walks over all the lights on a pixel and sorts them into warm (lamps, candles) and
-// cold (moon), by whether the light's colour has more red or more blue in it
+// cold (moon), by whether the light's colour has more red or more blue in it. The sun is warm too, but it is not a
+// lamp, so it gets its own pile
 
 struct LampblackLights
 {
     half3 warm;         // lamp light landing on the surface
-    half3 cold;         // moonlight landing on it
-    half3 warmShine;    // the highlights of each
-    half3 coldShine;
+    half3 sun;          // sunlight
+    half3 cold;         // moonlight
+    half3 warmShine;    // highlights of the lamps
+    half3 coldShine;    // highlights of the sun and the moon
 };
 
 // 1 = a flame, 0 = the moon, in between only for a light that is nearly white
@@ -19,20 +21,22 @@ half LampblackWarmth(half3 color)
     return smoothstep(-0.12, 0.12, redOverBlue);
 }
 
-void LampblackAddLight(Light light, BRDFData brdf, half3 normalWS, half3 shineNormalWS, half3 viewWS, inout LampblackLights sum)
+// fromSky: 1 for a directional light (sun, moon), 0 for a lamp
+void LampblackAddLight(Light light, half fromSky, BRDFData brdf, half3 normalWS, half3 shineNormalWS, half3 viewWS, inout LampblackLights sum)
 {
     half warm = LampblackWarmth(light.color);
     half3 radiance = light.color * (light.distanceAttenuation * light.shadowAttenuation);
 
     half3 diffuse = radiance * saturate(dot(normalWS, light.direction));
-    sum.warm += diffuse * warm;
+    sum.warm += diffuse * (warm * (1.0 - fromSky));
+    sum.sun += diffuse * (warm * fromSky);
     sum.cold += diffuse * (1.0 - warm);
 
 #if !defined(_SPECULARHIGHLIGHTS_OFF)
     half3 shine = radiance * saturate(dot(shineNormalWS, light.direction))
         * brdf.specular * DirectBRDFSpecular(brdf, shineNormalWS, light.direction, viewWS);
-    sum.warmShine += shine * warm;
-    sum.coldShine += shine * (1.0 - warm);
+    sum.warmShine += shine * (warm * (1.0 - fromSky));
+    sum.coldShine += shine * (1.0 - warm * (1.0 - fromSky));
 #endif
 }
 
@@ -49,7 +53,7 @@ LampblackLights LampblackGather(InputData inputData, BRDFData brdf, half3 shineN
     if (IsMatchingLightLayer(mainLight.layerMask, meshRenderingLayers))
 #endif
     {
-        LampblackAddLight(mainLight, brdf, inputData.normalWS, shineNormalWS, inputData.viewDirectionWS, sum);
+        LampblackAddLight(mainLight, 1.0, brdf, inputData.normalWS, shineNormalWS, inputData.viewDirectionWS, sum);
     }
 
 #if defined(_ADDITIONAL_LIGHTS)
@@ -65,7 +69,7 @@ LampblackLights LampblackGather(InputData inputData, BRDFData brdf, half3 shineN
         if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
         #endif
         {
-            LampblackAddLight(light, brdf, inputData.normalWS, shineNormalWS, inputData.viewDirectionWS, sum);
+            LampblackAddLight(light, 1.0, brdf, inputData.normalWS, shineNormalWS, inputData.viewDirectionWS, sum);
         }
     }
     #endif
@@ -76,7 +80,7 @@ LampblackLights LampblackGather(InputData inputData, BRDFData brdf, half3 shineN
         if (IsMatchingLightLayer(light.layerMask, meshRenderingLayers))
         #endif
         {
-            LampblackAddLight(light, brdf, inputData.normalWS, shineNormalWS, inputData.viewDirectionWS, sum);
+            LampblackAddLight(light, 0.0, brdf, inputData.normalWS, shineNormalWS, inputData.viewDirectionWS, sum);
         }
     LIGHT_LOOP_END
 #endif
