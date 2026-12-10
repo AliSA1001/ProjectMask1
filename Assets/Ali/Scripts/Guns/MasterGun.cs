@@ -75,6 +75,7 @@ public class MasterGun : MonoBehaviour
     [SerializeField] private NewRecoil recoilNewScript;
     protected bool isReloading = false;
     protected GunSwayAndBob gunSwayAndBob;
+    [SerializeField] protected Camera gunCamera;
 
     //events 
     public static Action<bool> OnShoting;
@@ -342,6 +343,11 @@ public class MasterGun : MonoBehaviour
             // gunCurrentPos = Vector3.Lerp(gunCurrentPos, aimDownSightPos.localPosition, aimDownSightSpeed * Time.deltaTime);
             aimLayerWighet = Mathf.Lerp(aimLayerWighet, 1, aimDownSightSpeed * Time.deltaTime);
             camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 30, 5 *  Time.deltaTime);
+            if(gunCamera != null)
+            {
+                gunCamera.fieldOfView = Mathf.Lerp(gunCamera.fieldOfView, 37, 5 * Time.deltaTime);
+
+            }
 
             gunSwayAndBob.swayRotation = false;
             gunSwayAndBob.bobOffset = false;
@@ -352,6 +358,11 @@ public class MasterGun : MonoBehaviour
            // gunCurrentPos = Vector3.Lerp(gunCurrentPos, hipFirePos.localPosition, UnAimDownSightSpeed * Time.deltaTime);
           aimLayerWighet =  Mathf.Lerp(aimLayerWighet, 0, UnAimDownSightSpeed * Time.deltaTime);
             camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 60, 5 * Time.deltaTime);
+            if (gunCamera != null)
+            {
+                gunCamera.fieldOfView = Mathf.Lerp(gunCamera.fieldOfView, 60, 5 * Time.deltaTime);
+
+            }
 
             gunSwayAndBob.swayRotation = true;
             gunSwayAndBob.bobOffset = true;
