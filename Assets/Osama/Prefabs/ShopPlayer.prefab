@@ -1641,17 +1641,27 @@ MonoBehaviour:
   sprintStepMultipler: 0.5
   footStepAudioSource: {fileID: 4075627401895296230}
   woodClips:
-  - {fileID: 8300000, guid: 7b8fddb13c998454dbe5b2c31421b4a3, type: 3}
-  - {fileID: 8300000, guid: b2dea08c8b64a0b42861e1ed28ed9d53, type: 3}
-  - {fileID: 8300000, guid: de5329b1bf482cd4285c10651badb81f, type: 3}
+  - {fileID: 8300000, guid: 0e02bdcb042ed2845bcb6a79b712f18a, type: 3}
+  - {fileID: 8300000, guid: 9527f239c646b6b439960b8e78346543, type: 3}
+  - {fileID: 8300000, guid: c0b8d7f21c2c733448a42ed398f8fd20, type: 3}
+  - {fileID: 8300000, guid: b35b77fcfebd3e14cb6ac654dc51868b, type: 3}
+  - {fileID: 8300000, guid: 4ea5d44db67dcae409334aaeb84d9d7a, type: 3}
+  - {fileID: 8300000, guid: 84f5ecd4e08a2d74d82b156f213beada, type: 3}
+  - {fileID: 8300000, guid: 439908c033c815c46adde8af14bdb824, type: 3}
+  - {fileID: 8300000, guid: a039ebcd8b5bf2849a1bcb970e917579, type: 3}
   metalClips:
   - {fileID: 8300000, guid: 4810df08b1243434c9e517ff2f1dad30, type: 3}
   - {fileID: 8300000, guid: 903c60e5c3375574d83ed557600e1d23, type: 3}
   - {fileID: 8300000, guid: b5a30d4cce69fa340bd0888a3ee37d1d, type: 3}
   grassClips:
-  - {fileID: 8300000, guid: f1c6587ad3c1fb44e80904cffae25639, type: 3}
-  - {fileID: 8300000, guid: dfe9f9585e8e84148bf3227270c78477, type: 3}
-  - {fileID: 8300000, guid: 843f7f31795413f4c9f10f61ed57908f, type: 3}
+  - {fileID: 8300000, guid: 719cb2d8d4a83f648bd67600e5804088, type: 3}
+  - {fileID: 8300000, guid: 3d262b4c6f782af40818d329b5042ef5, type: 3}
+  - {fileID: 8300000, guid: 8f4bee73e30858541bb52ed6517436a2, type: 3}
+  - {fileID: 8300000, guid: b28ead60a4da9384ba7a42e034531e9b, type: 3}
+  - {fileID: 8300000, guid: 4ef3226f79cb05948ab9f18a2e8601c6, type: 3}
+  - {fileID: 8300000, guid: 6e031cdd1c840854bbffcec4cbdafdf2, type: 3}
+  - {fileID: 8300000, guid: b71e83a85c2a8cb40beed707ebfccc95, type: 3}
+  - {fileID: 8300000, guid: c0482f94faf088f42b1dd99fcb37a58c, type: 3}
   mainCamera: {fileID: 1191968104458386029}
 --- !u!114 &387098356310779006
 MonoBehaviour:

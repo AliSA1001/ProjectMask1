@@ -387,6 +387,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LampblackLook
   look: {fileID: 11400000, guid: 8cc3ab90987d05d4a93685ac16d4fc1f, type: 2}
   postShader: {fileID: 4800000, guid: b7da2706c1316384a9e314a74341fb3b, type: 3}
+  paintTheScene: 0
+  paintShader: {fileID: 0}
 --- !u!114 &281573705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3153,7 +3155,7 @@ Transform:
   m_GameObject: {fileID: 1470100774}
   serializedVersion: 2
   m_LocalRotation: {x: 0.38577637, y: 0.8534518, z: -0.28344128, w: 0.20605285}
-  m_LocalPosition: {x: 4.5, y: 0.9, z: -2.21}
+  m_LocalPosition: {x: 5.194, y: 1.385, z: -2.501}
   m_LocalScale: {x: 1.2, y: 3.4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
