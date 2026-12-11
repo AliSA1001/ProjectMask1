@@ -4,6 +4,7 @@
       "name": "Cust_Mask_Cream",
       "albedo": "Cust_Mask_Cream_albedo.jpg",
       "normal": "Cust_Mask_Cream_normal.jpg",
+      "gloss": "Cust_Mask_Cream_gloss.png",
       "color": [
         1,
         1,
@@ -20,6 +21,7 @@
       "name": "Cust_Mask_Ivory",
       "albedo": "Cust_Mask_Ivory_albedo.jpg",
       "normal": "Cust_Mask_Ivory_normal.jpg",
+      "gloss": "Cust_Mask_Ivory_gloss.png",
       "color": [
         1,
         1,
@@ -36,6 +38,7 @@
       "name": "Cust_Mask_Red",
       "albedo": "Cust_Mask_Red_albedo.jpg",
       "normal": "Cust_Mask_Red_normal.jpg",
+      "gloss": "Cust_Mask_Red_gloss.png",
       "color": [
         1,
         1,

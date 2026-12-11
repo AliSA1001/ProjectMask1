@@ -127,6 +127,40 @@ public static class MinigameBuilder
         // nine-sliced pieces
         SetBorder(UiDir + "/ui_card.png", new Vector4(44, 44, 44, 44));
         SetBorder(UiDir + "/ui_bar_frame.png", new Vector4(28, 20, 28, 20));
+        FullRect(MarksDir);
+    }
+
+    // the marks need their whole square drawn, not just the inked part: the lamp's shine spreads around the stamp
+    private static void FullRect(string dir)
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { dir }))
+        {
+            TextureImporter ti = AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid)) as TextureImporter;
+            if (ti == null) continue;
+            TextureImporterSettings set = new TextureImporterSettings();
+            ti.ReadTextureSettings(set);
+            if (set.spriteMeshType == SpriteMeshType.FullRect) continue;
+            set.spriteMeshType = SpriteMeshType.FullRect;
+            ti.SetTextureSettings(set);
+            ti.SaveAndReimport();
+        }
+    }
+
+    // a material on one of our own shaders, made once in the materials folder. Numbers tuned on it stay on a rebuild
+    private static Material ShaderMaterial(string name, string shaderName)
+    {
+        string path = MaterialDir + "/" + name + ".mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null) return m;
+        Shader shader = Shader.Find(shaderName);
+        if (shader == null)
+        {
+            Debug.LogWarning("Shader " + shaderName + " not found, " + name + " not made");
+            return null;
+        }
+        m = new Material(shader);
+        AssetDatabase.CreateAsset(m, path);
+        return m;
     }
 
     private static void SetBorder(string path, Vector4 border)
@@ -206,6 +240,7 @@ public static class MinigameBuilder
         if (NoClips(s.noteScribble)) s.noteScribble = ClipSet("note_scribble");
         if (s.allFound == null) s.allFound = Clip("all_found");
         if (s.lensSlide == null) s.lensSlide = Clip("lens_slide");
+        if (s.markMaterial == null) s.markMaterial = ShaderMaterial("Hallmark", "Osama/Shop/Hallmark");
         EditorUtility.SetDirty(s);
     }
 
@@ -961,6 +996,8 @@ public static class MinigameBuilder
         mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         RawImage view = ShopContentBuilder.Ui("View", mask.transform).AddComponent<RawImage>();
         view.raycastTarget = false;
+        // bends the picture like a real convex glass, see the shader
+        view.material = ShaderMaterial("LoupeGlass", "Osama/UI/Loupe Glass");
         ShopContentBuilder.Place(view.rectTransform, 0.09f, 0.25f, 0.75f, 0.91f);
         Image ring = ShopContentBuilder.Ui("Ring", lens).AddComponent<Image>();
         ring.sprite = Sprite(UiDir, "lens_ring.png");

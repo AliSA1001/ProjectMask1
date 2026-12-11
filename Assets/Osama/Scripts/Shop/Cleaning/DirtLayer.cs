@@ -915,7 +915,7 @@ public class DirtLayer
             cS = dirtColor * tone[i];
             // soaked grime goes darker and shows up more: the player sees it soften
             float damp = Mathf.Lerp(Mathf.Max(w, sk), sk, cr);
-            cS *= 1f - 0.38f * damp;
+            cS *= 1f - 0.3f * damp;
             aS = Mathf.Clamp01(a * (1f + 0.4f * damp));
         }
 
@@ -946,8 +946,8 @@ public class DirtLayer
             (byte)(Mathf.Clamp01(alpha * 0.96f) * 255f));
 
         // wet things shine, dry dust and crust are matte
-        float smooth = Mathf.Lerp(amount[i] <= 0f ? 0f : Mathf.Lerp(0.12f, 0.05f, crust[i]), 0.86f, w);
-        if (loose[i] > 0f) smooth = Mathf.Max(smooth, 0.4f + 0.45f * w);
+        float smooth = Mathf.Lerp(amount[i] <= 0f ? 0f : Mathf.Lerp(0.12f, 0.05f, crust[i]), 0.9f, w);
+        if (loose[i] > 0f) smooth = Mathf.Max(smooth, 0.4f + 0.5f * w);
         gloss[i] = new Color32(0, 0, 0, (byte)(Mathf.Clamp01(smooth) * 255f));
     }
 

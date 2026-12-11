@@ -80,6 +80,15 @@ public static class ShopTestSceneBuilder
         new ProductDef("King's Mirror", ProductCategory.Relic, 4, 100, new Color(0.95f, 0.80f, 0.35f), PrimitiveType.Cube, new Vector3(0.30f, 0.40f, 0.04f)),
     };
 
+    // only the player: copies Ali's latest player again without touching ShopTest.unity
+    [MenuItem("Tools/Shop/Rebuild Player Only")]
+    public static void RebuildPlayerOnly()
+    {
+        BuildPlayerPrefab();
+        AssetDatabase.SaveAssets();
+        Debug.Log("ShopPlayer rebuilt from Ali's player");
+    }
+
     [MenuItem("Tools/Shop/Build Test Scene")]
     public static void Build()
     {
@@ -465,6 +474,8 @@ public static class ShopTestSceneBuilder
         CustomerAudio voice = go.AddComponent<CustomerAudio>();
         SetRef(voice, "sounds", AssetDatabase.LoadAssetAtPath<CustomerSoundsSO>(ShopWorldBuilder.CustomerSoundsPath));
         go.AddComponent<CustomerBody>();
+        CustomerBreath breath = go.AddComponent<CustomerBreath>();
+        SetRef(breath, "breathMaterial", ShopWorldBuilder.LitParticles("Fx_Breath", "soft_dot", Color.white));
         CustomerBadge badge = go.AddComponent<CustomerBadge>();
         SetRef(badge, "disc", ShopWorldBuilder.Sprite("badge_disc"));
         SetRef(badge, "coins", ShopWorldBuilder.Sprite("badge_coins"));
@@ -917,16 +928,23 @@ public static class ShopTestSceneBuilder
     // player (Ali's scene and prefab are not touched, this only runs on the ShopPlayer prefab)
     private static void RemoveGun(GameObject player)
     {
-        foreach (Pistol gun in player.GetComponentsInChildren<Pistol>(true))
+        foreach (MonoBehaviour weapon in player.GetComponentsInChildren<MonoBehaviour>(true))
         {
-            if (gun == null) continue;
+            if (weapon == null) continue;
+            if (!(weapon is MasterGun || weapon is Melee || weapon is Knife)) continue;
 
-            Transform rig = gun.transform;
+            Transform rig = weapon.transform;
             while (rig.parent != null && rig.parent != player.transform && rig.parent.GetComponent<Camera>() == null)
                 rig = rig.parent;
 
             Object.DestroyImmediate(rig.gameObject);
         }
+
+        // the camera recoil and the hand sway only work with a gun in hand, without one they throw every frame
+        foreach (NewRecoil recoil in player.GetComponentsInChildren<NewRecoil>(true))
+            Object.DestroyImmediate(recoil);
+        foreach (GunSwayAndBob sway in player.GetComponentsInChildren<GunSwayAndBob>(true))
+            Object.DestroyImmediate(sway);
     }
 
     // Ali's health and stamina bars fill sliders on the HUD canvas of his own scene, which is not copied along,

@@ -45,6 +45,16 @@ public class AppraisalSettingsSO : ScriptableObject
     [Min(1f)] public float lensZoom = 3.5f;
     [Tooltip("a mark is noted down when the player clicks with it this close to the middle of the lens (share of the lens radius). Higher = more forgiving")]
     [Range(0.1f, 1f)] public float noteRadius = 0.45f;
+    [Tooltip("How soft everything outside the lens goes while searching. 0 = all sharp")]
+    [Range(0f, 1f)] public float focusBlur = 0.55f;
+
+    [Header("Tilting into the lamp")]
+    [Tooltip("What the marks are drawn with: a faint dent that flashes up when the item is tilted so the desk lamp glances off it (Osama/Shop/Hallmark). Empty = flat pictures, always clear")]
+    public Material markMaterial;
+    [Tooltip("How far the item tilts each way while the right mouse button is held, in degrees")]
+    [Range(0f, 60f)] public float tiltLimit = 38f;
+    [Tooltip("Degrees the item tilts for each pixel the mouse moves. Higher = quicker")]
+    [Min(0f)] public float tiltPerPixel = 0.2f;
 
     [Header("Sound")]
     [Tooltip("the lens finding a mark")]

@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 // the appraiser's desk. Put an item on the velvet, sweep the lens over it to find the small marks,
 // compare the maker's stamp with the reference card, then call it GENUINE or FAKE.
 // right call on a real piece = Certified (sells for more). Right call on a forgery = a bounty now.
-// wrong call = Doubtful (sells for less)
+// wrong call = Doubtful (sells for less).
+// The right mouse button tilts the item: a stamp only reads clearly when the desk lamp's light glances off it
+// (the marks are drawn with Osama/Shop/Hallmark). While the lens is out everything around it goes a little soft
 [AddComponentMenu("Shop/Minigames/Appraisal Station")]
 public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 {
@@ -46,7 +49,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         public Pick(Sprite sprite, bool tell, bool stamp) { this.sprite = sprite; this.tell = tell; this.stamp = stamp; }
     }
 
-    private const string Keys = "      G  GENUINE      F  FAKE      ESC  PUT IT BACK";
+    private const string Keys = "      RMB  TILT      G  GENUINE      F  FAKE      ESC  PUT IT BACK";
 
     private readonly StationView view = new StationView();
     private readonly List<Mark> marks = new List<Mark>();
@@ -61,6 +64,23 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
     // while searching the marks only show through the lens. After the call they show everywhere
     private bool marksHidden;
     private Vector2 lastLens;
+
+    // tilting: the item turns about the middle of its bounds, from where it was set down
+    private Light workLight;
+    private Quaternion restRotation;
+    private Vector3 restPosition, pivot;
+    private Vector2 tilt, tiltGoal;
+    private bool tilting;
+    private Vector2 lensHeld;
+
+    // the soft focus around the lens: a depth of field only the desk camera gets, the lens camera stays sharp
+    private Volume focus;
+    private DepthOfField focusBlur;
+    private float focusAmount;
+    private float itemDistance = 0.6f;
+
+    private static readonly int HallmarkLightId = Shader.PropertyToID("_HallmarkLight");
+    private static readonly int HallmarkLightColorId = Shader.PropertyToID("_HallmarkLightColor");
 
     public bool IsBusy => view.IsActive;
 
@@ -83,6 +103,8 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
     // each camera gets the marks or not right before it draws: the lens sees them, the desk view does not
     private void BeforeCamera(ScriptableRenderContext context, Camera cam)
     {
+        // URP reads the volumes right after this, camera by camera
+        if (focus != null) focus.weight = cam == viewCamera ? 1f : 0f;
         if (marks.Count == 0) return;
         bool show = !marksHidden || cam == lensCamera;
         foreach (Mark m in marks)
@@ -146,7 +168,13 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
             }
             foreach (Collider c in model.GetComponentsInChildren<Collider>()) c.enabled = false;
             item.ApplyLook(model);
+            restRotation = model.transform.rotation;
+            restPosition = model.transform.position;
+            pivot = Bounds(model).center;
         }
+        tilt = tiltGoal = Vector2.zero;
+        tilting = false;
+        if (workLight == null) workLight = GetComponentInChildren<Light>(true);
 
         view.Enter(viewCamera, true);
         // a bit smaller than the bench: the reference card and the notes need room around it
@@ -336,6 +364,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
+        if (settings.markMaterial != null) sr.sharedMaterial = settings.markMaterial;
         float width = Mathf.Max(0.0001f, sprite.bounds.size.x);
         go.transform.localScale = Vector3.one * (settings.markSize / width) / Mathf.Max(0.0001f, model.transform.lossyScale.x);
         return go;
@@ -358,6 +387,23 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         lensCamera.fieldOfView = viewCamera.fieldOfView / settings.lensZoom;
         lensCamera.nearClipPlane = 0.01f;
         lensCamera.enabled = true;
+
+        if (settings.focusBlur > 0f && focus == null)
+        {
+            GameObject go = new GameObject("Loupe Focus");
+            go.transform.SetParent(transform, false);
+            focus = go.AddComponent<Volume>();
+            focus.isGlobal = true;
+            focus.priority = 100f;
+            VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            profile.name = "Loupe Focus";
+            focusBlur = profile.Add<DepthOfField>(true);
+            focusBlur.mode.Override(DepthOfFieldMode.Gaussian);
+            focusBlur.highQualitySampling.Override(true);
+            focus.profile = profile;
+            go.SetActive(false);
+        }
+        if (model != null) itemDistance = Mathf.Max(0.1f, Vector3.Distance(viewCamera.transform.position, pivot));
     }
 
     private void Update()
@@ -375,9 +421,35 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (kb.gKey.wasPressedThisFrame) { Verdict(false); return; }
         if (kb.fKey.wasPressedThisFrame) { Verdict(true); return; }
 
-        if (model != null && idleSpin != 0f) model.transform.Rotate(Vector3.up, idleSpin * Time.deltaTime, Space.World);
+        if (model != null && idleSpin != 0f)
+        {
+            Quaternion spin = Quaternion.AngleAxis(idleSpin * Time.deltaTime, Vector3.up);
+            restRotation = spin * restRotation;
+            restPosition = pivot + spin * (restPosition - pivot);
+        }
 
         Vector2 mousePos = mouse.position.ReadValue();
+
+        // right mouse held: the mouse tilts the item and the lens waits where it was, then the pointer goes back to it
+        if (mouse.rightButton.wasPressedThisFrame)
+        {
+            tilting = true;
+            lensHeld = mousePos;
+        }
+        if (tilting)
+        {
+            tiltGoal += mouse.delta.ReadValue() * settings.tiltPerPixel;
+            tiltGoal.x = Mathf.Clamp(tiltGoal.x, -settings.tiltLimit, settings.tiltLimit);
+            tiltGoal.y = Mathf.Clamp(tiltGoal.y, -settings.tiltLimit, settings.tiltLimit);
+            if (!mouse.rightButton.isPressed)
+            {
+                tilting = false;
+                mouse.WarpCursorPosition(lensHeld);
+            }
+            mousePos = lensHeld;
+        }
+        Tilt();
+        LightTheMarks();
 
         // the lens camera looks down the mouse ray, narrower, so its picture is the magnified spot.
         // its field of view is the slice of the screen the glass covers, divided by the zoom
@@ -397,6 +469,44 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
         // the player has to spot a mark in the lens and click on it: that is the proof it was seen
         if (mouse.leftButton.wasPressedThisFrame) NoteMarkAt(mousePos);
+    }
+
+    // the item follows the tilt smoothly, turning about its own middle so it stays under the lens
+    private void Tilt()
+    {
+        if (model == null || viewCamera == null) return;
+        tilt = Vector2.Lerp(tilt, tiltGoal, 1f - Mathf.Exp(-12f * Time.deltaTime));
+        Transform cam = viewCamera.transform;
+        Quaternion turn = Quaternion.AngleAxis(tilt.x, cam.up) * Quaternion.AngleAxis(-tilt.y, cam.right);
+        model.transform.SetPositionAndRotation(pivot + turn * (restPosition - pivot), turn * restRotation);
+    }
+
+    // the stamps need to know where the desk lamp is to catch its light
+    private void LightTheMarks()
+    {
+        if (workLight == null || !workLight.isActiveAndEnabled)
+        {
+            Shader.SetGlobalVector(HallmarkLightId, Vector4.zero);
+            return;
+        }
+        Vector3 at = workLight.transform.position;
+        Shader.SetGlobalVector(HallmarkLightId, new Vector4(at.x, at.y, at.z, 1f));
+        Color c = workLight.color.linear * Mathf.Max(0.6f, workLight.intensity);
+        Shader.SetGlobalVector(HallmarkLightColorId, new Vector4(c.r, c.g, c.b, 1f));
+    }
+
+    // the soft focus fades in while the lens is out and away after the call
+    private void LateUpdate()
+    {
+        float want = playing && settings != null ? settings.focusBlur : 0f;
+        focusAmount = Mathf.MoveTowards(focusAmount, want, Time.deltaTime * 2.5f);
+        if (focus == null) return;
+        focus.gameObject.SetActive(focusAmount > 0.001f);
+        if (focusAmount <= 0.001f) return;
+        // starts just in front of the item and is full a little behind it: the whole desk goes soft, the room more
+        focusBlur.gaussianStart.Override(Mathf.Lerp(40f, itemDistance * 0.3f, focusAmount));
+        focusBlur.gaussianEnd.Override(Mathf.Lerp(60f, itemDistance * 1.5f, focusAmount));
+        focusBlur.gaussianMaxRadius.Override(Mathf.Lerp(0.5f, 1.5f, focusAmount));
     }
 
     // notes the mark nearest the middle of the lens, if one is close enough

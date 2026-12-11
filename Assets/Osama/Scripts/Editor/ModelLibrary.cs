@@ -25,6 +25,9 @@ internal static class ModelLibrary
         public string name;
         public string albedo;
         public string normal;
+        // metallic in red, smoothness in alpha: where the surface shines and where it is dull. _Smoothness then
+        // only scales it
+        public string gloss;
         public float[] color;
         public float metallic;
         public float smoothness = 0.3f;
@@ -120,6 +123,8 @@ internal static class ModelLibrary
             Color? emission = def.emission != null && def.emission.Length >= 3 ? new Color(def.emission[0], def.emission[1], def.emission[2]) : (Color?)null;
 
             Material made = MakeLit(MaterialDir + "/" + def.name + ".mat", albedo, color, def.smoothness, def.metallic, normal, emission, def.transparent, def.alphaClip);
+            Texture2D gloss = string.IsNullOrEmpty(def.gloss) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "/textures/" + def.gloss);
+            SetGloss(made, gloss);
             // see-through dirt and decals: only glass keeps its reflections where it is clear
             if (def.transparent && !def.name.Contains("Glass") && !def.name.Contains("Liquid")) PlainAlpha(made);
             // liquid inside a glass vial has to be drawn before the glass, or it vanishes behind it
@@ -167,6 +172,20 @@ internal static class ModelLibrary
         SetSurface(mat, transparent, alphaClip);
         EditorUtility.SetDirty(mat);
         return mat;
+    }
+
+    // a gloss map (metallic in red, smoothness in alpha) in place of the flat numbers. Null = back to the numbers
+    public static void SetGloss(Material mat, Texture2D gloss)
+    {
+        mat.SetTexture("_MetallicGlossMap", gloss);
+        if (gloss != null)
+        {
+            mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+            // the map has the real numbers: full scale
+            mat.SetFloat("_Smoothness", 1f);
+        }
+        else mat.DisableKeyword("_METALLICSPECGLOSSMAP");
+        EditorUtility.SetDirty(mat);
     }
 
     // URP keeps the specular of a transparent surface at full strength by default (good for glass). On a decal that
@@ -229,13 +248,17 @@ internal static class ModelLibrary
             TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
             if (ti == null) continue;
 
-            bool isNormal = Path.GetFileNameWithoutExtension(path).EndsWith("_normal", StringComparison.OrdinalIgnoreCase);
+            string file = Path.GetFileNameWithoutExtension(path);
+            bool isNormal = file.EndsWith("_normal", StringComparison.OrdinalIgnoreCase);
+            // a gloss map holds numbers, not colours
+            bool linear = file.EndsWith("_gloss", StringComparison.OrdinalIgnoreCase);
             TextureImporterType type = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            if (ti.textureType == type && ti.maxTextureSize == 2048 && ti.mipmapEnabled) continue;
+            if (ti.textureType == type && ti.maxTextureSize == 2048 && ti.mipmapEnabled && (!linear || !ti.sRGBTexture)) continue;
 
             ti.textureType = type;
             ti.maxTextureSize = 2048;
             ti.mipmapEnabled = true;
+            if (linear) ti.sRGBTexture = false;
             ti.SaveAndReimport();
         }
     }

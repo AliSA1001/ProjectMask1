@@ -45,6 +45,20 @@ public class ShopInterior : MonoBehaviour
         return true;
     }
 
+    // a random spot just under the ceiling of some room, where the thunder shakes dust out of the boards
+    public static bool RandomCeilingPoint(out Vector3 point)
+    {
+        point = Vector3.zero;
+        if (all.Count == 0) return false;
+        ShopInterior interior = all[Random.Range(0, all.Count)];
+        if (interior.rooms == null || interior.rooms.Length == 0) return false;
+
+        Bounds b = interior.rooms[Random.Range(0, interior.rooms.Length)];
+        Vector3 local = new Vector3(Random.Range(b.min.x + 0.4f, b.max.x - 0.4f), b.max.y - 0.04f, Random.Range(b.min.z + 0.4f, b.max.z - 0.4f));
+        point = interior.transform.TransformPoint(local);
+        return true;
+    }
+
     public bool ContainsPoint(Vector3 worldPoint)
     {
         Vector3 local = transform.InverseTransformPoint(worldPoint);

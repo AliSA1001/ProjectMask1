@@ -4,13 +4,17 @@ using UnityEngine;
 // a muffled drumming on the roof inside. When it storms, lightning flashes now and then and the thunder follows, the
 // further away it struck the later and the softer. One in the scene, the scene builder wires it.
 //
-// other scripts read Weather.Rain (0 dry .. 1 pouring) and Weather.Flash (how bright the lightning is right now)
+// other scripts read Weather.Rain (0 dry .. 1 pouring) and Weather.Flash (how bright the lightning is right now),
+// and listen to Weather.Thundered (the clap reaching the shop, 0 far .. 1 overhead) to rattle and shake things.
+// A flash comes in two quick pulses, and a cold light behind one of the windows throws the window's frame
+// across the floor for that moment. The rain on the panes (RainOnGlass) reads _ShopRain and _ShopFlash
 [AddComponentMenu("Shop/Atmosphere/Weather")]
 [DisallowMultipleComponent]
 public class Weather : MonoBehaviour
 {
     public static float Rain => instance != null ? instance.rain : 0f;
     public static float Flash => instance != null ? instance.flash : 0f;
+    public static event System.Action<float> Thundered;
 
     private static Weather instance;
 
@@ -59,6 +63,20 @@ public class Weather : MonoBehaviour
     [SerializeField] private AudioClip[] thunderFar;
     [Tooltip("Thunder volume, 0..1")]
     [Range(0f, 1f)] [SerializeField] private float thunderVolume = 0.9f;
+    [Tooltip("How bright a flash is over its short life (seconds across, 0..1 up): a pulse, a dip, a second pulse, gone")]
+    [SerializeField] private AnimationCurve flashShape = DoublePulse();
+    [Tooltip("Colour of the lightning")]
+    [SerializeField] private Color flashColor = new Color(0.722f, 0.831f, 1f);
+    [Tooltip("Seconds from the flash to its thunder: for a strike right overhead, and for the furthest one")]
+    [SerializeField] private Vector2 thunderDelay = new Vector2(1.5f, 3f);
+
+    [Header("Lightning through the windows")]
+    [Tooltip("Window panes the lightning can come in through. A strike picks one and a cold light behind it throws the window's frame across the floor")]
+    [SerializeField] private Renderer[] windows;
+    [Tooltip("How bright that light through the window is")]
+    [SerializeField, Min(0f)] private float windowFlash = 200f;
+    [Tooltip("How far into the room it reaches, metres")]
+    [SerializeField, Min(1f)] private float windowReach = 13f;
 
     private float rain;
     private float flash;
@@ -74,6 +92,17 @@ public class Weather : MonoBehaviour
     // the flash: a few quick bright pulses and then a slower fade
     private float flashTime = -1f;
     private float flashSize;
+    private Light throughWindow;
+    private static readonly int RainId = Shader.PropertyToID("_ShopRain");
+    private static readonly int FlashId = Shader.PropertyToID("_ShopFlash");
+
+    // 0 -> 1.0 -> 0.2 -> 0.85 -> 0 in 0.35 seconds: the double flicker of a real strike
+    private static AnimationCurve DoublePulse()
+    {
+        return new AnimationCurve(
+            new Keyframe(0f, 0f), new Keyframe(0.035f, 1f), new Keyframe(0.11f, 0.2f),
+            new Keyframe(0.17f, 0.85f), new Keyframe(0.35f, 0f));
+    }
 
     private void Awake()
     {
@@ -94,6 +123,22 @@ public class Weather : MonoBehaviour
         {
             lightning.enabled = false;
             lightning.shadows = LightShadows.None;
+            lightning.color = flashColor;
+        }
+        if (windows != null && windows.Length > 0)
+        {
+            // a spot outside the window: in the shop's lighting only spots (not a second sun) can throw shadows
+            throughWindow = new GameObject("Lightning through the window").AddComponent<Light>();
+            throughWindow.transform.SetParent(transform, false);
+            throughWindow.type = LightType.Spot;
+            throughWindow.color = flashColor;
+            throughWindow.range = windowReach;
+            throughWindow.spotAngle = 95f;
+            throughWindow.innerSpotAngle = 40f;
+            throughWindow.shadows = LightShadows.Hard;
+            throughWindow.shadowStrength = 1f;
+            throughWindow.shadowNearPlane = 0.5f;
+            throughWindow.enabled = false;
         }
         nextStrike = Time.time + Random.Range(3f, 8f);
     }
@@ -129,6 +174,14 @@ public class Weather : MonoBehaviour
         UpdateRain(cam);
         UpdateSound();
         UpdateLightning(storm && rain > 0.6f);
+        Shader.SetGlobalFloat(RainId, rain);
+        Shader.SetGlobalFloat(FlashId, flash);
+    }
+
+    private void OnDisable()
+    {
+        Shader.SetGlobalFloat(RainId, 0f);
+        Shader.SetGlobalFloat(FlashId, 0f);
     }
 
     // ---------------------------------------------------------------- rain
@@ -243,17 +296,45 @@ public class Weather : MonoBehaviour
         if (flashTime >= 0f)
         {
             float t = Time.time - flashTime;
-            // flicker flicker, flash, and fade
-            float pulses = t < 0.06f ? 0.7f : t < 0.12f ? 0.15f : t < 0.2f ? 1f : 0f;
-            float fade = t >= 0.2f ? Mathf.Exp(-(t - 0.2f) * 6f) : 0f;
-            flash = Mathf.Max(pulses, fade) * flashSize;
-            if (t > 1.2f) flashTime = -1f;
+            flash = Mathf.Max(0f, flashShape.Evaluate(t)) * flashSize;
+            float end = flashShape.length > 0 ? flashShape[flashShape.length - 1].time : 0.35f;
+            if (t > end) flashTime = -1f;
+        }
+
+        if (throughWindow != null)
+        {
+            // its shadows only cost anything while it is on, a few frames a strike
+            throughWindow.enabled = flash > 0.01f;
+            throughWindow.intensity = windowFlash * flash;
         }
 
         if (lightning == null) return;
         lightning.enabled = flash > 0.01f;
-        // inside, the flash only gets in through the windows
-        lightning.intensity = flashStrength * flash * Mathf.Lerp(1f, 0.3f, indoor);
+        // inside, the flash only gets in through the windows (the light behind one of them does that), the rest
+        // is a faint glow off the walls
+        lightning.intensity = flashStrength * flash * Mathf.Lerp(1f, throughWindow != null ? 0.1f : 0.3f, indoor);
+    }
+
+    // a strike now, whatever the weather. For cutscenes and for trying it out
+    public void StrikeNow()
+    {
+        Strike();
+    }
+
+    // the light goes behind a random window, high up and a few metres out, and shines down into the room
+    private void AimThroughWindow()
+    {
+        if (throughWindow == null || windows == null || windows.Length == 0) return;
+        Renderer pane = windows[Random.Range(0, windows.Length)];
+        if (pane == null || !pane.gameObject.activeInHierarchy) return;
+        Bounds b = pane.bounds;
+        // the pane's thin side is the way through it, pointing away from the middle of the building
+        Vector3 across = b.size.x < b.size.z ? Vector3.right : Vector3.forward;
+        if (Vector3.Dot(b.center - shelter.center, across) < 0f) across = -across;
+        Vector3 side = Vector3.Cross(Vector3.up, across);
+        Vector3 from = b.center + across * Random.Range(3f, 4.5f) + Vector3.up * Random.Range(1.6f, 2.6f) + side * Random.Range(-1.2f, 1.2f);
+        Vector3 floor = b.center - across * 2.2f + Vector3.down * b.center.y;
+        throughWindow.transform.SetPositionAndRotation(from, Quaternion.LookRotation(floor - from, Vector3.up));
     }
 
     private void Strike()
@@ -263,6 +344,7 @@ public class Weather : MonoBehaviour
         float near = Mathf.InverseLerp(3500f, 300f, distance);
         flashTime = Time.time;
         flashSize = Mathf.Lerp(0.35f, 1f, near);
+        AimThroughWindow();
 
         if (lightning != null)
         {
@@ -270,16 +352,18 @@ public class Weather : MonoBehaviour
             lightning.transform.rotation = Quaternion.Euler(Random.Range(40f, 70f), azimuth, 0f);
         }
 
-        // sound travels about 343 metres a second, so the thunder comes later the further away it was
+        // the further away it struck the later the thunder, kept short enough that the two still belong together
         AudioClip[] set = distance < 1000f && thunderNear != null && thunderNear.Length > 0 ? thunderNear : thunderFar;
-        if (set == null || set.Length == 0) return;
-        AudioClip clip = set[Random.Range(0, set.Length)];
-        StartCoroutine(Thunder(clip, distance / 343f, thunderVolume * Mathf.Lerp(0.45f, 1f, near)));
+        AudioClip clip = set != null && set.Length > 0 ? set[Random.Range(0, set.Length)] : null;
+        float delay = Mathf.Lerp(thunderDelay.x, thunderDelay.y, 1f - near) + Random.Range(-0.15f, 0.15f);
+        StartCoroutine(Thunder(clip, Mathf.Max(0.2f, delay), thunderVolume * Mathf.Lerp(0.45f, 1f, near), near));
     }
 
-    private System.Collections.IEnumerator Thunder(AudioClip clip, float delay, float volume)
+    private System.Collections.IEnumerator Thunder(AudioClip clip, float delay, float volume, float near)
     {
         yield return new WaitForSeconds(delay);
+        // the clap shakes the house: lamps swing, frames knock, dust comes down from the boards
+        Thundered?.Invoke(near);
         if (clip == null) yield break;
 
         GameObject go = new GameObject("Thunder");

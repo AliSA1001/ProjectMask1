@@ -385,9 +385,42 @@ internal static class ShopWorldBuilder
         return m;
     }
 
-    private static Material Particles(string name, string tex, bool additive, bool twoSided, Color tint)
+    // soft particles that take the light of the lamps (breath, dust falling through the lamplight), and fade where
+    // they touch a surface instead of cutting a hard line into it
+    public static Material LitParticles(string name, string tex, Color tint)
     {
-        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        Material m = Particles(name, tex, false, false, tint, "Universal Render Pipeline/Particles/Simple Lit");
+        m.SetFloat("_SoftParticlesEnabled", 1f);
+        m.SetFloat("_SoftParticlesNearFadeDistance", 0f);
+        m.SetFloat("_SoftParticlesFarFadeDistance", 0.12f);
+        m.EnableKeyword("_SOFTPARTICLES_ON");
+        m.SetFloat("_ReceiveShadows", 0f);
+        m.EnableKeyword("_RECEIVE_SHADOWS_OFF");
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // a material on one of our own shaders, made once. Numbers tuned on it in the Inspector stay on a rebuild
+    private static Material ShaderMat(string name, string shaderName)
+    {
+        string path = MatDir + "/" + name + ".mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null) return m;
+        Shader shader = Shader.Find(shaderName);
+        if (shader == null)
+        {
+            Debug.LogWarning("ShopWorld: shader " + shaderName + " missing, " + name + " not made");
+            return null;
+        }
+        m = new Material(shader);
+        AssetDatabase.CreateAsset(m, path);
+        return m;
+    }
+
+    private static Material Particles(string name, string tex, bool additive, bool twoSided, Color tint,
+        string shaderName = "Universal Render Pipeline/Particles/Unlit")
+    {
+        Shader shader = Shader.Find(shaderName);
         string path = MatDir + "/" + name + ".mat";
         Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m == null)
@@ -904,7 +937,8 @@ internal static class ShopWorldBuilder
             for (int i = 1; i <= 4; i++)
             {
                 Vector3 at = Anchor(shell, "LampHall_" + i, new Vector3(i % 2 == 1 ? -3f : 3f, 2.78f, i <= 2 ? -1f : 3f));
-                Lamp(hanging.transform, "Lamp_Hanging", at, 0f, 3.2f, 7.5f, new Color(1f, 0.72f, 0.44f), i <= 2, 0.08f);
+                GameObject lamp = Lamp(hanging.transform, "Lamp_Hanging", at, 0f, 3.2f, 7.5f, new Color(1f, 0.72f, 0.44f), i <= 2, 0.08f);
+                Shake(lamp, ThunderShake.Kind.Swing, 2.4f, 0.8f + 0.06f * i, 0.7f);
             }
             look.AddObjects(hanging, 1);
 
@@ -923,7 +957,9 @@ internal static class ShopWorldBuilder
 
             GameObject chandelier = new GameObject("Chandelier");
             chandelier.transform.SetParent(look.transform, false);
-            Lamp(chandelier.transform, "Lamp_Chandelier", Anchor(shell, "LampChandelier", new Vector3(0f, 2.78f, 1f)), 0f, 5.5f, 12f, new Color(1f, 0.76f, 0.5f), true, 0.06f);
+            GameObject crown = Lamp(chandelier.transform, "Lamp_Chandelier", Anchor(shell, "LampChandelier", new Vector3(0f, 2.78f, 1f)), 0f, 5.5f, 12f, new Color(1f, 0.76f, 0.5f), true, 0.06f);
+            // heavier: swings less and slower
+            Shake(crown, ThunderShake.Kind.Swing, 1.3f, 0.6f, 0.55f);
             look.AddObjects(chandelier, 3);
         }
 
@@ -966,8 +1002,8 @@ internal static class ShopWorldBuilder
             UpgradeLook paint = Look(upgrades, "Paintings");
             GameObject frames = new GameObject("Frames");
             frames.transform.SetParent(paint.transform, false);
-            Place(FurnishDir, "PictureFrame_Wide", frames.transform, new Vector3(5.88f, 1.8f, 0f), 90f);
-            Place(FurnishDir, "PictureFrame_Tall", frames.transform, new Vector3(-5.88f, 1.65f, 4.7f), -90f);
+            Shake(Place(FurnishDir, "PictureFrame_Wide", frames.transform, new Vector3(5.88f, 1.8f, 0f), 90f), ThunderShake.Kind.Knock, 1.6f, 1.4f, 1.2f);
+            Shake(Place(FurnishDir, "PictureFrame_Tall", frames.transform, new Vector3(-5.88f, 1.65f, 4.7f), -90f), ThunderShake.Kind.Knock, 1.8f, 1.3f, 1.2f);
             paint.AddObjects(frames, 1);
 
             UpgradeLook flowers = Look(upgrades, "Flowers");
@@ -980,6 +1016,17 @@ internal static class ShopWorldBuilder
 
         // the shell's own objects start at level 0 too, so the scene looks right before play
         foreach (UpgradeLook look in upgrades.GetComponentsInChildren<UpgradeLook>(true)) look.Apply(0);
+    }
+
+    // the thunder moves it: lamps swing on their chains, frames knock against the wall
+    private static void Shake(GameObject go, ThunderShake.Kind kind, float strength, float frequency, float settle)
+    {
+        if (go == null) return;
+        ThunderShake shake = go.AddComponent<ThunderShake>();
+        SetEnum(shake, "kind", (int)kind);
+        SetFloat(shake, "strength", strength);
+        SetFloat(shake, "frequency", frequency);
+        SetFloat(shake, "settle", settle);
     }
 
     private static UpgradeLook Look(Transform parent, string file)
@@ -1618,7 +1665,7 @@ internal static class ShopWorldBuilder
         AmbienceAudio ambience = amb.AddComponent<AmbienceAudio>();
         SetRef(ambience, "sounds", AmbienceSounds);
 
-        AddWeather(world.transform);
+        AddWeather(world.transform, windows);
         AddLook(world.transform);
 
         GameObject keeper = new GameObject("Mess Keeper");
@@ -1636,8 +1683,9 @@ internal static class ShopWorldBuilder
 
     private static readonly Color RainTint = new Color(0.8f, 0.86f, 0.96f, 0.55f);
 
-    // rain, lightning and thunder (Weather) under the World object
-    public static Weather AddWeather(Transform world)
+    // rain, lightning and thunder (Weather) under the World object, the rain on the window panes and the dust the
+    // thunder shakes out of the ceiling
+    public static Weather AddWeather(Transform world, Renderer[] windows = null)
     {
         ImportArt();
         ImportSounds();
@@ -1648,7 +1696,7 @@ internal static class ShopWorldBuilder
         Light bolt = new GameObject("Lightning").AddComponent<Light>();
         bolt.transform.SetParent(go.transform, false);
         bolt.type = LightType.Directional;
-        bolt.color = new Color(0.72f, 0.8f, 1f);
+        bolt.color = new Color(0.722f, 0.831f, 1f); // #B8D4FF
         bolt.intensity = 0f;
         bolt.shadows = LightShadows.None;
         bolt.enabled = false;
@@ -1661,6 +1709,7 @@ internal static class ShopWorldBuilder
         SetRef(weather, "rainOnGlass", Clip(AudioWorld, "rain_window"));
         SetRefArray(weather, "thunderNear", Clips(AudioWorld, "thunder_near"));
         SetRefArray(weather, "thunderFar", Join(Clips(AudioWorld, "thunder_mid"), Clips(AudioWorld, "thunder_far")));
+        if (windows != null) SetRefArray(weather, "windows", windows);
 
         // the building with its roof and porch keeps the rain out
         ShopInterior interior = Object.FindFirstObjectByType<ShopInterior>();
@@ -1673,6 +1722,23 @@ internal static class ShopWorldBuilder
             so.FindProperty("shelter").boundsValue = b;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        if (windows != null && windows.Length > 0)
+        {
+            RainOnGlass panes = new GameObject("Rain On Glass").AddComponent<RainOnGlass>();
+            panes.transform.SetParent(world, false);
+            SetRef(panes, "dropsMaterial", ShaderMat("Fx_RainOnGlass", "Osama/Shop/Rain On Glass"));
+            SetRefArray(panes, "panes", windows);
+            if (interior != null) SetRef(panes, "inside", interior.transform);
+        }
+
+        ThunderDust dust = new GameObject("Thunder Dust").AddComponent<ThunderDust>();
+        dust.transform.SetParent(world, false);
+        Material dustMat = LitParticles("Fx_CeilingDust", "soft_dot", Color.white);
+        // a little light of its own: specks of dust show against the dark beams even where no lamp reaches
+        dustMat.EnableKeyword("_EMISSION");
+        dustMat.SetColor("_EmissionColor", new Color(0.07f, 0.06f, 0.05f));
+        SetRef(dust, "dustMaterial", dustMat);
         return weather;
     }
 
