@@ -17,7 +17,7 @@ public sealed class ShopVisit
 
     private ShopShelf[] shelves;
 
-    public IReadOnlyList<ShopShelf> Shelves => shelves ??= shelvesRoot.GetComponentsInChildren<ShopShelf>(true);
+    public IReadOnlyList<ShopShelf> Shelves => Array.FindAll(shelves ??= shelvesRoot.GetComponentsInChildren<ShopShelf>(true), shelf => shelf.enabled);
     public ShopCheckout Checkout => checkout;
     public Vector3 Entrance => entrance.position;
     public Vector3 Exit => exit.position;

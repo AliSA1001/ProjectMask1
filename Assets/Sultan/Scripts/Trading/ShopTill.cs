@@ -13,6 +13,7 @@ public sealed class ShopTill : MonoBehaviour, IShopPersistent
 
     public void Capture(ShopSnapshot snapshot) => snapshot.Money = Balance;
     public void Restore(ShopSnapshot snapshot) => Balance = snapshot.Money;
+    public void Add(long amount) => Balance += amount;
 
     public bool TrySpend(int amount)
     {

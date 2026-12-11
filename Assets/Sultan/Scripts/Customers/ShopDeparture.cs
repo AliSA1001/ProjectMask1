@@ -7,5 +7,6 @@ public enum ShopDeparture
     Later,
     Tomorrow,
     Refused,
-    Declined
+    Declined,
+    Stuck
 }

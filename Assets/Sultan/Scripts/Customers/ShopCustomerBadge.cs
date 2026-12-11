@@ -13,6 +13,8 @@ public sealed class ShopCustomerBadge : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (Camera.main == null) return;
+
         Transform viewer = Camera.main.transform;
         bool visible = customer.IsQueueing && Vector3.Distance(customer.transform.position, viewer.position) < visibleDistance;
         canvas.enabled = visible;

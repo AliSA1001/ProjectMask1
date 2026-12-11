@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5342263720654451039}
   - component: {fileID: 4700439090663358370}
   - component: {fileID: 4136817037866510614}
+  - component: {fileID: 3012391768011924476}
   m_Layer: 0
   m_Name: ShopCustomer
   m_TagString: Untagged
@@ -93,14 +94,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f1f5b91147e411bbe97a50d7c4cd614, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopCustomer
-  patienceSeconds: 40
+  patienceSeconds: 30
   rearPatienceRate: 0.35
   browseSeconds: 14
   decisionSeconds: 0.8
   pickSeconds: 1.1
   walkTimeout: 30
-  featuredWeight: 4
   turnSpeed: 6
+  speedScale: 0.54
+  regularWaitSeconds: 60
 --- !u!114 &4136817037866510614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -119,6 +121,21 @@ MonoBehaviour:
   bob: 0.024
   holdAngle: -30
   walkSpeed: 1.2
+  lookDistance: 4
+--- !u!114 &3012391768011924476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4414916993687560013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08c926e2b20f438d8e86fc83cf081850, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopCustomerAudio
+  sounds: {fileID: 11400000, guid: ef7555c09f0603c4fa1bf38dd62f07de, type: 2}
+  itemSounds: {fileID: 11400000, guid: 9c1e730e20461b445a70162d3e59033d, type: 2}
 --- !u!1 &5305198349243293130
 GameObject:
   m_ObjectHideFlags: 0

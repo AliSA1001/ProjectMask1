@@ -14,6 +14,8 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     [SerializeField, Min(0f)] private float pickSeconds = 1.1f;
     [SerializeField, Min(5f)] private float walkTimeout = 30f;
     [SerializeField, Min(0.5f)] private float turnSpeed = 6f;
+    [SerializeField, Min(0.1f)] private float speedScale = 0.54f;
+    [SerializeField, Min(5f)] private float regularWaitSeconds = 60f;
 
     private NavMeshAgent agent;
     private NavMeshPath path;
@@ -29,6 +31,8 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     private bool leaving;
 
     public event Action<ShopCustomer, ShopDeparture> Left;
+    public event Action<ShopCustomer> Picking;
+    public event Action<ShopCustomer> Lifted;
 
     public ShopUnit Basket { get; private set; }
     public string Question { get; private set; }
@@ -36,15 +40,17 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     public int Mood { get; private set; }
     public bool Searched { get; private set; }
     public ShopProduct Wanted => Basket.IsEmpty ? Want : Basket.Product;
-    public GameObject Look { get; private set; }
+    public CustomerTypeSO Type { get; private set; }
     public Transform BadgePoint { get; private set; }
-    public bool IsQueueing => queuePosition >= 0 && !leaving;
+    public Transform Carried => carried != null ? carried.transform : null;
+    public bool IsQueueing => (queuePosition >= 0 || IsAside) && !leaving;
     public bool IsAtCounter => IsQueueing && queuePosition == 0 && HasArrived;
     public bool IsCarrying => carried != null;
     public float Patience => Mathf.Clamp01(patience / patienceSeconds);
     public float Speed => agent.velocity.magnitude;
 
-    private bool IsReadyToPay => IsAtCounter && !Basket.IsEmpty;
+    private bool IsAside => visit != null && visit.Checkout.IsAside(this);
+    private bool IsReadyToPay => (IsAtCounter || IsAside) && !Basket.IsEmpty;
     private string WaitingNode => Question.Remove(Question.IndexOf('_')) + "_Waiting";
     private bool HasArrived => agent.isOnNavMesh && !agent.pathPending &&
                                agent.remainingDistance <= Mathf.Max(0.2f, agent.stoppingDistance + 0.05f);
@@ -55,10 +61,12 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
         path = new NavMeshPath();
     }
 
-    public void Dress(GameObject look)
+    public void Dress(CustomerTypeSO type)
     {
-        Look = look;
-        Transform[] parts = Instantiate(look, transform, false).GetComponentsInChildren<Transform>(true);
+        Type = type;
+        agent.speed = type.moveSpeed * speedScale;
+        pickSeconds = type.pickDelay;
+        Transform[] parts = Instantiate(type.visualPrefab, transform, false).GetComponentsInChildren<Transform>(true);
         handPoint = Array.Find(parts, part => part.name == "HandPoint");
         BadgePoint = Array.Find(parts, part => part.name == "HeadTop");
     }
@@ -101,7 +109,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
         if (IsReadyToPay)
             prompt.SetTitle(Basket.Name + "   " + ShopText.Money(Basket.Price))
                 .Offer(ShopVerb.Use, "Ring up the sale", () => visit.Checkout.TryServe(this));
-        else if (IsAtCounter)
+        else if (IsAtCounter || IsAside && HasArrived)
             prompt.Offer(ShopVerb.Use, "Talk", () => shopkeeper = interactor);
     }
 
@@ -143,7 +151,8 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
         if (answer == "sold" && holder.TrySelect(Want))
         {
             Basket = holder.TakeNext();
-            carried = Want.CreateDisplay(handPoint);
+            carried = Basket.CreateDisplay(handPoint);
+            Lifted?.Invoke(this);
             visit.Checkout.TryServe(this);
         }
         else if (answer == "wait" || answer == "shelf")
@@ -152,6 +161,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
             asked = true;
             Searched = answer == "shelf";
             if (Searched) yield return Fetch();
+            else visit.Checkout.StepAside(this);
         }
         else Leave(answer switch
         {
@@ -173,15 +183,17 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     private IEnumerator Pick()
     {
         yield return Walk();
+        Picking?.Invoke(this);
         for (float picking = 0f; picking < pickSeconds; picking += Time.deltaTime)
         {
             Face(target.transform.position);
             yield return null;
         }
 
-        Basket = target.Take();
+        Basket = target.Take(this);
         target = null;
-        carried = Basket.Product.CreateDisplay(handPoint);
+        carried = Basket.CreateDisplay(handPoint);
+        Lifted?.Invoke(this);
     }
 
     private IEnumerator Walk()
@@ -189,7 +201,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
         float giveUp = Time.time + walkTimeout;
         do yield return null;
         while (!HasArrived && Time.time <= giveUp);
-        if (!HasArrived) Leave(ShopDeparture.FoundNothing);
+        if (!HasArrived) Leave(ShopDeparture.Stuck);
     }
 
     private IEnumerator WalkOut()
@@ -212,7 +224,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     {
         ShopCheckout checkout = visit.Checkout;
         int position = checkout.PositionOf(this);
-        patience -= Time.deltaTime * (asked && Basket.IsEmpty ? (Mood == 0 ? 0f : rearPatienceRate) : position == 0 ? 1f : rearPatienceRate);
+        if (!ShopStationPause.Active) patience -= Time.deltaTime * (asked && Basket.IsEmpty ? (Mood == 0 ? patienceSeconds / regularWaitSeconds : rearPatienceRate) : position == 0 ? 1f : rearPatienceRate);
         if (patience <= 0f)
         {
             Leave(ShopDeparture.LostPatience);
@@ -220,11 +232,11 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
         else if (position != queuePosition)
         {
             queuePosition = position;
-            TryWalk(checkout.SpotFor(position));
+            TryWalk(position < 0 ? checkout.AsideSpotFor(this) : checkout.SpotFor(position));
         }
         else if (HasArrived)
         {
-            Face(position == 0 ? checkout.CounterPosition : checkout.SpotFor(position - 1));
+            Face(position <= 0 ? checkout.CounterPosition : checkout.SpotFor(position - 1));
         }
     }
 
