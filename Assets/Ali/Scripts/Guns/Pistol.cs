@@ -1,241 +1,203 @@
-using TMPro;
+using JetBrains.Annotations;
+using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.InputSystem.XR;
 using UnityEngine.InputSystem;
-using System.Collections;
-using System;
-
-public class Pistol : MonoBehaviour
+public class Pistol : MasterGun
 {
-    [Header("Connections")]
-    // 'protected' means the Child (Shotgun) can see this, but other scripts cannot.
-    [SerializeField] protected RaycastHit gunRaycastInfo;
-    [SerializeField] private Transform maincam;
-    private Movement player;
+   
 
-    [Header("Stats")]
-    [SerializeField] protected float gunRange = 100f;
-    [SerializeField] protected float gunDamage = 10f;
-    [SerializeField] protected float fireRate = 0.5f;
-    [SerializeField] protected float bulletSpeed = 50f;
-    [SerializeField] protected int gunAmmo = 999;
-    [SerializeField] private int maxAmmo = 80;
+    [Header("Pistol Things")]
+    [SerializeField] public bool[]  ChamberBulletsStates;
+    [SerializeField] protected int[] ChamberBulletsMaxCapacity;
+    [SerializeField] protected int[] ChamberBulletsCurrentCapacity;
+    [SerializeField] protected ReloadEventPistol reloadEventPistol;
+    [SerializeField] private PistolWheel pistolWheel;
 
-    [Header("Visuals")]
-    [SerializeField] protected ParticleSystem muzzleEffect;
-    [SerializeField] protected float muzzleEffectDuration = 0.1f;
-    [SerializeField] protected Animator gunAnimator;
-    [SerializeField] protected TrailRenderer bulletTrail;
-    [SerializeField] protected ParticleSystem impactParticleSystem;
-    [SerializeField] protected Transform trailSpawnPoint;
-
-    [Header("hitscan")]
-    [SerializeField] LayerMask hitLayers;
+    private int currentChamberNumber = 0;
 
 
 
-    [Header("Animation")]
-    private float currentblendValue = 0;
-    [SerializeField] private float blendSmoothTime = 0.1f;
-
-
-    [Header("Conection")]
-    [SerializeField] private ReloadEvent reloadEvent;
-     
-
-
-
-    [Header("TMP REF HERE")]
-    [SerializeField] private TMP_Text text_Ammo;
-
-    // Timer to track when we can shoot again
-    protected float nextFireTime;
-
-
-    //input button
-    protected bool attackTrigger;
-
-
-   // [Header("Feedbacks")]
-   // [SerializeField] private MMF_Player reloadFeedback;
-    [SerializeField] private ParticleSystem ShootFeedback;
-
-    public void Start()
+    private void Awake()
     {
-        player = Movement.instance;
-        if (maincam == null)
+        base.Awake();
+        
+    }
+
+   // protected override void OnEnable()
+   // {
+     //  if(reloadEventPistol != null)
+      //  {
+         //   reloadEventPistol.OnBulletInsert += OnBulletInsert;
+      //  }
+      /// HandleCapacity();
+      // HandleChamberState();
+
+
+   // }
+  // protected override void OnDisable()
+  //  {
+       // if (reloadEventPistol != null)
+       // {
+         //   reloadEventPistol.OnBulletInsert -= OnBulletInsert;
+
+       // }
+   // }
+
+    protected void HandleChamberState()
+    {
+        for (int i = 0; i < ChamberBulletsCurrentCapacity.Length; i++)
         {
-            maincam = Camera.main.transform;
+            ChamberBulletsCurrentCapacity[i] = 0;
         }
 
+        int currentGunAmmo = gunAmmo;
+        while (currentGunAmmo > 0)
+        {
+            for (int i = 0; i < ChamberBulletsStates.Length; i++)
+            {
+                if (ChamberBulletsCurrentCapacity[i] < ChamberBulletsMaxCapacity[i])
+                {
+                    ChamberBulletsCurrentCapacity[i]++;
+                    currentGunAmmo--;
+                    ChamberBulletsStates[i] = true;
+                }
+            }
+        }
+
+        
     }
 
-    public void Update()
+    protected void HandleCapacity()
     {
-        HandleShooting();
-        HandleAnmationSprinting();
 
+        for (int i = 0; i < ChamberBulletsMaxCapacity.Length; i++)
+        {
+            ChamberBulletsMaxCapacity[i] = 0;
+        }
 
+        int currentmaxammo = maxAmmo;
 
-       // text_Ammo.text = gunAmmo.ToString();
+        while (currentmaxammo > 0)
+        {
+            for (int i = 0; i < ChamberBulletsStates.Length; i++)
+            {
+                if (currentmaxammo > 0)
+                {
+
+                    ChamberBulletsMaxCapacity[i]++;
+                    currentmaxammo--;
+
+                }
+            }
+
+        }
+       
+
+       
     }
-    private void OnEnable()
+
+    public void HandleRemoveBullet()
     {
-        reloadEvent.OnReload += OnReloadEventEnd;
+        for (int i = 0; i < ChamberBulletsCurrentCapacity.Length; i++)
+        {
+            if (ChamberBulletsCurrentCapacity[i] <= 0)
+            {
+                pistolWheel.RemoveBulletVisoal(i);
+            }
+        }
     }
-    private void OnDisable()
+    private void OnBulletInsert(int bulletNumber)
     {
-        reloadEvent.OnReload -= OnReloadEventEnd;
+        // 1. How many bullets should this insert add?
+        int roomLeft = maxAmmo - gunAmmo;
+        int toInsert = Mathf.Min(ChamberBulletsMaxCapacity[bulletNumber], roomLeft);
+
+        // 2. Ask inventory for exactly that many
+        int addedAmmo = Inventory.HandleSendAmmo(
+            ammoTypeNumber,
+            gunAmmo,
+            gunAmmo + toInsert,   // target total, not per-chamber capacity
+            isOneByOneBulletInsertGun);
+
+        gunAmmo += addedAmmo;
+        HandleCapacity();
+        HandleChamberState();
+
+        // 3. Decide whether to stop
+        bool inventoryRanOut = addedAmmo < toInsert;
+        bool gunIsFull = gunAmmo >= maxAmmo;
+        bool isLastChamber = bulletNumber + 1 >= ChamberBulletsMaxCapacity.Length;
+
+        if (inventoryRanOut || gunIsFull || isLastChamber)
+            EndReload();
+    }
+
+    private void EndReload()
+    {
+        isReloading = false;
+        gunAnimator.SetBool("IsReloding", false);
+        gunAnimator.Play("Reload_End_Pistol");
+    }
+
+    protected override void HandleShooting()
+    {
+        if (attackTrigger && nextFireTime <= Time.time)
+        {
+
+
+            if (gunAmmo <= 0)
+            {
+                return;
+            }
+            else
+            {
+               
+                HandleChambers();
+                HandleRemoveBullet();
+            }
+        }
+        base.HandleShooting();
+       
+    }
+
+    protected void HandleChambers()
+    {
+
+        for (int i = 0; i < ChamberBulletsStates.Length; ++i)
+        {
+            if (ChamberBulletsStates[i] == true  )
+            {
+                ChamberBulletsCurrentCapacity[i]--;
+                if (ChamberBulletsCurrentCapacity[i] > 0)
+                {
+                    break;
+                }
+                else
+                {
+                    ChamberBulletsStates[i] = false;
+                    return;
+                }
+            }
+        }
+    }
+
+
+    public override void OnReload(InputAction.CallbackContext context)
+    {
+        if (Inventory.DoWeHaveTheRightAmmoType(ammoTypeNumber))
+        {
+            if (context.started && gunAmmo < maxAmmo && !isReloading && !container.activeInHierarchy && !combineInventoryContainer.activeInHierarchy)
+            {
+                isReloading = true;
+                gunAnimator.SetTrigger("Reloding");
+                gunAnimator.SetBool("IsReloding", isReloading);
+               
+
+
+            }
+        }
     }
 
    
 
-    private void HandleAnmationSprinting()
-    {
-        float targetBlend = 0;
-        
-        if (player.moveInput == Vector2.zero)
-        {
-            targetBlend = 0;
-        }
-        else if (player.moveSpeed >= player.sprintingMoveSpeed)
-        {
-            targetBlend = 1;
-        }
-        else 
-        {
-            targetBlend = 0.5f;
-        }
-
-        currentblendValue = Mathf.MoveTowards(currentblendValue, targetBlend, blendSmoothTime * Time.deltaTime);
-
-        gunAnimator.SetFloat("Blend", currentblendValue);
-
-    }
-    private void HandleReload()
-    {
-        gunAmmo = maxAmmo;
-    }
-
-    protected virtual void HandleShooting()
-    {
-        if (attackTrigger && nextFireTime <= Time.time)
-        {
-            if (gunAmmo <= 0)
-            {
-            }
-            else
-            {
-                ShootFeedback.Play();
-                gunAnimator.SetTrigger("Shoting");
-
-
-                if (HandleHitScan(out gunRaycastInfo))
-                {
-                    IDamgeable damageable = gunRaycastInfo.collider.GetComponent<IDamgeable>();
-
-                    if (damageable != null)
-                    {
-                        damageable.TakeDamage(gunDamage);
-                    }
-                    StartCoroutine(HandleTrail(gunRaycastInfo));
-                }
-                else
-                {
-                    StartCoroutine(HandleLostTrail());// if we didnt hit anything in the range of the gun 
-                }
-                gunAmmo--;
-                nextFireTime = Time.time + fireRate;
-            }
-        }
-    }
-
-
-    
-
-    protected virtual void Recoil()
-    {
-        gunAnimator.Play("Shoting");
-
-    }
-
-
-    protected virtual bool HandleHitScan(out RaycastHit hitInfo)
-    {
-
-        Debug.DrawRay(maincam.position, maincam.forward * gunRange, Color.red, 2f);// just so we can see the line
-        if (Physics.Raycast(maincam.position, maincam.forward, out hitInfo, gunRange, hitLayers))
-        {
-            return true;
-        }
-        return false;
-    }
-
-
-    protected virtual IEnumerator HandleTrail(RaycastHit gunRaycasthitInfo)
-    {
-        TrailRenderer instance = Instantiate(bulletTrail, trailSpawnPoint.position, Quaternion.identity);
-        while (Vector3.Distance(instance.transform.position, gunRaycasthitInfo.point) > 0.1f)
-        {
-            instance.transform.position = Vector3.MoveTowards(
-                instance.transform.position,
-                gunRaycasthitInfo.point,
-                bulletSpeed * Time.deltaTime
-
-                );
-            yield return null;// wait for the next frame and redo the while again 
-
-        }
-        ParticleSystem instanceofParticleSystem = Instantiate(impactParticleSystem, gunRaycasthitInfo.point, Quaternion.LookRotation(gunRaycastInfo.normal));
-        Destroy(instanceofParticleSystem.gameObject, 2f);
-        Destroy(instance.gameObject, instance.time);
-    }
-
-
-    protected virtual IEnumerator HandleLostTrail()
-    {
-        Vector3 longetPointYouCanGetToInRange = maincam.transform.position + (maincam.forward * gunRange);
-        TrailRenderer instance = Instantiate(bulletTrail, trailSpawnPoint.position, Quaternion.identity);
-        while (Vector3.Distance(instance.transform.position, longetPointYouCanGetToInRange) > 0.1f)
-        {
-            instance.transform.position = Vector3.MoveTowards(
-                instance.transform.position,
-                longetPointYouCanGetToInRange,
-                bulletSpeed * Time.deltaTime
-                );
-            yield return null;
-        }
-
-        Destroy(instance.gameObject, instance.time);
-    }
-
-    public virtual void OnAttack(InputAction.CallbackContext context)
-    {
-
-        if (context.started)
-        {
-            attackTrigger = true;
-
-
-        }
-        else if (context.canceled)
-        {
-            attackTrigger = false;
-
-        }
-
-    }
-    public void OnReload(InputAction.CallbackContext context)
-    {
-        if (context.started && gunAmmo < maxAmmo)
-        {
-            gunAnimator.SetTrigger("Reloding");
-          
-
-        }
-    }
-    private void OnReloadEventEnd()
-    {
-        gunAmmo = maxAmmo;
-    }
 }
