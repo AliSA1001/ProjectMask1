@@ -1,6 +1,9 @@
-// the cloth behind a main menu option, its loose threads and the shadow it throws on the wall.
-// FabricStrip sends one UI mesh with three kinds of pieces in it (uv1.x): 0 cloth, 1 thread, 2 shadow.
-// every pattern lives in the cloth's own pixels (uv0), so the weave and the stains move and fold with the cloth
+// the cloth behind a main menu option, its loose threads, the shadow it throws on the shop's wall and the
+// break in the boards it is pulled out of.
+// FabricStrip sends one UI mesh with four kinds of pieces in it (uv1.x): 0 cloth, 1 thread, 2 shadow, 3 the break.
+// every pattern lives in the cloth's own pixels (uv0), so the weave and the stains move and fold with the cloth.
+// the light is the lantern (a pool of light round its place on screen), the lamp over the shop's name (the same
+// everywhere, the cloths all hang under it) and the lightning when it goes
 Shader "Osama/Menu/Fabric"
 {
     Properties
@@ -29,12 +32,13 @@ Shader "Osama/Menu/Fabric"
         _ThreadColor ("Thread Colour", Color) = (0.55, 0.16, 0.12, 1)
 
         [Header(Lamp)]
-        _LightDir ("Lamp Direction", Vector) = (-0.8, 0.45, 0.4, 0)
-        _LampColor ("Lamp Colour", Color) = (1, 0.8, 0.58, 1)
-        _Ambient ("Room Light", Color) = (0.07, 0.075, 0.085, 1)
-        _LampPos ("Lamp Position On Screen (0-1)", Vector) = (0.14, 0.82, 0, 0)
-        _LampReach ("Lamp Reach", Float) = 0.8
+        _LightDir ("Lamp Direction", Vector) = (0.8, 0.45, 0.4, 0)
+        _LampColor ("Lamp Colour", Color) = (1, 0.74, 0.46, 1)
+        _Ambient ("Night Light", Color) = (0.05, 0.06, 0.08, 1)
+        _LampReach ("Lamp Reach", Float) = 1.0
+        _Fill ("Light From The Sign Lamp", Range(0, 1)) = 0.6
         _ShadowStrength ("Shadow On The Wall", Range(0, 1)) = 0.6
+        _WoodColor ("Broken Wood Colour", Color) = (0.6, 0.44, 0.27, 1)
 
         [HideInInspector] _StencilComp ("Stencil Comparison", Float) = 8
         [HideInInspector] _Stencil ("Stencil ID", Float) = 0
@@ -104,11 +108,16 @@ Shader "Osama/Menu/Fabric"
             float4 _BaseColor, _ShadeColor, _SheenColor, _ThreadColor;
             float _SheenAmount, _SheenPower, _Wrap;
             float _Crush, _Slub, _Felt, _Crinkle, _Weave, _WeaveSize, _Wear, _Fray, _Seed;
-            float4 _LightDir, _LampColor, _Ambient, _LampPos;
-            float _LampReach, _ShadowStrength;
+            float4 _LightDir, _LampColor, _Ambient, _WoodColor;
+            float _LampReach, _ShadowStrength, _Fill;
+
+            // set by ShopFront, where the porch lamp is on screen (0-1)
+            float4 _MenuLampPos;
 
             // set by MainMenu, the flame of the lamp (0 = steady)
             float _MenuLampFlicker;
+            // set by Storm, 0 between flashes, 1 at the peak of one
+            float _MenuLightning;
 
             float Hash11(float p)
             {
@@ -209,11 +218,14 @@ Shader "Osama/Menu/Fabric"
                 float height = i.uv1.y;
                 float outOfSlit = saturate(i.uv2.y);
 
-                // the oil lamp: a warm pool of light from the top left, shared with the wall behind
+                // the porch lamp: a warm pool of light round its place on screen
                 float2 sp = i.screen.xy / max(i.screen.w, 0.00001);
                 float aspect = _ScreenParams.x / _ScreenParams.y;
-                float2 toLamp = (sp - _LampPos.xy) * float2(aspect, 1.0);
-                float lamp = exp(-dot(toLamp, toLamp) / max(_LampReach * _LampReach, 0.0001)) * (1.0 + _MenuLampFlicker);
+                float2 toLamp = (sp - _MenuLampPos.xy) * float2(aspect, 1.0);
+                float lamp = exp(-dot(toLamp, toLamp) / max(_LampReach * _LampReach, 0.0001));
+                lamp = max(lamp, _Fill) * (1.0 + _MenuLampFlicker);
+                // the lightning: cold, flat, from behind the camera
+                float3 flash = float3(0.75, 0.85, 1.0) * _MenuLightning * 1.5;
 
                 // patterns up front, screen derivatives are only safe outside the branches
                 float2 ms = m + _Seed * 131.7;
@@ -224,30 +236,55 @@ Shader "Osama/Menu/Fabric"
 
                 if (kind > 2.5)
                 {
-                    // ---------- the tear in the wallpaper: a ragged dark opening, its paper lip catching the lamp,
-                    // and a hairline crack running on past both ends
+                    // ---------- the break in the boards: a dark ragged gap. the wood broke along its grain, so both lips
+                    // are slivers a few pixels tall: most snapped off short, some still stick out across the gap.
+                    // the fresh wood of the broken ends is paler than the wall and the left lip faces the lamp
                     float2 q = m;
                     float halfLength = max(i.uv1.y, 1.0);
                     float halfWidth = i.uv1.z;
                     float seed = i.uv1.w;
                     float t = saturate(abs(q.y) / halfLength);
                     float lens = sqrt(saturate(1.0 - t * t));
-                    float rag = (Noise(float2(q.y * 0.3, seed * 7.0)) - 0.5) * 2.4 + (Noise(float2(q.y * 1.2, seed * 3.0 + 9.0)) - 0.5) * 1.1;
-                    float wobble = (Noise(float2(q.y * 0.06, seed * 5.0 + 2.0)) - 0.5) * 5.0;
-                    float x = q.x - wobble * lens;
-                    float d = abs(x) - (halfWidth + rag * 0.6) * lens;
-                    float hole = (1.0 - smoothstep(-aa, aa, d)) * step(t, 0.999);
-                    float lip = (1.0 - smoothstep(0.0, 2.2, d)) * (1.0 - hole) * step(x, 0.0) * lens;
-                    float rim = (1.0 - smoothstep(0.0, 10.0, d)) * (1.0 - hole) * lens;
-                    float beyond = abs(q.y) - halfLength;
-                    float crackX = abs(q.x - wobble * 0.5 - (Noise(float2(q.y * 0.25, seed * 11.0)) - 0.5) * 3.0);
-                    float crack = (1.0 - smoothstep(0.35, 0.35 + aa, crackX)) * (1.0 - smoothstep(0.0, halfLength * 0.4, beyond)) * step(0.0, beyond);
-                    crack *= saturate(halfWidth * 0.5);
+                    float open = saturate(halfWidth * 0.3);
 
-                    float3 paper = float3(0.66, 0.6, 0.45) * (_Ambient.rgb * 1.6 + _LampColor.rgb * lamp * 0.85);
-                    float a = max(hole, max(lip * 0.8, max(rim * 0.42, crack * 0.55)));
-                    float3 col = lip > hole ? paper : float3(0.0, 0.0, 0.0);
-                    col = hole > 0.5 ? float3(0.006, 0.005, 0.004) : col;
+                    // the split wanders a little on its way down
+                    float x = q.x - (Noise(float2(q.y * 0.045, seed * 5.0 + 2.0)) - 0.5) * 7.0 * lens;
+                    float side = step(0.0, x);       // 0 the left lip, 1 the right
+                    float rowHeight = 3.0;
+                    float rowAt = q.y / rowHeight + seed * 3.0;
+                    float row = floor(rowAt);
+                    float inRow = frac(rowAt);
+                    float h = Hash11(row * 1.31 + seed * 17.0 + side * 40.0);
+                    float h2 = Hash11(row * 3.7 + seed * 3.0 + side * 7.0);
+
+                    // where the gap's edge is on this side: it steps from sliver to sliver
+                    float lip = halfWidth * (0.55 + 0.35 * Noise(float2(q.y * 0.19, seed * 9.0 + side * 13.0)) + 0.3 * h) * lens;
+                    float d = abs(x) - lip;          // under 0 in the gap, over 0 on the wall
+                    float gap = (1.0 - smoothstep(-aa, aa, d)) * step(t, 0.999);
+                    // one sliver in four still hangs on: a thin wedge of pale wood sticking out into the gap
+                    float into = -d;
+                    float reach = lip * (0.35 + 0.6 * h2);
+                    float wedge = 1.0 - saturate(into / max(reach, 0.01));
+                    float sliver = step(0.74, h) * step(0.0, into) * step(abs(inRow - 0.5) * 2.0, wedge) * open;
+
+                    // broken ends round the gap: the paint is gone and the fresh wood shows, wider here and there
+                    float chip = (1.2 + 3.2 * h2) * open;
+                    float fresh = (1.0 - smoothstep(chip * 0.5, chip, d)) * step(0.0, d) * lens;
+                    // the wall is pushed in and dark round the break
+                    float bruise = (1.0 - smoothstep(0.0, 11.0, d)) * step(0.0, d) * lens * open;
+                    // a crack running on along the grain from one row in five
+                    float cracked = step(0.8, Hash11(row * 0.61 + seed * 3.0 + 9.0 + side * 3.0));
+                    float crackReach = 10.0 + 26.0 * h2;
+                    float crack = cracked * (1.0 - smoothstep(0.3, 0.3 + aa, abs(inRow - 0.5) * rowHeight)) * (1.0 - smoothstep(0.0, crackReach, d)) * step(0.0, d) * lens * open;
+
+                    float3 light = _Ambient.rgb * 1.6 + _LampColor.rgb * lamp * 0.9 + flash * 0.6;
+                    // the left lip looks at the lamp, the right one is turned away. each sliver is lit on top, dark below
+                    float facing = lerp(1.0, 0.42, side) * (0.75 + 0.5 * inRow);
+                    float3 wood = _WoodColor.rgb * (0.7 + 0.6 * h2) * light * facing;
+                    float3 dark = _Ambient.rgb * 0.12;
+
+                    float a = max(max(gap, fresh * 0.85), max(bruise * 0.38, crack * 0.6));
+                    float3 col = lerp(dark, wood, max(sliver, fresh * (1.0 - gap)));
                     result = float4(col, a * i.color.a);
                 }
                 else if (kind > 1.5)
@@ -278,7 +315,7 @@ Shader "Osama/Menu/Fabric"
                     float fuzz = (1.0 - smoothstep(halfW, halfW + 1.1, d)) * step(0.62, Hash21(float2(floor(along * 0.7), seed * 91.0))) * 0.22;
 
                     float3 tc = _ThreadColor.rgb * (0.85 + 0.3 * Hash11(seed * 17.0));
-                    float3 col = tc * (_Ambient.rgb * 2.2 + _LampColor.rgb * lamp * (0.7 + 0.8 * twist)) * (0.35 + 0.65 * outOfSlit);
+                    float3 col = tc * (_Ambient.rgb * 2.2 + (_LampColor.rgb * lamp + flash) * (0.7 + 0.8 * twist)) * (0.35 + 0.65 * outOfSlit);
                     float a = max(core, fuzz) * (1.0 - tip * tip * 0.5) * i.color.a * saturate(outOfSlit * 2.0);
                     result = float4(col, a);
                 }
@@ -329,14 +366,14 @@ Shader "Osama/Menu/Fabric"
                     float pile = lerp(1.0, 0.3 + 1.4 * crush, _Crush);
                     float open = saturate(i.uv2.x);
 
-                    float3 lit = baseCol * (_Ambient.rgb + _LampColor.rgb * diff * lamp);
-                    float3 deep = _ShadeColor.rgb * (_Ambient.rgb + _LampColor.rgb * lamp * 0.35);
+                    float3 lit = baseCol * (_Ambient.rgb + _LampColor.rgb * diff * lamp + flash * (0.25 + 0.75 * facing));
+                    float3 deep = _ShadeColor.rgb * (_Ambient.rgb + _LampColor.rgb * lamp * 0.35 + flash * 0.3);
                     lit = lerp(deep, lit, open);
                     lit += _SheenColor.rgb * rim * _SheenAmount * pile * (0.25 + 0.75 * diff) * lamp * open;
                     // it comes out of the dark: black first, then lit
                     lit *= outOfSlit * outOfSlit;
 
-                    float3 fibreCol = _ThreadColor.rgb * (_Ambient.rgb * 1.5 + _LampColor.rgb * lamp * 0.7) * outOfSlit;
+                    float3 fibreCol = _ThreadColor.rgb * (_Ambient.rgb * 1.5 + _LampColor.rgb * lamp * 0.7 + flash * 0.7) * outOfSlit;
                     float3 col = lerp(fibreCol, lit, body);
                     float a = max(body, fibres) * i.color.a * smoothstep(0.04, 0.55, outOfSlit);
                     result = float4(col, a);

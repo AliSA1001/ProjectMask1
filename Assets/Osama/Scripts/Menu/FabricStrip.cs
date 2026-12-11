@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // the cloth is a small verlet sheet (it really sags, creases and swings) and the loose threads are little ropes
 // hanging off its torn edges. all of it goes out as one UI mesh for the Osama/Menu/Fabric shader, so the strip
 // sits in the canvas like any image.
-// how it comes out: there is a slit in the dark right of the word. an invisible hand holds the leading edge and
+// how it comes out: there is a break in the boards of the wall right of the word. an invisible hand holds the leading edge and
 // pulls it left past the word, and cloth is let out of the slit as the hand goes, always a little more than the
 // gap needs, so it hangs and sags under its own weight. going back, the hand lets go from the bottom up and the
 // slit reels the cloth back in
@@ -18,7 +18,7 @@ public class FabricStrip : MaskableGraphic
     [SerializeField, Min(20f)] private float clothHeight = 118f;
     [Tooltip("How far past the left of the word the leading edge stops, canvas pixels")]
     [SerializeField] private float lead = 64f;
-    [Tooltip("How far right of the word the tear in the wall is, canvas pixels")]
+    [Tooltip("How far right of the word the break in the boards is, canvas pixels")]
     [SerializeField] private float tail = 120f;
     [Tooltip("Height of the slit the cloth comes out of, as a part of the cloth's height. Lower = it gathers more on the way in")]
     [SerializeField, Range(0.2f, 1f)] private float pinch = 0.5f;
@@ -53,15 +53,15 @@ public class FabricStrip : MaskableGraphic
     [SerializeField] private Vector2 threadLength = new Vector2(14f, 80f);
     [Tooltip("Thinnest and thickest thread, canvas pixels")]
     [SerializeField] private Vector2 threadWidth = new Vector2(1.1f, 1.9f);
-    [Tooltip("Threads that come out of the wall with the cloth: they stretch from the tear to the cloth's edges, most snap on the way and hang, a few stay")]
+    [Tooltip("Threads that come out of the wall with the cloth: they stretch from the break to the cloth's edges, most snap on the way and hang, a few stay")]
     [SerializeField, Range(0, 10)] private int caught = 7;
     [Tooltip("Change it to get other creases and other threads")]
     [SerializeField] private int seed = 1;
 
     [Header("Slit in the wall")]
-    [Tooltip("How wide the tear in the wallpaper opens while the cloth is out, canvas pixels")]
-    [SerializeField, Min(0f)] private float slitOpen = 6f;
-    [Tooltip("Length of the tear, compared with the gathered cloth going into it")]
+    [Tooltip("How wide the break in the boards opens while the cloth is out, canvas pixels")]
+    [SerializeField, Min(0f)] private float slitOpen = 8f;
+    [Tooltip("Length of the break, compared with the gathered cloth going into it")]
     [SerializeField, Range(1f, 2f)] private float slitLength = 1.35f;
 
     [Header("Depth")]
@@ -638,7 +638,7 @@ public class FabricStrip : MaskableGraphic
         int k = Mathf.FloorToInt(feed);
         int last = Mathf.Min(k + 1, Cols - 1);
         float height = (Rows - 1) * dy;
-        // it darkens only in the last stretch before the tear, so it is seen going into the wall
+        // it darkens only in the last stretch before the break, so it is seen going into the wall
         float fadeLength = Mathf.Max(dx * 1.6f, 26f);
 
         // drawn positions, normals, creases and how far out of the dark each point is
@@ -685,14 +685,14 @@ public class FabricStrip : MaskableGraphic
         AddThreads(vh, k, tint, false);
     }
 
-    // the tear in the wallpaper the cloth comes out of. one quad, the shader cuts the ragged opening,
-    // the lit paper lip and the hairline crack running on past its ends
+    // the break in the wall's boards the cloth comes out of. one quad, the shader draws the dark gap,
+    // the slivers of pale wood on its lips and the thin cracks running on along the grain
     private void AddSlit(VertexHelper vh, Color32 tint)
     {
         float open = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(feed / 1.5f));
         float halfWidth = slitOpen * open;
         float halfLength = clothHeight * 0.5f * pinch * slitLength;
-        float w = halfWidth + 16f;
+        float w = halfWidth + 48f;
         float h = halfLength * 1.45f + 6f;
         int start = vh.currentVertCount;
         for (int corner = 0; corner < 4; corner++)
