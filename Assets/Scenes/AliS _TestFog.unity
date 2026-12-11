@@ -13280,7 +13280,7 @@ MonoBehaviour:
     m_Bits: 0
   alphaCutOff: 0
   semiTransparentCullMode: 2
-  scattering: 0
+  scattering: 0.2
   scatteringThreshold: 0
   scatteringIntensity: 0
   scatteringAbsorption: 0.35
@@ -34467,7 +34467,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AiAgent
   stateMachine: {fileID: 0}
-  initialState: 2
+  initialState: 4
   navMeshAgent: {fileID: 5602036699675272279}
   agentConfig: {fileID: 11400000, guid: ef596708578cb9f47aed67c5973c6963, type: 2}
   ragDoll: {fileID: 0}

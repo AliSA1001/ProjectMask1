@@ -10,4 +10,6 @@ public class AIAgentConfig : ScriptableObject
 
      public float maxSightDistance = 5.05f;
 
+     public float patrolRadius;
+
 }
