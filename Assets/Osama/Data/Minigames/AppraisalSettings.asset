@@ -40,7 +40,11 @@ MonoBehaviour:
   - MOULD SEAM
   marksOnlyInLens: 1
   lensZoom: 3.5
-  dwellSeconds: 0.35
+  noteRadius: 0.45
+  focusBlur: 0.55
+  markMaterial: {fileID: 2100000, guid: dd62d7f1d39dd5544bc3b3acf2d50fcc, type: 2}
+  tiltLimit: 38
+  tiltPerPixel: 0.2
   found: {fileID: 8300000, guid: 6409fc10f1522cf4080c5c34eeff2d3a, type: 3}
   noteScribble:
   - {fileID: 8300000, guid: f4784ba3732054d40a7e2b8408c89e1f, type: 3}

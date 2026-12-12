@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 2614874738948253421}
   - component: {fileID: 1285150131705829370}
   - component: {fileID: 5540573219438880755}
+  - component: {fileID: 4385243261818730195}
   - component: {fileID: 1192008694759905561}
   m_Layer: 0
   m_Name: Customer
@@ -161,6 +162,22 @@ MonoBehaviour:
   armSwing: 14
   bob: 0.024
   lookDistance: 4
+--- !u!114 &4385243261818730195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065325296358267518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eac56da0695dbdd4591e65d3cbf1eba6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerBreath
+  breathMaterial: {fileID: 2100000, guid: 0a5fb2f28c50d7840b4345abcf9b1c95, type: 2}
+  breathColor: {r: 0.93, g: 0.95, b: 0.98, a: 0.26}
+  seconds: {x: 8, y: 10}
+  coldFromRain: 0.2
 --- !u!114 &1192008694759905561
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -20,6 +20,7 @@ using UnityEngine.UI;
 public static class ShopTestSceneBuilder
 {
     private const string Root = "Assets/Osama";
+    private const string FootstepsDir = Root + "/Audio/Footsteps";
     private const string DataDir = Root + "/Data";
     private const string ProductsDir = DataDir + "/Products";
     private const string CustomersDir = DataDir + "/Customers";
@@ -898,6 +899,7 @@ public static class ShopTestSceneBuilder
 
         RemoveGun(player);
         SwitchOffAliHud(player);
+        UseShopFootsteps(player);
 
         foreach (PlayerInput input in player.GetComponentsInChildren<PlayerInput>(true))
         {
@@ -959,6 +961,42 @@ public static class ShopTestSceneBuilder
             if (type == "HPBar") Object.DestroyImmediate(behaviour);
             else if (type == "STBar") behaviour.enabled = false;
         }
+    }
+
+    // Ali's player brings his own three steps at volume 0.1, too quiet to hear over the shop's rain and ambience.
+    // Swap in the shop's floorboard and yard steps (Audio/Footsteps) at full volume, his metal steps stay
+    private static void UseShopFootsteps(GameObject player)
+    {
+        Movement movement = player.GetComponent<Movement>();
+        if (movement == null) return;
+
+        SerializedObject so = new SerializedObject(movement);
+        FillSteps(so.FindProperty("woodClips"), "footstep_wood_");
+        FillSteps(so.FindProperty("grassClips"), "footstep_grass_");
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        SerializedProperty source = so.FindProperty("footStepAudioSource");
+        AudioSource steps = source != null ? source.objectReferenceValue as AudioSource : null;
+        if (steps != null) steps.volume = 1f;
+    }
+
+    // every clip in Audio/Footsteps whose name starts with prefix, in name order. Leaves the list alone if there are none
+    private static void FillSteps(SerializedProperty list, string prefix)
+    {
+        if (list == null || !AssetDatabase.IsValidFolder(FootstepsDir)) return;
+
+        List<string> paths = new List<string>();
+        foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { FootstepsDir }))
+        {
+            string clipPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (Path.GetFileName(clipPath).StartsWith(prefix)) paths.Add(clipPath);
+        }
+        if (paths.Count == 0) return;
+        paths.Sort();
+
+        list.arraySize = paths.Count;
+        for (int i = 0; i < paths.Count; i++)
+            list.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(paths[i]);
     }
 
     // fallback: same idea as Ali's player (Movement + PlayerInput with unity events) minus the arms and gun
@@ -1242,6 +1280,11 @@ public static class ShopTestSceneBuilder
                 GameObject sign = (GameObject)PrefabUtility.InstantiatePrefab(ShopContentBuilder.ShopSignPrefab);
                 sign.transform.SetParent(built.root.transform, false);
                 sign.transform.position = ShopSignSpot;
+
+                // the board hangs 1.98 m over the threshold, just under the customers' 2 m. Left in the bake it can
+                // close the doorway and they stop on the porch
+                NavMeshModifier keepOut = sign.AddComponent<NavMeshModifier>();
+                keepOut.ignoreFromBuild = true;
             }
         }
         else
@@ -1351,6 +1394,11 @@ public static class ShopTestSceneBuilder
         if (world)
         {
             ShopWorldBuilder.AddSystems(sun, built.windows);
+
+            // the test scene storms from the first second, so the rain, lightning and thunder show without waiting
+            // for a rainy night. Untick Always Storm on World > Weather to get the game's random weather back
+            Weather weather = Object.FindFirstObjectByType<Weather>();
+            if (weather != null) SetBool(weather, "alwaysStorm", true);
             ShopWorldBuilder.SaveBuildingPrefab(built.root);
         }
 

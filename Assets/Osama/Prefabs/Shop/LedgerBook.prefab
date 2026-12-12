@@ -614,3 +614,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LedgerBook
   ui: {fileID: 0}
   label: Shop ledger
+  viewHeight: 0.55
