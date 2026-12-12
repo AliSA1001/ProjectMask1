@@ -16,3 +16,4 @@ MonoBehaviour:
   maxDistance: 1
   dieForce: 10
   maxSightDistance: 5
+  patrolRadius: 20
