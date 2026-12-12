@@ -4,9 +4,10 @@ using UnityEngine;
 // the bush corner...). the player walks in and ScreenAmbience fades the profile in, he walks out it fades back.
 // zones can overlap, the one with the bigger Priority wins.
 [RequireComponent(typeof(Collider))]
+[AddComponentMenu("Shop/Ambience/Ambience Zone")]
 public class AmbienceZone : MonoBehaviour
 {
-    [Tooltip("The look this area gets. Assets/Osama/Data/Ambience")]
+    [Tooltip("The look this area gets. Assets/Osama/Data/Ambience. The zone does nothing if empty")]
     [SerializeField] private AmbienceProfileSO profile;
     [Tooltip("When two zones overlap the bigger number wins")]
     [SerializeField] private int priority;

@@ -10,8 +10,11 @@ public enum CupGameState { Idle, Showing, Shuffling, Picking, Reveal }
 // and the player says where it is. Right guess = money back times the payout.
 // Interact with the table to play, then A / D (or the arrows) move the pointer and E picks.
 // The player keeps his own camera unless a game camera is wired in
+[AddComponentMenu("Shop/Minigames/Cup Game Table")]
 public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
 {
+    [Header("Setup")]
+    [Tooltip("The cup game settings asset: bet, payout, how fast and how often the cups swap, and the dealer's lines. Defaults are used if empty")]
     [SerializeField] private CupGameSettingsSO settings;
 
     [Header("Table")]
@@ -19,16 +22,21 @@ public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
     [SerializeField] private Cup[] cups;
     [Tooltip("Where the cups stand. Same count and order as the cups, empty = wherever the cups already are")]
     [SerializeField] private Transform[] spots;
+    [Tooltip("The ball the dealer hides under a cup. Hidden between rounds")]
     [SerializeField] private Transform ball;
-    [Tooltip("How high the ball sits over the spot")]
+    [Tooltip("How high the ball sits over the spot, in metres")]
     [SerializeField] private float ballHeight = 0.06f;
 
     [Header("Pointer")]
     [Tooltip("The arrow floating over the cup the player is about to pick")]
     [SerializeField] private Transform selectionArrow;
+    [Tooltip("How high the arrow floats over the cup's spot, in metres")]
     [SerializeField] private float arrowHeight = 0.6f;
-    [SerializeField] private float arrowBob = 0.07f;
-    [SerializeField] private float arrowBobSpeed = 6f;
+    [Tooltip("How far the arrow bobs up and down, in metres")]
+    [SerializeField, Min(0f)] private float arrowBob = 0.07f;
+    [Tooltip("How fast the arrow bobs. Higher = faster")]
+    [SerializeField, Min(0f)] private float arrowBobSpeed = 6f;
+    [Tooltip("How fast the arrow spins, in degrees per second. Negative spins the other way")]
     [SerializeField] private float arrowSpinSpeed = 90f;
 
     [Header("While playing")]
@@ -38,8 +46,11 @@ public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
     [SerializeField] private bool pauseDayClock = true;
 
     [Header("Keys")]
+    [Tooltip("Moves the pointer one cup to the left. The left arrow key works too")]
     [SerializeField] private Key leftKey = Key.A;
+    [Tooltip("Moves the pointer one cup to the right. The right arrow key works too")]
     [SerializeField] private Key rightKey = Key.D;
+    [Tooltip("Picks the cup under the pointer. Space and Enter work too, and 1, 2, 3... pick a cup straight away")]
     [SerializeField] private Key confirmKey = Key.E;
 
     public CupGameState State { get; private set; } = CupGameState.Idle;
@@ -67,6 +78,7 @@ public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
 
     private readonly List<Behaviour> locked = new List<Behaviour>();
     private Camera playerCamera;
+    private string gameCameraTag;
     private AudioListener playerListener;
     private bool dayClockWasRunning;
 
@@ -413,16 +425,16 @@ public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
             DayManager.instance.RunClock = false;
         }
 
+        // every PlayerInput, Ali's guns, knife and inventory have their own
+        foreach (PlayerInput input in PlayerInput.all.ToArray()) Lock(input);
+
         Movement player = Movement.instance;
         if (player == null) return;
 
         Transform root = player.transform;
-        PlayerInput input = root.GetComponentInParent<PlayerInput>();
-        if (input == null) input = root.GetComponentInChildren<PlayerInput>(true);
 
         // PlayerInteraction stays on so the "[E] Play" prompt notices the table went quiet and hides itself,
-        // the input component is off anyway so no key of his reaches the game
-        Lock(input);
+        // the input is off anyway so no key of his reaches the game
         Lock(player);
         foreach (Pistol gun in root.GetComponentsInChildren<Pistol>(true)) Lock(gun);
         foreach (PlayerCarry carry in root.GetComponentsInChildren<PlayerCarry>(true)) Lock(carry);
@@ -455,6 +467,9 @@ public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
         }
 
         ViewCamera.MatchLook(gameCamera, playerCamera);
+        // while it draws the screen it is the main camera, for scripts that ask Camera.main (Ali's inventory does every frame)
+        gameCameraTag = gameCamera.tag;
+        gameCamera.tag = "MainCamera";
         gameCamera.enabled = true;
     }
 
@@ -465,6 +480,8 @@ public class CupGameTable : MonoBehaviour, IInteractable, IInteractionPrompt
         locked.Clear();
 
         if (gameCamera != null) gameCamera.enabled = false;
+        if (gameCamera != null && gameCameraTag != null) gameCamera.tag = gameCameraTag;
+        gameCameraTag = null;
         if (playerCamera != null) playerCamera.enabled = true;
         if (playerListener != null) playerListener.enabled = true;
         playerCamera = null;

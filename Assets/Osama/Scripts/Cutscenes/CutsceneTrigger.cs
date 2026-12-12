@@ -1,8 +1,10 @@
 using UnityEngine;
 
 // put on an object with a trigger collider: when the player walks in, the cutscene plays
+[AddComponentMenu("Cutscenes/Cutscene Trigger")]
 public class CutsceneTrigger : MonoBehaviour
 {
+    [Tooltip("The cutscene that plays when the player walks into this object's trigger collider")]
     [SerializeField] private Cutscene cutscene;
     [Tooltip("Ticked = the cutscene can't be triggered again by this zone after it played")]
     [SerializeField] private bool onlyOnce = true;

@@ -5,26 +5,34 @@ using UnityEngine;
 // direction until it hits the floor, and it fades with the angle of the light, the time of day and how grimy the
 // window is. Needs a soft additive material (Particles/Unlit, Additive, both faces) that fades along V
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
+[AddComponentMenu("Shop/Atmosphere/Light Shaft")]
 public class LightShaft : MonoBehaviour
 {
-    [Tooltip("width and height of the glass")]
+    [Header("Beam")]
+    [Tooltip("width and height of the glass, in metres")]
     [SerializeField] private Vector2 size = new Vector2(1.6f, 1.2f);
-    [SerializeField] private float maxLength = 7f;
+    [Tooltip("Longest the beam can get, in metres, when it does not reach the floor first")]
+    [SerializeField, Min(0f)] private float maxLength = 7f;
     [Tooltip("world height of the floor the beam lands on")]
     [SerializeField] private float floorHeight = 0.01f;
+    [Tooltip("How bright the beam is. 0 = invisible")]
     [Range(0f, 2f)] [SerializeField] private float strength = 0.45f;
     [Tooltip("the grime on this window, a dirty window lets less light in")]
     [SerializeField] private MessSpot grime;
+    [Tooltip("How much a fully dirty window dims the beam and the fill light, 0..1. 1 = a dirty window lets no light in")]
     [Range(0f, 1f)] [SerializeField] private float grimeDims = 0.65f;
 
     [Header("Daylight through the window (optional)")]
     [Tooltip("a soft spot light into the room that follows the daylight, beam or no beam")]
     [SerializeField] private Light fill;
-    [SerializeField] private float fillStrength = 2f;
+    [Tooltip("Intensity of the fill light at full daylight with a clean window")]
+    [SerializeField, Min(0f)] private float fillStrength = 2f;
 
     [Header("Dust in the beam (optional)")]
+    [Tooltip("Particle system for the dust specks. It gets shaped to the beam by itself")]
     [SerializeField] private ParticleSystem motes;
-    [SerializeField] private float motesPerSecond = 18f;
+    [Tooltip("Dust specks per second in a full beam. A dirtier shop has more")]
+    [SerializeField, Min(0f)] private float motesPerSecond = 18f;
 
     private Mesh mesh;
     private MeshRenderer view;

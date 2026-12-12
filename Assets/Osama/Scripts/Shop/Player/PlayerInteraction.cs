@@ -4,13 +4,20 @@ using UnityEngine.InputSystem;
 
 // looks for an IInteractable in front of the camera and fires Interact once per button press.
 // Things that want the key held down (IHoldInteractable, like a dusty floor) get Hold every frame instead.
-// Movement.cs still has its old raycast but nothing triggers it as long as the Interact action is wired here
+// goes on the player, hook OnInteract to the Interact action of the PlayerInput, in place of Ali's
+// (Movement.OnInteract in his older player, InteractWithOther.OnInteract in the newer one). Both on E = every object used twice.
+// His boxes still open from here, they are IInteractable too
+[AddComponentMenu("Shop/Player/Player Interaction")]
+[DisallowMultipleComponent]
 public class PlayerInteraction : MonoBehaviour
 {
     public static PlayerInteraction instance { get; private set; }
 
+    [Tooltip("Camera the look ray is shot from. Found automatically in the children if empty")]
     [SerializeField] private Camera playerCamera;
-    [SerializeField] private float range = 3f;
+    [Tooltip("How far the player can reach to use things, in metres")]
+    [SerializeField, Min(0f)] private float range = 3f;
+    [Tooltip("Layers the look ray can hit. Things on other layers cannot be used and do not block the ray")]
     [SerializeField] private LayerMask interactLayers = ~0;
 
     // the UI listens to this. null target / null prompt = looking at nothing useful
@@ -103,6 +110,7 @@ public class PlayerInteraction : MonoBehaviour
     }
 
     // nearest thing in front of the camera that isn't part of the player (the gun and arms sit right in the ray)
+    // and isn't an invisible trigger with nothing to use on it
     private bool ClosestHit(out RaycastHit best)
     {
         best = default;
@@ -117,6 +125,8 @@ public class PlayerInteraction : MonoBehaviour
         {
             if (hits[i].collider.transform.IsChildOf(transform)) continue;
             if (hits[i].distance >= bestDistance) continue;
+            // an invisible trigger nobody can use (the door bell's doorway box, a sound zone) does not block the look
+            if (hits[i].collider.isTrigger && hits[i].collider.GetComponentInParent<IInteractable>() == null) continue;
 
             bestDistance = hits[i].distance;
             best = hits[i];

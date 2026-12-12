@@ -4,8 +4,10 @@ using UnityEngine;
 // plays the world's sound bed from AmbienceSounds: the outside loops fade from morning to day to evening to night
 // with the clock, step inside the shop and they go quiet and muffled behind the walls while the room tone comes
 // up. Odd sounds (crows, an owl, creaks, mice) turn up on their own timers. One in the scene
+[AddComponentMenu("Shop/Ambience/Ambience Audio")]
 public class AmbienceAudio : MonoBehaviour
 {
+    [Tooltip("Ambience sounds asset: the morning / day / evening / night loops, the room tone and the odd sounds. Silent (switches itself off) if empty")]
     [SerializeField] private AmbienceSoundsSO sounds;
 
     private AudioSource morning, day, evening, night, inside;

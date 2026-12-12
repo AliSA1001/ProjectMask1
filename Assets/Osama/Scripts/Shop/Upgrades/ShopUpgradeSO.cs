@@ -13,13 +13,15 @@ public enum UpgradeGroup
 // something the player can order from the ledger to make the shop nicer: new floor boards, walls, lamps, the
 // sign out front, a clock... Level 0 is how the shop starts (shabby), every level after it is bought in order.
 // Each level is worth some prestige, which goes into the reputation. What the levels LOOK like lives in the
-// scene, on UpgradeLook components that point at this asset (Assets > Create > Shop > Shop Upgrade)
-[CreateAssetMenu(fileName = "ShopUpgrade", menuName = "Shop/Shop Upgrade")]
+// scene, on UpgradeLook components that point at this asset (Assets > Create > Shop > Shop World > Shop Upgrade)
+[CreateAssetMenu(fileName = "ShopUpgrade", menuName = "Shop/Shop World/Shop Upgrade")]
 public class ShopUpgradeSO : ScriptableObject
 {
+    // one level of the upgrade: the first is how the shop starts, each one after it is bought in order
     [Serializable]
     public class Level
     {
+        [Tooltip("name of this level in the ledger, above its picture")]
         public string name = "Level";
         [Tooltip("what the ledger lists for this level, one line each")]
         [TextArea(2, 5)] public string features;
@@ -31,10 +33,13 @@ public class ShopUpgradeSO : ScriptableObject
         public Sprite preview;
     }
 
+    [Tooltip("title of this upgrade in the ledger. Empty = the asset's file name")]
     public string displayName = "Floor";
+    [Tooltip("a line about it. Not shown in the game yet")]
     [TextArea(2, 4)] public string description;
+    [Tooltip("which group of the ledger it is listed with. The ledger lists the groups in this order: Shop, Lighting, Outside, Decor")]
     public UpgradeGroup group = UpgradeGroup.Shop;
-    [Tooltip("lower comes first in the ledger")]
+    [Tooltip("lower comes first in the ledger, within its group")]
     public int order;
 
     [Tooltip("first entry = how the shop starts")]

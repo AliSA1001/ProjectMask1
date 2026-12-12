@@ -21,15 +21,16 @@ or the price tags / HUD stay invisible.
 | `Player/PlayerInteraction` | raycast from the camera, calls `IInteractable.Interact()` once per press, feeds the prompt UI |
 | `Player/PlayerCarry` | what the player holds (simple list). Swap for the inventory later, nothing else has to change |
 | `World/PickupItem` | product on the ground |
+| `World/ShopSign` | the OPEN / CLOSED board in the doorway, E opens or shuts the shop. Only calls `ShopManager.TryOpen` / `SetOpen(false)`, so a menu or a key can do the same |
 | `World/Shelf` + `World/ShelfSlot` | nine slots on three boards; a slot stacks copies of the same item (same product, condition, cleaning and stamp), as many as the shelf level allows |
 | `Ledger/ShelfTypeSO` | a kind of shelf and its upgrade levels: look, stack size, cost, features text |
 | `Ledger/ShelfSpot` | a place a shelf can stand. Owned at start or bought from the ledger |
 | `Ledger/LedgerBook` + `Ledger/LedgerUI` | the book in the storeroom and the full screen ledger it opens |
-| `Cleaning/*` | cleaning bench: one go per item, the share scrubbed off (10% steps) adds that much to the price, spotless = x2 |
+| `Cleaning/*` | cleaning bench: one go per item, the share scrubbed off (10% steps) adds that much to the price, spotless = x2. `DirtLayer` keeps grime, mud and water per pixel: tools work by the distance rubbed, sprayed crust softens, the brush churns it to mud, the rag lifts mud, wet mud runs down |
 | `Appraisal/*` | appraisal desk: find hallmarks under a lens, call genuine or fake (`ShopItem.fake` / `appraisal`) |
 | `Haggle/*` | haggling at the till (`HaggleOffer` on the customer, `HaggleGame` on the screens canvas) |
 | `Lockpick/*` | locked strongboxes: pick by sound and feel, loot from a `LootTableSO` |
-| `Stations/*` | shared bits: `StationView` (camera swap + player lock, HUD steps aside), `ViewCamera` (the camera on screen, copies the player's look), `StationAudio`, `MinigameScreen` |
+| `Stations/*` | shared bits: `StationView` (camera swap + player lock, HUD steps aside), `CameraGlide` (the smooth move from the player's eyes to a station or the ledger and back), `ViewCamera` (the camera on screen, copies the player's look), `StationAudio`, `MinigameScreen` |
 | `World/CheckoutCounter` | the queue and the actual sale |
 | `Customers/Customer` | state machine: enter -> shelf -> take -> checkout -> leave |
 | `Customers/ICustomerMover` + `NavMeshCustomerMover` | movement, Customer only talks to the interface |
@@ -38,8 +39,12 @@ or the price tags / HUD stay invisible.
 
 ## Wiring in a real scene
 
+Quickest is copying the ready objects out of ShopTest. Step by step in Arabic, plus "which asset do I change for X"
+and the hooks for Ali: `Assets/Osama/Docs/START_HERE_AR.md`. From scratch it's this:
+
 - Player: add `PlayerInteraction` + `PlayerCarry` next to `Movement`, and in `PlayerInput` point the
-  Interact action at `PlayerInteraction.OnInteract` instead of `Movement.OnInteract`.
+  Interact action at `PlayerInteraction.OnInteract` instead of Ali's (`Movement.OnInteract` in his older player,
+  `InteractWithOther.OnInteract` in the newer one). Both on E = everything gets used twice.
 - One `ShopManager` with the settings asset, one `CheckoutCounter` with queue points, shelves anywhere
   (they register themselves), a `CustomerSpawner` with spawn/entrance points, baked NavMesh.
 - Price = `basePrice * rarity * condition * (1 + cleaned share * cleanBonus) * appraisal stamp`, see `ShopSettingsSO.GetSellPrice`.

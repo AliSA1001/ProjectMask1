@@ -3,11 +3,13 @@ using UnityEngine.AI;
 
 // NavMesh version of ICustomerMover. Needs a baked NavMesh in the scene (AI Navigation package)
 [RequireComponent(typeof(NavMeshAgent))]
+[AddComponentMenu("Shop/Customers/Nav Mesh Customer Mover")]
 public class NavMeshCustomerMover : MonoBehaviour, ICustomerMover
 {
-    [SerializeField] private float arriveDistance = 0.3f;
-    [Tooltip("If the agent stands still this long without reaching the target we count it as arrived so nobody gets stuck forever. 0 = off")]
-    [SerializeField] private float stuckTime = 2f;
+    [Tooltip("Counts as arrived when this close to the target, in metres. The agent's own stopping distance is used if bigger")]
+    [SerializeField, Min(0f)] private float arriveDistance = 0.3f;
+    [Tooltip("If the agent stands still this long (seconds) without reaching the target we count it as arrived so nobody gets stuck forever. 0 = off")]
+    [SerializeField, Min(0f)] private float stuckTime = 2f;
 
     private NavMeshAgent agent;
     private bool moving;

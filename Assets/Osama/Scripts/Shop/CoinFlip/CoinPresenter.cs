@@ -7,43 +7,56 @@ using UnityEngine;
 //
 // the whole spin is built backwards from the final angle, so it always lands on the right face
 // and still looks like it span a bunch of times on the way
+[AddComponentMenu("Shop/Minigames/Coin Presenter")]
 public class CoinPresenter : MonoBehaviour, ICoinPresenter
 {
     [Header("Coin")]
+    [Tooltip("The coin model. Turned on for the toss and off again after it lands, so start it switched off")]
     [SerializeField] private Transform coin;
+    [Tooltip("Where the coin is tossed from. Empty = this object")]
     [SerializeField] private Transform launchPoint;
     [Tooltip("where it ends up on the table. Rotate this to aim the camera shot too")]
     [SerializeField] private Transform landingPoint;
-    [Tooltip("local X angle that puts the shop face up")]
+    [Tooltip("local X angle that puts the shop face up, in degrees")]
     [SerializeField] private float shopFaceAngle;
-    [Tooltip("local X angle that puts the mask face up")]
+    [Tooltip("local X angle that puts the mask face up, in degrees")]
     [SerializeField] private float maskFaceAngle = 180f;
 
     [Header("Flight")]
-    [SerializeField] private float flightTime = 2.2f;
-    [SerializeField] private float arcHeight = 1.8f;
-    [SerializeField] private int spins = 6;
+    [Tooltip("Seconds from the toss to the landing, in real time (the slow motion does not stretch it)")]
+    [SerializeField, Min(0f)] private float flightTime = 2.2f;
+    [Tooltip("How high the coin goes above the line from toss to landing, in metres")]
+    [SerializeField, Min(0f)] private float arcHeight = 1.8f;
+    [Tooltip("Full turns the coin makes in the air before it lands")]
+    [SerializeField, Min(0)] private int spins = 6;
     [Tooltip("flatten the end of this curve and the coin reads as slowing down before it lands")]
     [SerializeField] private AnimationCurve speed = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
     [Header("Camera")]
+    [Tooltip("The camera that films the toss. Turned on for the toss and off again after it lands, so start it switched off")]
     [SerializeField] private Camera coinCamera;
     [Tooltip("switched off while the coin camera is live, so we do not render twice")]
     [SerializeField] private Camera mainCameraToHide;
-    [Tooltip("where the coin camera sits, relative to the landing point")]
+    [Tooltip("where the coin camera sits, relative to the landing point, in metres")]
     [SerializeField] private Vector3 cameraOffset = new Vector3(0f, 0.45f, -0.85f);
-    [SerializeField] private float cameraFollow = 9f;
-    [SerializeField] private float holdAfterLanding = 1.1f;
+    [Tooltip("How quickly the coin camera catches up with its spot. Higher = snappier")]
+    [SerializeField, Min(0f)] private float cameraFollow = 9f;
+    [Tooltip("Seconds the shot stays on the landed coin before the game goes on")]
+    [SerializeField, Min(0f)] private float holdAfterLanding = 1.1f;
 
     [Header("Slow motion")]
+    [Tooltip("Game speed during the slow window, 1 = normal. Slows the rest of the game, the coin's own flight runs in real time")]
     [Range(0.1f, 1f)]
     [SerializeField] private float apexTimeScale = 0.45f;
     [Tooltip("x and y are points along the flight, 0 is the toss and 1 is the landing")]
     [SerializeField] private Vector2 slowWindow = new Vector2(0.35f, 0.78f);
 
     [Header("Sound")]
+    [Tooltip("Plays the toss and landing sounds. No sound if empty")]
     [SerializeField] private AudioSource audioSource;
+    [Tooltip("Sound when the coin is tossed")]
     [SerializeField] private AudioClip tossClip;
+    [Tooltip("Sound when the coin lands")]
     [SerializeField] private AudioClip landClip;
 
     private Coroutine running;

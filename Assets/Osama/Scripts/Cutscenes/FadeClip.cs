@@ -9,8 +9,11 @@ using UnityEngine.Timeline;
 [Serializable]
 public class FadeClip : PlayableAsset, ITimelineClipAsset
 {
+    [Tooltip("How black the screen is when the clip starts. 0 = clear, 1 = fully black")]
     [Range(0f, 1f)] public float startAlpha = 1f;
+    [Tooltip("How black the screen is when the clip ends. 0 = clear, 1 = fully black")]
     [Range(0f, 1f)] public float endAlpha = 0f;
+    [Tooltip("How the fade moves from Start Alpha to End Alpha over the clip's length. Both axes run 0..1")]
     public AnimationCurve curve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
     public ClipCaps clipCaps => ClipCaps.None;

@@ -4,29 +4,45 @@ using UnityEngine.UI;
 
 // top-left clock: day number, time, phase name and a little sky window with the sun / moon moving over an arc.
 // Every field is optional. The placeholder sprites on the images get swapped for the real art later
+// drop the DayTimeHUD prefab on a canvas, it needs a DayManager in the scene
+[AddComponentMenu("Shop/Day/Day Time HUD")]
 public class DayTimeHUD : MonoBehaviour
 {
+    [Header("Parts (set up by the Tools > Shop builders)")]
     [Header("Text")]
+    [Tooltip("Text that shows the day number, using Day Format")]
     [SerializeField] private TMP_Text dayText;
+    [Tooltip("Text that shows the clock time (HH:MM)")]
     [SerializeField] private TMP_Text timeText;
+    [Tooltip("Text that shows the phase name (morning, afternoon...)")]
     [SerializeField] private TMP_Text phaseText;
+    [Header("Wording")]
+    [Tooltip("How the day number is written. {0} is replaced by the day number")]
     [SerializeField] private string dayFormat = "DAY {0}";
     // upper case on purpose, the Ghost Shadow font has no lower case letters
+    [Tooltip("Name shown for each phase, in order: Morning, Day, Evening, Night. Keep it upper case, the font has no lower case letters")]
     [SerializeField] private string[] phaseNames = { "MORNING", "AFTERNOON", "EVENING", "NIGHT" };
 
     [Header("Sky window")]
     [Tooltip("Gets tinted with the phase colour from the DaySettings")]
     [SerializeField] private Image sky;
+    [Tooltip("Sun icon, moves over the arc during daylight and hides at night")]
     [SerializeField] private RectTransform sun;
+    [Tooltip("Moon icon, moves over the arc at night and hides during the day")]
     [SerializeField] private RectTransform moon;
     [Tooltip("Centre of the arc, relative to the centre of the sky image")]
     [SerializeField] private Vector2 arcCenter = new Vector2(0f, -18f);
+    [Tooltip("Radius of the sun / moon arc in UI pixels. Bigger = wider, higher arc")]
     [SerializeField] private float arcRadius = 34f;
+    [Tooltip("How fast the sky colour blends to the new phase colour. Higher = faster change")]
     [SerializeField] private float skyFadeSpeed = 2f;
 
     [Header("Optional: one icon per phase (Morning, Day, Evening, Night)")]
+    [Tooltip("Tick to show the phase icon. It stays hidden anyway while the phase has no sprite")]
     [SerializeField] private bool showPhaseIcon = false;
+    [Tooltip("Image that shows the sprite of the current phase")]
     [SerializeField] private Image phaseIcon;
+    [Tooltip("One sprite per phase, in order: Morning, Day, Evening, Night")]
     [SerializeField] private Sprite[] phaseSprites;
 
     private DayManager day;

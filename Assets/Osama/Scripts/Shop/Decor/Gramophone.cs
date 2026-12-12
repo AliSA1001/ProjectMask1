@@ -2,16 +2,27 @@ using UnityEngine;
 
 // an old record player. Look at it and press E to put the record on or lift the needle. The record spins while
 // it plays. The music comes from the gramophone itself, so it gets quieter across the room and through the walls
+[AddComponentMenu("Shop/Decor/Gramophone")]
 public class Gramophone : MonoBehaviour, IInteractable, IInteractionPrompt
 {
+    [Header("Record")]
+    [Tooltip("Child record that spins while the music plays. Optional")]
     [SerializeField] private Transform record;
     [Tooltip("axis the record turns around, in its parent's space")]
     [SerializeField] private Vector3 axis = Vector3.up;
+    [Tooltip("How fast the record spins, in turns per minute")]
     [SerializeField] private float rpm = 78f;
+
+    [Header("Sound")]
+    [Tooltip("The music, loops while playing. Without it the gramophone cannot be played")]
     [SerializeField] private AudioClip music;
+    [Tooltip("Music volume, 0..1. Only read when the game starts")]
     [Range(0f, 1f)] [SerializeField] private float volume = 0.45f;
-    [SerializeField] private float range = 14f;
+    [Tooltip("Distance in metres where the music fades out to nothing. Only read when the game starts")]
+    [SerializeField, Min(0f)] private float range = 14f;
+    [Tooltip("Needle scratch played when the player starts or stops the record")]
     [SerializeField] private AudioClip needle;
+    [Tooltip("Start playing as soon as the scene starts")]
     [SerializeField] private bool playOnStart = true;
 
     private AudioSource source;

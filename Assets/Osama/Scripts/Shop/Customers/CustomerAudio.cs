@@ -3,8 +3,10 @@ using UnityEngine;
 // a customer you can hear: a step for every stride they walk, a hmm at the shelf, the goods lifted off the board,
 // a cough in the queue, a pleased hum or a grumble on the way out. Everything plays in 3D from where they are
 [RequireComponent(typeof(Customer))]
+[AddComponentMenu("Shop/Customers/Customer Audio")]
 public class CustomerAudio : MonoBehaviour
 {
+    [Tooltip("Customer sounds asset: footsteps, voices, volumes and how far they carry. The customer is silent if empty")]
     [SerializeField] private CustomerSoundsSO sounds;
 
     private Customer customer;

@@ -4,12 +4,18 @@ using UnityEngine.UI;
 
 // shows the "[E] Pick up" text near the middle of the screen, and a ring that fills while a
 // hold-to-clean spot is being worked on
+[AddComponentMenu("Shop/UI/Interaction Prompt UI")]
 public class InteractionPromptUI : MonoBehaviour
 {
-    [Tooltip("Found automatically if empty")]
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("The player's PlayerInteraction this prompt listens to. Found automatically if empty")]
     [SerializeField] private PlayerInteraction interaction;
+    [Tooltip("Shown while the player looks at something he can use. Empty = the prompt text object itself is toggled")]
     [SerializeField] private GameObject panel; // gets toggled, falls back to the text object
+    [Tooltip("Text that shows the prompt, e.g. \"[E] Pick up\"")]
     [SerializeField] private TMP_Text promptText;
+    [Header("Setup")]
+    [Tooltip("Key name put in front of every action line: E shows as [E]. Only the text, it does not change the real key")]
     [SerializeField] private string keyHint = "E";
 
     [Header("Hold ring (optional)")]

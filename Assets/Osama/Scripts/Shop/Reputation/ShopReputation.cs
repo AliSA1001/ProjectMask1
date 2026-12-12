@@ -9,10 +9,13 @@ using UnityEngine;
 //   ShopReputation.SpawnIntervalMultiplier        -> the spawner multiplies its wait by this
 //   ShopReputation.PayMultiplier / PatienceBonus  -> what haggling customers can stretch to
 //   OnNotice(text, good)                          -> the HUD shows these as a short line
+[AddComponentMenu("Shop/Reputation/Shop Reputation")]
+[DisallowMultipleComponent]
 public class ShopReputation : MonoBehaviour
 {
     public static ShopReputation instance { get; private set; }
 
+    [Tooltip("Reputation settings asset: how cleaning, upgrades, sales and angry customers move the score, and what a good name gives back. Uses built-in defaults if empty")]
     [SerializeField] private ReputationSettingsSO settings;
 
     public ReputationSettingsSO Settings => settings;

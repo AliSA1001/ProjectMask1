@@ -18,21 +18,31 @@ using UnityEngine.UI;
 // only needs this prefab and a LedgerBook, nothing to wire per shop.
 // mouse works, and so do the keys: W/S or up/down to move, A/D or left/right to turn to the other tab,
 // E or Enter to buy, Esc or Q to close
+// lives on the Ledger prefab (it is its own canvas), just drop that in the scene
+[AddComponentMenu("Shop/Ledger/Ledger UI")]
 public class LedgerUI : MonoBehaviour
 {
+    [Header("Parts (set up by the Tools > Shop builders)")]
     [Header("Book")]
     [Tooltip("the whole open book, hidden while the ledger is shut")]
     [SerializeField] private GameObject book;
+    [Tooltip("Child text that shows the player's money")]
     [SerializeField] private TMP_Text moneyText;
+    [Tooltip("Button that closes the book")]
     [SerializeField] private Button closeButton;
 
     [Header("Tabs (optional, without them the book only shows shelves)")]
+    [Tooltip("Tab button that shows the shelves page")]
     [SerializeField] private Button shelvesTab;
+    [Tooltip("Tab button that shows the shop improvements page")]
     [SerializeField] private Button shopTab;
+    [Tooltip("Text on the shelves tab, inked in Bad Color while open")]
     [SerializeField] private TMP_Text shelvesTabLabel;
+    [Tooltip("Text on the shop tab, inked in Bad Color while open")]
     [SerializeField] private TMP_Text shopTabLabel;
     [Tooltip("the line under the open tab")]
     [SerializeField] private GameObject shelvesTabMark;
+    [Tooltip("the line under the shop tab, shown while it is open")]
     [SerializeField] private GameObject shopTabMark;
     [Tooltip("column heading over the names, says SHELF or IMPROVEMENT")]
     [SerializeField] private TMP_Text columnName;
@@ -40,42 +50,61 @@ public class LedgerUI : MonoBehaviour
     [Header("Reputation (optional)")]
     [Tooltip("five Filled images, one per star")]
     [SerializeField] private Image[] reputationStars;
+    [Tooltip("Child text that shows the shop's reputation title and how clean it is")]
     [SerializeField] private TMP_Text reputationText;
 
     [Header("Left page")]
     [Tooltip("optional: when the list is longer than the page it scrolls, and follows the selected line")]
     [SerializeField] private ScrollRect entryScroll;
+    [Tooltip("Parent the entry rows are copied into")]
     [SerializeField] private RectTransform entryList;
     [Tooltip("a hidden row, copied once for every entry")]
     [SerializeField] private LedgerEntryView entryTemplate;
+    [Tooltip("Text shown when the list has nothing in it")]
     [SerializeField] private TMP_Text emptyText;
 
     [Header("Right page")]
+    [Tooltip("Child text that shows the name of the selected entry")]
     [SerializeField] private TMP_Text detailTitle;
+    [Tooltip("Picture of how the selected entry looks now")]
     [SerializeField] private Image nowPreview;
+    [Tooltip("Name of the current level")]
     [SerializeField] private TMP_Text nowName;
     [Tooltip("the arrow, the next picture and its name. Hidden once a shelf is maxed out")]
     [SerializeField] private GameObject nextGroup;
+    [Tooltip("Picture of how it looks after the next level")]
     [SerializeField] private Image nextPreview;
+    [Tooltip("Name of the next level")]
     [SerializeField] private TMP_Text nextName;
+    [Tooltip("Child text that lists the perks, one dash per line")]
     [SerializeField] private TMP_Text featuresText;
+    [Tooltip("Child text that shows the price")]
     [SerializeField] private TMP_Text priceText;
+    [Tooltip("Button that buys / upgrades / orders the selected entry. Greyed out when you cannot afford it")]
     [SerializeField] private Button buyButton;
+    [Tooltip("Text on the buy button (Buy, Upgrade, Order, Maxed...)")]
     [SerializeField] private TMP_Text buyLabel;
+    [Tooltip("Status line, says things like Not enough money or Shelf bought")]
     [SerializeField] private TMP_Text statusText;
     [Tooltip("shown in the NOW photo of a spot that has no shelf yet (the chalk outline)")]
     [SerializeField] private Sprite emptySpotPicture;
 
     [Header("Sound (all optional)")]
+    [Tooltip("Played when the book opens")]
     [SerializeField] private AudioClip openSound;
+    [Tooltip("Page turn, played when you change tab or move to another line")]
     [SerializeField] private AudioClip pageSound;
+    [Tooltip("Played when something gets bought")]
     [SerializeField] private AudioClip buySound;
+    [Tooltip("Played when the book closes")]
     [SerializeField] private AudioClip closeSound;
     [Tooltip("hammering when an improvement for the shop gets ordered")]
     [SerializeField] private AudioClip orderSound;
 
     [Header("Colours")]
+    [Tooltip("Ink for good news in the status line (bought, ordered)")]
     [SerializeField] private Color okColor = new Color(0.22f, 0.42f, 0.2f);
+    [Tooltip("Ink for Not enough money, also used for the label of the open tab")]
     [SerializeField] private Color badColor = new Color(0.62f, 0.14f, 0.1f);
 
     public bool IsOpen { get; private set; }
@@ -109,7 +138,8 @@ public class LedgerUI : MonoBehaviour
         public bool SameThingAs(Entry other)
         {
             if (other == null) return false;
-            if (spot != null) return spot == other.spot;
+            // a spot that was just bought comes back as its shelf
+            if (spot != null) return spot == other.spot || (spot.Shelf != null && spot.Shelf == other.shelf);
             if (upgrade != null) return upgrade == other.upgrade;
             return shelf != null && shelf == other.shelf;
         }
@@ -121,6 +151,9 @@ public class LedgerUI : MonoBehaviour
     private int selected;
     private int openedFrame = -1;
     private Tab tab = Tab.Shelves;
+    private CameraGlide glide;
+    private Camera playerCamera;
+    private CanvasGroup fade;
 
     private Entry Current => selected >= 0 && selected < entries.Count ? entries[selected] : null;
 
@@ -144,7 +177,8 @@ public class LedgerUI : MonoBehaviour
         if (IsOpen) Close();
     }
 
-    public void Open()
+    // view: where the eyes glide to before the pages come up (the book gives a spot above itself). Null opens at once
+    public void Open(Transform view = null)
     {
         if (IsOpen) return;
 
@@ -153,13 +187,37 @@ public class LedgerUI : MonoBehaviour
         selected = 0;
 
         playerLock.Lock(true, true);
-        if (book != null) book.SetActive(true);
         sound.Play(openSound);
 
         ShopLedger.OnChanged += Rebuild;
         ShopUpgrades.OnChanged += HandleUpgrade;
         if (ShopReputation.instance != null) ShopReputation.instance.OnChanged += ShowReputation;
         if (ShopManager.instance != null) ShopManager.instance.OnMoneyChanged += HandleMoney;
+
+        playerCamera = StationView.FindPlayerCamera();
+        if (view != null && playerCamera != null)
+        {
+            glide = CameraGlide.Fly(playerCamera, view, playerCamera.fieldOfView, ShowPages, true);
+            playerCamera.enabled = false;
+        }
+        else
+        {
+            ShowPages();
+        }
+    }
+
+    // the pages come up once the eyes are over the book, with a short fade
+    private void ShowPages()
+    {
+        if (!IsOpen) return;
+
+        if (book != null)
+        {
+            book.SetActive(true);
+            fade = book.GetComponent<CanvasGroup>();
+            if (fade == null) fade = book.AddComponent<CanvasGroup>();
+            fade.alpha = 0f;
+        }
 
         ShowStatus("", okColor);
         ShowTabs();
@@ -179,12 +237,28 @@ public class LedgerUI : MonoBehaviour
 
         if (book != null) book.SetActive(false);
         sound.Play(closeSound, 0.8f);
+
+        // glide back up to the player's eyes first, the player gets the controls when it lands
+        if (glide != null && playerCamera != null) glide.FlyTo(playerCamera.transform, playerCamera.fieldOfView, GiveBack);
+        else GiveBack();
+    }
+
+    private void GiveBack()
+    {
+        if (glide != null) Destroy(glide.gameObject);
+        glide = null;
+        if (playerCamera != null) playerCamera.enabled = true;
+        playerCamera = null;
         playerLock.Release();
     }
 
     private void Update()
     {
         if (!IsOpen) return;
+
+        // still gliding over to the book, nothing to press yet
+        if (book != null && !book.activeSelf) return;
+        if (fade != null && fade.alpha < 1f) fade.alpha = Mathf.MoveTowards(fade.alpha, 1f, Time.unscaledDeltaTime / 0.2f);
 
         // the E that opened the book still counts as pressed this frame, do not let it buy anything
         if (Time.frameCount == openedFrame) return;

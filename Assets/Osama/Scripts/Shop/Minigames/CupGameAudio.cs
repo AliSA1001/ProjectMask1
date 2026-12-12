@@ -3,22 +3,31 @@ using UnityEngine;
 // the noises of the cup game: a cup going up, the cups sliding around, the pointer moving,
 // the pick and the win / lose sting. Every clip is optional, an empty one just stays quiet.
 // Sits on the table next to CupGameTable and only listens, it never touches the game itself
+[AddComponentMenu("Shop/Minigames/Cup Game Audio")]
 public class CupGameAudio : MonoBehaviour
 {
-    [Tooltip("Found automatically if empty")]
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("The cup table to listen to. Found automatically if empty")]
     [SerializeField] private CupGameTable table;
-    [Tooltip("Found automatically, one gets added if the object has none")]
+    [Tooltip("The speaker the sounds come out of. Found automatically, one gets added if the object has none")]
     [SerializeField] private AudioSource source;
 
     [Header("Clips")]
+    [Tooltip("Cups going up: at the start of the round and at the reveal")]
     [SerializeField] private AudioClip lift;
+    [Tooltip("Two cups swapping places, once per swap while shuffling")]
     [SerializeField] private AudioClip swap;
+    [Tooltip("The pointer moving to another cup")]
     [SerializeField] private AudioClip move;
+    [Tooltip("The player picking a cup")]
     [SerializeField] private AudioClip pick;
+    [Tooltip("The player guessed right")]
     [SerializeField] private AudioClip win;
+    [Tooltip("The player guessed wrong or ran out of time")]
     [SerializeField] private AudioClip lose;
 
     [Header("Mix")]
+    [Tooltip("Volume of every clip, 0..1")]
     [SerializeField, Range(0f, 1f)] private float volume = 0.8f;
     [Tooltip("A bit of random pitch so a fast shuffle does not sound like a machine")]
     [SerializeField, Range(0f, 0.5f)] private float pitchJitter = 0.12f;

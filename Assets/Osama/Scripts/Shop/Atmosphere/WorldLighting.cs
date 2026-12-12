@@ -8,11 +8,17 @@ using UnityEngine.Rendering.Universal;
 // light through the windows do the work. One in the scene, the scene builder wires it.
 //
 // other scripts read WorldLighting.instance.LightDirection / LightColor / Daylight, and WorldLighting.Darkness
+[AddComponentMenu("Shop/Atmosphere/World Lighting")]
+[DisallowMultipleComponent]
 public class WorldLighting : MonoBehaviour
 {
     public static WorldLighting instance { get; private set; }
 
+    [Header("Setup")]
+    [Tooltip("World lighting asset: sun / moon colours, ambient, fog, sky and post fx over the day. Uses built-in defaults if empty")]
     [SerializeField] private WorldLightingSO settings;
+
+    [Header("Parts (set up by the Tools > Shop builders)")]
     [Tooltip("the one directional light: the sun by day, the moon by night")]
     [SerializeField] private Light sky;
     [Tooltip("procedural skybox material (a copy is used at runtime, the asset is never changed)")]
@@ -23,10 +29,13 @@ public class WorldLighting : MonoBehaviour
     [Header("Stars")]
     [Tooltip("soft dot, additive (Particles/Unlit). Empty = no stars")]
     [SerializeField] private Material starMaterial;
-    [SerializeField] private int starCount = 1600;
-    [SerializeField] private float starDistance = 70f;
+    [Tooltip("How many stars are in the night sky. Only read when the game starts")]
+    [SerializeField, Min(0)] private int starCount = 1600;
+    [Tooltip("How far away the star dome is, in metres. Keep it inside the camera's far clip plane")]
+    [SerializeField, Min(0f)] private float starDistance = 70f;
 
     [Header("Windows that glow at night (seen from outside)")]
+    [Tooltip("Window glass renderers that glow warm at night when seen from outside (colour from the settings)")]
     [SerializeField] private Renderer[] windows;
 
     // where the light travels (sun -> ground), its colour and how strong it is right now, 0..1 of a bright noon

@@ -267,7 +267,105 @@ public static class MinigameBuilder
         if (NoClips(s.dripSounds)) s.dripSounds = ClipSet("drips");
         if (s.toolSwitch == null) s.toolSwitch = Clip("tool_switch");
         if (s.turnLoop == null) s.turnLoop = Clip("turntable");
+        RealCleaning(s);
+        GrimeShine(s.dirtMaterial);
         EditorUtility.SetDirty(s);
+    }
+
+    // round 2 of the cleaning numbers: the tools work by the distance rubbed, not by the second, and each does its
+    // own job (the brush churns soaked crust into mud, the rag lifts mud and dust, the spray softens crust).
+    // Written once into an asset that had the old numbers; after that the asset is yours to tune
+    private const int CleaningTuning = 7;
+
+    private static void RealCleaning(CleaningSettingsSO s)
+    {
+        if (s.tuning >= CleaningTuning || s.tools == null) return;
+        foreach (CleaningSettingsSO.Tool t in s.tools)
+        {
+            if (t == null) continue;
+            if (t.sprays)
+            {
+                t.tip = "Water. Soaks into dried crust in about a second and softens it. Dirty water runs down, so work from the top";
+                continue;
+            }
+            if (t.displayName == "Rag")
+            {
+                t.size = 0.05f;
+                t.strength = 1.3f;
+                t.hardness = 0.5f;
+                t.onCrust = 0.15f;
+                t.pickUp = 2.2f;
+                t.churn = 0f;
+                t.streak = 0.009f;
+                t.streakContrast = 0.25f;
+                t.tip = "Soft and wide. Wipes off dust, film and the mud the brush leaves. Hardly moves dried crust";
+            }
+            else
+            {
+                t.size = 0.025f;
+                t.strength = 1.8f;
+                t.hardness = 0.7f;
+                t.onCrust = 1f;
+                t.pickUp = 0.3f;
+                t.churn = 0.75f;
+                t.streak = 0.004f;
+                t.streakContrast = 0.35f;
+                t.tip = "Stiff bristles for crusted dirt. Dry, it only knocks off crumbs. Soaked, it churns the crust into mud in a few strokes";
+            }
+        }
+        s.idlePasses = 0.3f;
+        s.fastestRub = 0.9f;
+        s.dryScrub = 0.08f;
+        s.wetScrub = 1.8f;
+        s.filmDryScrub = 0.6f;
+        s.filmWetScrub = 1.4f;
+        s.soakSeconds = 1f;
+        s.drySeconds = 12f;
+        s.mudFlow = 6f;
+        s.mudSets = 0.35f;
+        s.dirtResolution = 512;
+        // the real way takes a little longer than wiping did: spray, let it soak, brush, wipe, turn
+        if (s.grades != null)
+            foreach (CleaningSettingsSO.Grade g in s.grades)
+            {
+                if (g == null || g.condition == null) continue;
+                if (g.condition.grade == 0) g.seconds = 48f;
+                else if (g.condition.grade == 1) g.seconds = 36f;
+            }
+        s.tuning = CleaningTuning;
+    }
+
+    // the grime material reads its shine from a map the bench writes at run time (wet = glossy, dry = matte).
+    // The map is switched on in the asset itself, so a game build keeps that shader variant
+    private static void GrimeShine(Material m)
+    {
+        if (m == null || !m.HasProperty("_MetallicGlossMap")) return;
+        if (m.GetTexture("_MetallicGlossMap") == null)
+        {
+            string path = UiDir + "/grime_gloss.png";
+            if (!File.Exists(path))
+            {
+                // matte, not metal: black with a low alpha (the alpha is the smoothness)
+                var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+                var px = new Color32[16];
+                for (int i = 0; i < px.Length; i++) px[i] = new Color32(0, 0, 0, 20);
+                tex.SetPixels32(px);
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter imp)
+                {
+                    imp.sRGBTexture = false;
+                    imp.mipmapEnabled = false;
+                    imp.alphaSource = TextureImporterAlphaSource.FromInput;
+                    imp.SaveAndReimport();
+                }
+            }
+            m.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+        }
+        m.EnableKeyword("_METALLICSPECGLOSSMAP");
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 1f);
+        EditorUtility.SetDirty(m);
     }
 
     private static Material FoamMaterial()
@@ -727,6 +825,10 @@ public static class MinigameBuilder
         TextMeshProUGUI tip = ShopContentBuilder.Text("ToolTip", root, "", 20f, Cream, TextAlignmentOptions.TopLeft, null);
         ShopContentBuilder.PlacePx(tip.rectTransform, 0f, 0.5f, new Vector2(24f, -408f), new Vector2(330f, 110f));
         tip.rectTransform.pivot = new Vector2(0f, 1f);
+        tip.textWrappingMode = TextWrappingModes.Normal;
+        tip.enableAutoSizing = true;
+        tip.fontSizeMin = 14f;
+        tip.fontSizeMax = 20f;
 
         // the patch the tool works on, a thin ring at the mouse
         Image ring = ShopContentBuilder.Ui("Footprint", root).AddComponent<Image>();
@@ -771,7 +873,7 @@ public static class MinigameBuilder
         TextMeshProUGUI head = ShopContentBuilder.Text("Head", card.transform, "THE CLEANING BENCH", 40f, RedInk, TextAlignmentOptions.Center, header);
         ShopContentBuilder.PlacePx(head.rectTransform, 0.5f, 1f, new Vector2(0f, -40f), new Vector2(900f, 64f));
         TextMeshProUGUI how = ShopContentBuilder.Text("How", card.transform,
-            "Spray the dirt, then scrub it off. Turn the item with A / D to reach every side.\nEvery 10% you get off adds 10% to its price: spotless sells for double.",
+            "Rub back and forth: a tool only cleans while it moves. Turn the item with A / D.\nEvery 10% you get off adds 10% to its price: spotless sells for double.",
             24f, Ink, TextAlignmentOptions.Center, null);
         ShopContentBuilder.PlacePx(how.rectTransform, 0.5f, 1f, new Vector2(0f, -112f), new Vector2(940f, 90f));
 

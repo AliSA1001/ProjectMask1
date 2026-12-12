@@ -6,17 +6,28 @@ using UnityEngine.UI;
 //   found nothing they want      -> a thought bubble with what they came for (or a question mark)
 // Faces the camera, only shows within a few metres. Builds its own little world-space canvas
 [RequireComponent(typeof(Customer))]
+[AddComponentMenu("Shop/Customers/Customer Badge")]
 public class CustomerBadge : MonoBehaviour
 {
+    [Header("Sprites (set up by the Tools > Shop builders)")]
+    [Tooltip("Medallion behind the coins, shown while the customer waits to pay. No badge at all if this and Bubble are both empty")]
     [SerializeField] private Sprite disc;
+    [Tooltip("Coins drawn on the pay medallion")]
     [SerializeField] private Sprite coins;
+    [Tooltip("Ring around the medallion that empties as the customer's patience runs out")]
     [SerializeField] private Sprite ring;
+    [Tooltip("Thought bubble shown when the customer found nothing they want")]
     [SerializeField] private Sprite bubble;
+    [Tooltip("Shown in the bubble when the customer has no shopping list (or the product has no icon)")]
     [SerializeField] private Sprite question;
-    [Tooltip("height over the customer's feet, used when the model has no HeadTop point")]
+
+    [Header("Tuning")]
+    [Tooltip("height over the customer's feet in metres, used when the model has no HeadTop point")]
     [SerializeField] private float height = 2.1f;
-    [SerializeField] private float size = 0.24f;
-    [SerializeField] private float showWithin = 11f;
+    [Tooltip("Width of the badge in the world, in metres")]
+    [SerializeField, Min(0f)] private float size = 0.24f;
+    [Tooltip("The badge only shows when the camera is closer than this, in metres")]
+    [SerializeField, Min(0f)] private float showWithin = 11f;
 
     private Customer customer;
     private Transform headTop;

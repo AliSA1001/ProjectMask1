@@ -10,10 +10,15 @@ using UnityEngine;
 //   DayManager.instance.AdvanceMinutes(30)   -> an action that costs time
 //   DayManager.instance.SkipToNight() / SkipToNextDay()
 //   OnDayChanged / OnPhaseChanged / OnMinuteChanged
+// put one in the scene, it runs the clock
+[AddComponentMenu("Shop/Day/Day Manager")]
+[DisallowMultipleComponent]
 public class DayManager : MonoBehaviour
 {
     public static DayManager instance { get; private set; }
 
+    [Header("Setup")]
+    [Tooltip("Day settings asset: clock speed, start day / hour, when each phase starts and the sky colours. Uses built-in defaults if empty.")]
     [SerializeField] private DaySettingsSO settings;
     [Tooltip("Untick to freeze the clock (menus, cutscenes, dialogue)")]
     [SerializeField] private bool runClock = true;

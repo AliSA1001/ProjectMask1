@@ -2,6 +2,7 @@ using UnityEngine;
 
 // a candle, an oil lamp, a stove: a light that breathes a little, a glowing flame and an optional quiet hiss.
 // Indoor ones burn all the time, outdoor ones (porch, the sign's lanterns) only once it gets dark
+[AddComponentMenu("Shop/Atmosphere/Lamp Fixture")]
 public class LampFixture : MonoBehaviour
 {
     public enum When
@@ -10,19 +11,27 @@ public class LampFixture : MonoBehaviour
         WhenDark
     }
 
+    [Header("Light")]
+    [Tooltip("The light that flickers. Found automatically in the children if empty")]
     [SerializeField] private Light lamp;
     [Tooltip("flame meshes, their emission follows the flicker")]
     [SerializeField] private Renderer[] flames;
+    [Tooltip("Glow colour of the flame meshes (HDR, brighter = stronger glow)")]
     [ColorUsage(false, true)] [SerializeField] private Color flameColor = new Color(5f, 2.6f, 0.9f);
+    [Tooltip("Always = burns all the time (indoor). When Dark = lights up only once it gets dark (porch, sign lanterns)")]
     [SerializeField] private When when = When.Always;
     [Tooltip("how much the light wavers, 0 = steady")]
     [Range(0f, 0.5f)] [SerializeField] private float flicker = 0.1f;
-    [SerializeField] private float flickerSpeed = 6f;
+    [Tooltip("How fast the light wavers. Higher = quicker, more nervous flame")]
+    [SerializeField, Min(0f)] private float flickerSpeed = 6f;
 
     [Header("Sound (optional)")]
+    [Tooltip("Quiet hiss or crackle looping near the lamp. Optional")]
     [SerializeField] private AudioClip loop;
+    [Tooltip("Volume of the loop, 0..1")]
     [Range(0f, 1f)] [SerializeField] private float loopVolume = 0.25f;
-    [SerializeField] private float loopRange = 4f;
+    [Tooltip("Distance in metres where the loop fades out to nothing. Only read when the game starts")]
+    [SerializeField, Min(0f)] private float loopRange = 4f;
 
     private float baseIntensity;
     private float seed;

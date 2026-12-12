@@ -9,7 +9,8 @@
 3. الرف (`Shelf` و `ShelfSlot`). كل رف فيه خانات. تطالع خانة فاضية وتضغط E يطلع المنتج عليها وتحته بطاقة السعر. ولو طالعت خانة فيها منتج تقدر ترجعه ليدك بنفس الزر.
 4. الزبون (`Customer`). يظهر برا، يدخل المحل، يدور خانة فيها شي يبغاه، يوقف قدامها لحظة، ياخذه، ولما يكمل الأغراض اللي يبغاها يروح يوقف في طابور الكاشير. لو ما لقى شي ينتظر شوي ويجرب مرة ثانية، وبعدها يطلع.
 5. الكاشير (`CheckoutCounter`). طابور مرتب، الأول فيه ينتظرك. تطالعه أو تطالع الكاشير وتضغط E، تدخل الفلوس ويطلع، واللي وراه يتقدم خطوة.
-6. الليل. لما يجي الليل (من `DayManager`) المحل يقفل، ما يدخل زباين جدد، واللي جوا يكملون ويطلعون. الصبح يفتح من جديد.
+6. الفتح والقفل (`ShopSign`). في باب المحل لوحة OPEN / CLOSED. الصبح المحل مقفول لين تطالع اللوحة وتضغط E، عشان ترتب رفوفك أول. تقدر تقفله أي وقت وتفتحه ثاني بنفس اللوحة. المقفول يعني ما يدخل زباين جدد، واللي جوا يكملون ويطلعون.
+7. الليل. لما يجي الليل (من `DayManager`) المحل يقفل لحاله واللوحة تنقلب CLOSED، وما تقدر تفتحه لين الصبح.
 
 ## من وين تجي الأرقام
 
@@ -36,7 +37,9 @@
 
 ## لو تبغى تركبه في سين جديد
 
-1. اللاعب: نفس Player حق علي، وحط عليه `PlayerInteraction` و `PlayerCarry`. في `PlayerInput` وجّه حدث Interact إلى `PlayerInteraction.OnInteract` بدل `Movement.OnInteract` (حق علي يشتغل كل فريم وانت ضاغط، حقنا يشتغل ضغطة وحدة).
+الأسهل تنسخ الجاهز من سين ShopTest، والطريقة في `START_HERE_AR.md`. وهذي الخطوات لو تبي تسويها بيدك من الصفر:
+
+1. اللاعب: نفس Player حق علي، وحط عليه `PlayerInteraction` و `PlayerCarry`. في `PlayerInput` وجّه حدث Interact إلى `PlayerInteraction.OnInteract` بدل حق علي (`Movement.OnInteract` في لاعبه القديم، `InteractWithOther.OnInteract` في الجديد). لو خليت الاثنين كل شي ينضغط مرتين.
 2. كائن فيه `ShopManager` ومعه ملف `ShopSettings`.
 3. كاشير من Prefab `CheckoutCounter`، نقاط الطابور جاهزة فيه.
 4. رفوف من Prefab `Shelf` بأي عدد ومكان، تسجل نفسها لحالها.
@@ -48,8 +51,8 @@
 
 ## وين تعدل
 
-- منتج جديد: Create > Shop > Product، وحط الموديل في `displayPrefab`.
-- زبون جديد أو شخصية قصة: Create > Shop > Customer Type، شخصيته في `visualPrefab` والأغراض اللي يبغاها في `wantedProducts`.
+- منتج جديد: Create > Shop > Items > Product، وحط الموديل في `displayPrefab`.
+- زبون جديد أو شخصية قصة: Create > Shop > Customers > Customer Type، شخصيته في `visualPrefab` والأغراض اللي يبغاها في `wantedProducts`.
 - طريقة اختيار الزبون للرف: `ShopManager.FindSlotFor`.
 - حركة بغير NavMesh: اكتب كلاس يطبق `ICustomerMover` وحطه بدل `NavMeshCustomerMover`.
 - الإنفنتوري: `PlayerCarry` هو المكان الوحيد اللي يتغير.

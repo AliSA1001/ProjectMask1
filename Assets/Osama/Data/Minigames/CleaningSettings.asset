@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CleaningSettingsSO
   grades:
   - condition: {fileID: 11400000, guid: 8f7c31b05b8152d488dd6305d11ded64, type: 2}
-    seconds: 40
+    seconds: 48
     coverage: 0.95
     thickness: 2.2
     dirtColor: {r: 0.3, g: 0.23, b: 0.15, a: 1}
   - condition: {fileID: 11400000, guid: d3dfb8c7b68cb2f429f0e7e3beee2020, type: 2}
-    seconds: 30
+    seconds: 36
     coverage: 0.8
     thickness: 1.3
     dirtColor: {r: 0.38, g: 0.31, b: 0.22, a: 1}
@@ -33,22 +33,32 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: ce28c450204ee3c45834bd3a629c1f88, type: 3}
     radius: 0.04
     size: 0.025
-    strength: 9.5
-    hardness: 0.6
+    strength: 1.8
+    hardness: 0.7
     sprays: 0
     onCrust: 1
-    tip: Small and stiff. The one for crusted patches the rag cannot shift
+    pickUp: 0.3
+    churn: 0.75
+    streak: 0.004
+    streakContrast: 0.35
+    tip: Stiff bristles for crusted dirt. Dry, it only knocks off crumbs. Soaked,
+      it churns the crust into mud in a few strokes
     loop: {fileID: 8300000, guid: a519bebc501ab07488d6f094e806c2e0, type: 3}
     loopVolume: 0.45
   - displayName: Rag
     icon: {fileID: 21300000, guid: dee239d668b67aa4f8859c809da57c60, type: 3}
     radius: 0.085
     size: 0.05
-    strength: 4.2
-    hardness: 0.15
+    strength: 1.3
+    hardness: 0.5
     sprays: 0
-    onCrust: 0.3
-    tip: Wide and soft. Wipes the thin film off fast, barely touches crusted patches
+    onCrust: 0.15
+    pickUp: 2.2
+    churn: 0
+    streak: 0.009
+    streakContrast: 0.25
+    tip: Soft and wide. Wipes off dust, film and the mud the brush leaves. Hardly
+      moves dried crust
     loop: {fileID: 8300000, guid: a1d9950e383df0e469214b0782244280, type: 3}
     loopVolume: 0.45
   - displayName: Spray
@@ -59,13 +69,24 @@ MonoBehaviour:
     hardness: 0.3
     sprays: 1
     onCrust: 1
-    tip: 'Wets the grime. Wet grime comes off about four times faster: spray first,
-      then scrub'
+    pickUp: 0.3
+    churn: 0
+    streak: 0
+    streakContrast: 0.4
+    tip: Water. Soaks into dried crust in about a second and softens it. Dirty water
+      runs down, so work from the top
     loop: {fileID: 0}
     loopVolume: 0.45
-  dryScrub: 0.18
+  idlePasses: 0.3
+  fastestRub: 0.9
+  dryScrub: 0.08
   wetScrub: 1.8
+  filmDryScrub: 0.6
+  filmWetScrub: 1.4
+  soakSeconds: 1
   drySeconds: 12
+  mudFlow: 6
+  mudSets: 0.35
   sprayRadius: 0.08
   sprayRate: 6
   spraySounds:
@@ -78,9 +99,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: c6d58371798104e49ad246fc89e81f55, type: 3}
   mistMaterial: {fileID: 0}
   cleanEnough: 0.85
-  dirtResolution: 256
+  dirtResolution: 512
   dirtOffset: 0.0012
   turnSpeed: 120
+  tuning: 7
   dirtMaterial: {fileID: 2100000, guid: 90ab4d446f83ad74c95c55ebd261ff88, type: 2}
   foamMaterial: {fileID: 2100000, guid: cae5f79f5b20b7b4d8122140947e49e8, type: 2}
   scrubLoop: {fileID: 8300000, guid: 24d72933faac3a248bcc71ce8729109b, type: 3}

@@ -1074,7 +1074,8 @@ internal static class ShopWorldBuilder
         // the desk with the ledger, facing the doorway
         GameObject desk = Place(StoreDir, "LedgerDesk", store, new Vector3(0f, 0f, 9.45f), 0f);
         if (desk != null) Collide(desk);
-        GameObject chair = Place(StoreDir, "Chair", store, new Vector3(0.15f, 0f, 8.8f), 160f);
+        // pushed aside to the right end of the desk, so the front stays free to walk up to the ledger
+        GameObject chair = Place(StoreDir, "Chair", store, new Vector3(1.05f, 0f, 8.95f), 115f);
         if (chair != null) Collide(chair);
         GameObject deskTop = new GameObject("DeskTop");
         deskTop.transform.SetParent(store, false);

@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // haggling at the till. The customer opens low, you name your price. Under their hidden limit they pay it,
 // over it they refuse, offer a bit more and lose patience. Their mask is the only tell of how close
 // you are to the limit, and how close they are to walking out. Out of patience = no sale, goods back on the shelf
+[AddComponentMenu("Shop/Minigames/Haggle Game")]
 public class HaggleGame : MinigameScreen
 {
     public static HaggleGame instance { get; private set; }
@@ -21,25 +22,40 @@ public class HaggleGame : MinigameScreen
     // how each haggle ended, the reputation listens to this
     public static event System.Action<Outcome> Finished;
 
+    [Header("Setup")]
+    [Tooltip("The haggle settings asset: the mask for each mood, the lines, opening offers, patience and sounds. No haggling happens if empty")]
     [SerializeField] private HaggleSettingsSO settings;
 
     [Header("Customer")]
+    [Tooltip("Image that shows the customer's mask. Swapped for each mood and shakes when they get annoyed")]
     [SerializeField] private Image portrait;
+    [Tooltip("Text for the customer's name")]
     [SerializeField] private TMP_Text nameText;
+    [Tooltip("Text for what the customer says")]
     [SerializeField] private TMP_Text speechText;
 
     [Header("Deal")]
+    [Tooltip("Text that lists the items in the basket with their rarity, condition and price")]
     [SerializeField] private TMP_Text itemsText;
+    [Tooltip("Text for the shelf price of the whole basket")]
     [SerializeField] private TMP_Text listText;
+    [Tooltip("Text for what the customer offers right now")]
     [SerializeField] private TMP_Text offerText;
+    [Tooltip("Text for the price the player is asking")]
     [SerializeField] private TMP_Text askText;
+    [Tooltip("Text for how far the asking price is over or under the shelf price")]
     [SerializeField] private TMP_Text diffText;
 
     [Header("Buttons")]
+    [Tooltip("Lowers the asking price one step, same as A")]
     [SerializeField] private Button minusButton;
+    [Tooltip("Raises the asking price one step, same as D")]
     [SerializeField] private Button plusButton;
+    [Tooltip("Puts the asking price to the customer, same as E")]
     [SerializeField] private Button askButton;
+    [Tooltip("Takes the customer's offer, same as T")]
     [SerializeField] private Button takeButton;
+    [Tooltip("Ends it with no deal, the customer walks out. Same as Esc")]
     [SerializeField] private Button refuseButton;
 
     private readonly PlayerLock playerLock = new PlayerLock();

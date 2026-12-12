@@ -4,11 +4,15 @@ using UnityEngine;
 // a place in the shop where a shelf can stand. Until it gets bought it only shows its marker
 // (a chalk outline on the floor or whatever you give it), then the ledger buys it and the shelf appears.
 // drop as many as you like into the shop room, the ledger finds them all by itself
+[AddComponentMenu("Shop/Ledger/Shelf Spot")]
+[DisallowMultipleComponent]
 public class ShelfSpot : MonoBehaviour
 {
     private static readonly List<ShelfSpot> all = new List<ShelfSpot>();
     public static IReadOnlyList<ShelfSpot> All => all;
 
+    [Header("Setup")]
+    [Tooltip("Which shelf gets built here. Its prefab is spawned on this spot and its buy price is what the ledger asks")]
     [SerializeField] private ShelfTypeSO shelfType;
     [Tooltip("what the ledger calls it, like By the window")]
     [SerializeField] private string label = "Shelf";

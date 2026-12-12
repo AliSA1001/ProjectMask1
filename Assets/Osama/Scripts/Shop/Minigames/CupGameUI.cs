@@ -3,15 +3,22 @@ using UnityEngine;
 
 // what the player sees while he is playing against the dealer: the dealer talking,
 // the controls and how much he won or lost. All fields are optional, leave one empty and it is skipped
+[AddComponentMenu("Shop/Minigames/Cup Game UI")]
 public class CupGameUI : MonoBehaviour
 {
-    [Tooltip("Found automatically if empty")]
+    [Header("Parts (set up by the Tools > Shop builders)")]
+    [Tooltip("The cup table this screen shows. Found automatically if empty")]
     [SerializeField] private CupGameTable table;
-    [Tooltip("Turned on while a round is running, falls back to this object")]
+    [Tooltip("Turned on while a round is running. Empty = nothing extra is toggled, only the texts below")]
     [SerializeField] private GameObject panel;
+    [Tooltip("Text that shows what the dealer says")]
     [SerializeField] private TMP_Text dealerText;
+    [Tooltip("Text that shows the controls and the seconds left, only while the player is picking")]
     [SerializeField] private TMP_Text hintText;
+    [Tooltip("Text that shows how much was won or lost")]
     [SerializeField] private TMP_Text resultText;
+    [Header("Text")]
+    [Tooltip("The controls line shown while picking. The seconds left get added after it. Only the text, it does not change the keys")]
     [SerializeField] private string pickHint = "[A] [D] move     [E] pick";
 
     private void Start()

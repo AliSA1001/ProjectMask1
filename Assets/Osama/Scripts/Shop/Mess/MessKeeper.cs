@@ -3,10 +3,13 @@ using UnityEngine;
 
 // keeps the shop from staying clean forever: every new day dust settles again and cobwebs come back,
 // and customers walking in now and then leave mud or leaves by the door. One in the scene
+[AddComponentMenu("Shop/Mess/Mess Keeper")]
+[DisallowMultipleComponent]
 public class MessKeeper : MonoBehaviour
 {
     public static MessKeeper instance { get; private set; }
 
+    [Tooltip("Mess settings asset: how much dirt comes back each new day and how often customers bring mud in. Nothing gets dirty again if empty")]
     [SerializeField] private MessSettingsSO settings;
 
     private readonly List<MessSpot> picks = new List<MessSpot>();

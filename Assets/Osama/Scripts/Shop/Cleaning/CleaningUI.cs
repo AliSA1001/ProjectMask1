@@ -3,13 +3,17 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // the screen over the cleaning bench: how clean it is, the time, the tools, and the tool as the cursor
+[AddComponentMenu("Shop/Minigames/Cleaning UI")]
 public class CleaningUI : MinigameScreen
 {
     [Header("Cleaning")]
+    [Tooltip("Filled image that shows how close the item is to spotless")]
     [SerializeField] private Image progressFill;
+    [Tooltip("Text that shows the clean percent and what it does to the price, e.g. \"30% CLEAN  X1.3\"")]
     [SerializeField] private TMP_Text progressText;
     [Tooltip("one per tool, in the same order as the settings")]
     [SerializeField] private Image[] toolIcons;
+    [Tooltip("One per tool, same order as Tool Icons: the tool's key number and name")]
     [SerializeField] private TMP_Text[] toolLabels;
     [Tooltip("follows the mouse, shows the tool in hand")]
     [SerializeField] private Image cursor;
@@ -19,9 +23,13 @@ public class CleaningUI : MinigameScreen
     [SerializeField] private Image footprint;
 
     [Header("Help card (first time at the bench, H any time)")]
+    [Tooltip("The whole help card, shown and hidden as one")]
     [SerializeField] private GameObject helpRoot;
+    [Tooltip("One per tool: the tool's picture on the help card. Its parent row is hidden when there is no tool for it")]
     [SerializeField] private Image[] helpIcons;
+    [Tooltip("One per tool, same order as Help Icons: the tool's key number and name")]
     [SerializeField] private TMP_Text[] helpNames;
+    [Tooltip("One per tool, same order as Help Icons: what the tool is for")]
     [SerializeField] private TMP_Text[] helpTexts;
 
     public bool HelpOpen => helpRoot != null && helpRoot.activeSelf;
@@ -104,17 +112,24 @@ public class CleaningUI : MinigameScreen
         }
     }
 
-    // offset: the spray bottle is held back from where it aims, the brush and rag sit right on it
-    public void MoveCursor(Vector2 screen, bool visible, bool scrubbing, Vector2 offset = default)
+    // offset: the spray bottle is held back from where it aims, the brush and rag sit right on it.
+    // lean: degrees the tool tips into the stroke; effort 0..1: how hard it is being worked (it presses down)
+    public void MoveCursor(Vector2 screen, bool visible, bool scrubbing, Vector2 offset = default, float lean = 0f, float effort = 0f)
     {
         if (cursor == null) return;
         cursor.gameObject.SetActive(visible);
-        cursor.rectTransform.position = screen + offset;
         bool held = offset.sqrMagnitude > 1f;
-        // a little wobble while scrubbing so it feels like elbow grease; the bottle just leans in and kicks a little
-        float wobble = scrubbing ? Mathf.Sin(Time.unscaledTime * (held ? 18f : 38f)) * (held ? 2.5f : 6f) : 0f;
-        cursor.rectTransform.localRotation = Quaternion.Euler(0f, 0f, (held ? 12f : -25f) + wobble);
+        // the bottle kicks a little with each spritz; a brush or rag tips into the way it is pushed and squashes
+        // down onto the surface the harder it is worked
+        float wobble = scrubbing && held ? Mathf.Sin(Time.unscaledTime * 18f) * 2.5f : 0f;
+        cursorLean = Mathf.Lerp(cursorLean, held ? 0f : lean, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 14f));
+        float press = scrubbing && !held ? effort : 0f;
+        cursor.rectTransform.position = screen + offset + new Vector2(0f, -4f * press);
+        cursor.rectTransform.localRotation = Quaternion.Euler(0f, 0f, (held ? 12f : -25f) + wobble + cursorLean);
+        cursor.rectTransform.localScale = new Vector3(1f + 0.06f * press, 1f - 0.08f * press, 1f);
     }
+
+    private float cursorLean;
 
     private void Update()
     {
