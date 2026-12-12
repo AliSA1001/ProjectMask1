@@ -1,0 +1,7 @@
+﻿<Solution>
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="KAnimationCore.Editor.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="KAnimationCore.Runtime.csproj" />
+  <Project Path="RecoilAnimation.Runtime.csproj" />
+</Solution>
