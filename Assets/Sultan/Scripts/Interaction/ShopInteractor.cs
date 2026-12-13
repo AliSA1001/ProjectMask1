@@ -64,7 +64,7 @@ public sealed class ShopInteractor : MonoBehaviour, IShopPersistent
 
     public string KeyFor(ShopVerb verb) => verb == ShopVerb.Use ? useKey : keys[verb.ToString()].GetBindingDisplayString();
     public void Unequip() => equipped = null;
-    public IShopCarrier HolderOf(ShopProduct product) => Carrier.TrySelect(product) ? Carrier : hands.TrySelect(product) ? hands : null;
+    public IShopCarrier HolderOf(ShopProduct product) => Carrier.Has(product) ? Carrier : hands.Has(product) ? hands : null;
     public void Capture(ShopSnapshot snapshot) => snapshot.AddUnits(HandsKey, hands.Units);
     public void Restore(ShopSnapshot snapshot) => hands.Restore(snapshot.TakeUnits(HandsKey));
 

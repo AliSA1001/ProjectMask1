@@ -15,6 +15,11 @@ MonoBehaviour:
   productName: Ration Tin
   spokenName: ration tins
   price: 2
+  cleaningBonus: 0
+  rarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
+  hallmark: {fileID: 11400000, guid: c724fc45641660b40a7bc63fcb129b70, type: 2}
+  fakeChance: 0.1
+  sloshes: 1
   displayPrefab: {fileID: 760000000001, guid: 87b725a4b2805752a8e0322e34217f6f, type: 3}
   icon: {fileID: 21300000, guid: f29d365589989464ea2219b05b3260d5, type: 3}
   soundKind: 2

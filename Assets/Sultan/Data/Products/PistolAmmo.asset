@@ -15,6 +15,11 @@ MonoBehaviour:
   productName: Pistol Ammo
   spokenName: pistol ammo
   price: 12
+  cleaningBonus: 0.15
+  rarity: {fileID: 11400000, guid: ffa09e2b1e965ec45bad11724ed07877, type: 2}
+  hallmark: {fileID: 11400000, guid: c724fc45641660b40a7bc63fcb129b70, type: 2}
+  fakeChance: 0.25
+  sloshes: 0
   displayPrefab: {fileID: 760000000001, guid: 3e18428c606f5495a0e3a8000714af4c, type: 3}
   icon: {fileID: 21300000, guid: e55694282912d25469302ceab19137b2, type: 3}
   soundKind: 2

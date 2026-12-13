@@ -19,13 +19,14 @@ public sealed class ShopLoad : IShopCarrier
 
     public void Hold(ShopUnit unit) => stock.TryAdd(unit);
     public ShopUnit TakeNext() => stock.TakeNext();
+    public bool Has(ShopProduct product) => stock.CountOf(product) > 0;
     public bool TrySelect(ShopProduct product) => stock.TrySelect(product);
     public void Restore(IEnumerable<ShopUnit> units) => stock.Replace(units);
 
     public void DescribeLoad(ShopPrompt status)
     {
         status.SetTitle($"{title}   {stock.Count}/{stock.Capacity}")
-            .AddLine(IsEmpty ? "Empty" : $"Next: {Next.Name}   x{stock.CountOf(Next.Product)}");
+            .AddLine(IsEmpty ? "Empty" : $"Next: {ShopText.Label(Next)}   x{stock.CountOf(Next.Product)}");
         if (stock.IsMixed) status.Offer(ShopVerb.Cycle, "Next item", stock.SelectNext);
     }
 }

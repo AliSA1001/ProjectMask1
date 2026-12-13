@@ -18,6 +18,7 @@ public sealed class ShopCarryingCrate : MonoBehaviour, IShopInteractable, IShopC
     private Transform home;
     private ShopInteractor holder;
 
+    public IReadOnlyList<ShopUnit> Units => load.Units;
     public ShopUnit Next => load.Next;
     public bool IsFull => load.IsFull;
 
@@ -28,6 +29,7 @@ public sealed class ShopCarryingCrate : MonoBehaviour, IShopInteractable, IShopC
         home = transform.parent;
     }
 
+    public bool Has(ShopProduct product) => load.Has(product);
     public bool TrySelect(ShopProduct product) => load.TrySelect(product);
     public void Capture(ShopSnapshot snapshot) => snapshot.AddUnits(SaveKey, load.Units);
 
