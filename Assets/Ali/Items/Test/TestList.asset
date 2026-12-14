@@ -12,4 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14517a99f64f217469f853f45fcc8743, type: 3}
   m_Name: TestList
   m_EditorClassIdentifier: Assembly-CSharp::DropItemList
-  items: []
+  items:
+  - {fileID: 11400000, guid: 8937f9fcfd6387741ad188ecc0ee1b7e, type: 2}
+  - {fileID: 11400000, guid: 392338a7a5914e94fab45c06759a6bd9, type: 2}
+  - {fileID: 11400000, guid: 7e58a9bb33e9fed4181356852b14de8a, type: 2}
+  - {fileID: 11400000, guid: 5f14957a13eefcd4e94b0a64fd8801e0, type: 2}
+  - {fileID: 11400000, guid: 526813b1a7edc27479b7215932ac2c09, type: 2}
+  Legendary:
+  - {fileID: 11400000, guid: 526813b1a7edc27479b7215932ac2c09, type: 2}
+  Epic:
+  - {fileID: 11400000, guid: 5f14957a13eefcd4e94b0a64fd8801e0, type: 2}
+  Rare:
+  - {fileID: 11400000, guid: 7e58a9bb33e9fed4181356852b14de8a, type: 2}
+  Uncommon:
+  - {fileID: 11400000, guid: 392338a7a5914e94fab45c06759a6bd9, type: 2}
+  Common:
+  - {fileID: 11400000, guid: 8937f9fcfd6387741ad188ecc0ee1b7e, type: 2}

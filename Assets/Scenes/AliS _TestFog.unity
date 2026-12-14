@@ -979,6 +979,7 @@ GameObject:
   - component: {fileID: 197702775}
   - component: {fileID: 197702774}
   - component: {fileID: 197702773}
+  - component: {fileID: 197702779}
   m_Layer: 0
   m_Name: LootBox (1)
   m_TagString: Untagged
@@ -1106,6 +1107,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &197702779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 197702772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeaee32b5f503394289bff3d4beab186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DropItemManager
+  dropItemList: {fileID: 11400000, guid: ed6231741066bd04f827c511f97b7884, type: 2}
 --- !u!1 &200076107
 GameObject:
   m_ObjectHideFlags: 0
@@ -3811,6 +3825,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: Red Doll
       objectReference: {fileID: 0}
+    - target: {fileID: 6144263778583885203, guid: 11b40e96bd0d335488d9d33f06623c4b, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Root'\n\tTransform 'Root'\n\tFrom animation
+        clip 'Toy_Sit'"
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4998,6 +5019,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 529788350041654055, guid: 26b59c7b4dfee584db4166ba397bca69, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Root'\n\tTransform 'Root'\n\tFrom animation
+        clip 'Toy_Sit'"
+      objectReference: {fileID: 0}
     - target: {fileID: 3663974812183360602, guid: 26b59c7b4dfee584db4166ba397bca69, type: 3}
       propertyPath: m_Name
       value: BlueDoll
@@ -5231,6 +5259,13 @@ PrefabInstance:
     - target: {fileID: 6270690846554116799, guid: c0d0ca0c01ccd6743aed1aa8852ca95c, type: 3}
       propertyPath: m_Name
       value: YellowDoll
+      objectReference: {fileID: 0}
+    - target: {fileID: 6480611284342493960, guid: c0d0ca0c01ccd6743aed1aa8852ca95c, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Root'\n\tTransform 'Root'\n\tFrom animation
+        clip 'Toy_Sit'"
       objectReference: {fileID: 0}
     - target: {fileID: 8599888965246529699, guid: c0d0ca0c01ccd6743aed1aa8852ca95c, type: 3}
       propertyPath: m_LocalPosition.x
