@@ -11565,9 +11565,9 @@ Transform:
   m_GameObject: {fileID: 3790389585003893508}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.1221532, y: -1.650224, z: 0.1291737}
+  m_LocalPosition: {x: 0, y: 0, z: -0.265}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 5806905378702127615}
   - {fileID: 1902407603552415390}
@@ -11576,7 +11576,7 @@ Transform:
   - {fileID: 4377332249430776866}
   - {fileID: 2796988723290170762}
   - {fileID: 1511679485498439018}
-  m_Father: {fileID: 486270488970127781}
+  m_Father: {fileID: 1584746574377481287}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &7124479606014649432
 Animator:
@@ -11619,7 +11619,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3790389585003893508}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 972c69a5e32272d4e80072caee149f84, type: 3}
   m_Name: 
@@ -11629,14 +11629,14 @@ MonoBehaviour:
   swayRotation: 1
   bobOffset: 1
   bobSway: 1
-  step: 0.01
-  maxStepDistance: 0.06
-  rotationStep: 2
-  maxRotationStep: 3
-  speedCurve: 0
-  traveLimit: {x: 0.025, y: 0.025, z: 0.025}
-  bobLimit: {x: 0.01, y: 0.01, z: 0.01}
-  multiplier: {x: 0, y: 0, z: 0}
+  step: 0.008
+  maxStepDistance: 0.045
+  rotationStep: 3.2
+  maxRotationStep: 4.5
+  speedCurve: 1.2
+  traveLimit: {x: 0.018, y: 0.025, z: 0.02}
+  bobLimit: {x: 0.008, y: 0.012, z: 0.005}
+  multiplier: {x: 1.5, y: 1.2, z: 2.5}
   combineInventoryContainer: {fileID: 0}
 --- !u!114 &2671738246951779629
 MonoBehaviour:
@@ -16181,7 +16181,7 @@ Transform:
   - {fileID: 4488115416198342341}
   - {fileID: 578534067179869573}
   - {fileID: 2322319531956919426}
-  - {fileID: 7010189848367150190}
+  - {fileID: 1584746574377481287}
   - {fileID: 4775683739638242007}
   - {fileID: 6028039723024226119}
   - {fileID: 1810322425023980695}
@@ -19203,6 +19203,65 @@ Transform:
   m_Children: []
   m_Father: {fileID: 9096587199115816935}
   m_LocalEulerAnglesHint: {x: 0, y: -49.455, z: 0}
+--- !u!1 &5984071911297513046
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1584746574377481287}
+  - component: {fileID: 5525331717451253106}
+  m_Layer: 6
+  m_Name: SwaySystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1584746574377481287
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5984071911297513046}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.12215321, y: -1.668, z: 0.316}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 7010189848367150190}
+  m_Father: {fileID: 486270488970127781}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5525331717451253106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5984071911297513046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 972c69a5e32272d4e80072caee149f84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunSwayAndBob
+  gunScript: {fileID: 0}
+  sway: 1
+  swayRotation: 1
+  bobOffset: 1
+  bobSway: 1
+  step: 0.01
+  maxStepDistance: 0.06
+  rotationStep: 2
+  maxRotationStep: 3
+  speedCurve: 0
+  traveLimit: {x: 0.025, y: 0.025, z: 0.025}
+  bobLimit: {x: 0.01, y: 0.01, z: 0.01}
+  multiplier: {x: 0, y: 0, z: 0}
+  combineInventoryContainer: {fileID: 0}
 --- !u!1 &5997172902083983043
 GameObject:
   m_ObjectHideFlags: 0
@@ -20275,6 +20334,30 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 6e60cd3d-80ee-405d-a7f0-a4eee1a55f25
     m_ActionName: 'Melee/Attack[/Mouse/leftButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 9e456ecb-89e9-4c1d-aa49-5039af9dcdf4
+    m_ActionName: 'ToyTablePuzzle/Move Right[/Keyboard/d]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 47379e3f-a60e-469a-b91c-034f06edc755
+    m_ActionName: 'ToyTablePuzzle/Move Left[/Keyboard/a]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 6ecd17c9-68ba-4ecb-b0a0-7b9bf5928bb1
+    m_ActionName: 'ToyTablePuzzle/Change Pose[/Keyboard/space]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 56d979e8-faac-4bdb-a599-285846828a14
+    m_ActionName: 'ToyTablePuzzle/Conform[/Mouse/leftButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: aa8cc52a-49b7-41dc-9abe-543b91fa1d5d
+    m_ActionName: 'ToyTablePuzzle/QuitPuzzle[/Keyboard/q]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 66d2a7b2-4b8d-421a-90a8-241b3bfd2438
+    m_ActionName: 'ToyTablePuzzle/SolvePuzzle[/Keyboard/e]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: guns
@@ -20327,7 +20410,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &5561677708964893296
 Transform:
   m_ObjectHideFlags: 0

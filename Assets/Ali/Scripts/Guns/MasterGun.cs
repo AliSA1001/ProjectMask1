@@ -349,9 +349,9 @@ public class MasterGun : MonoBehaviour
 
             }
 
-            gunSwayAndBob.swayRotation = false;
+            gunSwayAndBob.swayRotation = true;
             gunSwayAndBob.bobOffset = false;
-            gunSwayAndBob.bobSway = false;
+            gunSwayAndBob.bobSway = true;
         }
         else
         {
