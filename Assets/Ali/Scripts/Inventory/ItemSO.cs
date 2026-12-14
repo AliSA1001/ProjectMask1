@@ -1,10 +1,18 @@
 using UnityEngine;
-
+public enum ItemType
+{
+    Common,
+    Uncommon,
+    Rare,
+    Epic,
+    Legendary
+}
 [ CreateAssetMenu(fileName = "Item" , menuName = "NewItem")]
 public class ItemSO : ScriptableObject
 {
     public string itemName;
     public Sprite icon;
+    public ItemType type;
     public int maxStacksSize;
     public GameObject itemPrefab;
     public GameObject handItemPrefab;

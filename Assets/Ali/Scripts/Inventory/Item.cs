@@ -1,5 +1,6 @@
 using UnityEngine;
 
+
 public class Item : MonoBehaviour
 {
     public ItemSO item;
@@ -10,4 +11,5 @@ public class Item : MonoBehaviour
 
     // if it us melee based
     public float durability = 100;
+
 }

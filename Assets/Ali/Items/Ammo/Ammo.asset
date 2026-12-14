@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Ammo
   icon: {fileID: 21300000, guid: 79b9e1d91f15c7c428247ce37571b668, type: 2}
+  type: 1
   maxStacksSize: 20
   itemPrefab: {fileID: 2374262576432439241, guid: 9c552fde35f925f4c87f0a95120ab7c3, type: 3}
   handItemPrefab: {fileID: 5889614807592531297, guid: 9662aecc825e77c49b29a7978812eeb6, type: 3}
+  PickSound: {fileID: 0}
   isFpsRealHandObject: 0
   HandNumber: 0
   isAmmo: 1
   ammoGunNumber: 1
+  isMeleeObject: 0
+  canBePickedByEnemy: 0
