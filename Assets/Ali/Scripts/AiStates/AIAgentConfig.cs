@@ -12,4 +12,6 @@ public class AIAgentConfig : ScriptableObject
 
      public float patrolRadius;
 
+    public float attackDistance;
+
 }

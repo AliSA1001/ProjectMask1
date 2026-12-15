@@ -21,8 +21,6 @@ public class AiDeathState : AiState
     {
 
         
-
-
     }
 
     public void Exit(AiAgent agent)

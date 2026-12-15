@@ -34,7 +34,7 @@ public class AiPatrol : AiState
     {
         if (hasReacheDestination( agent))
         {
-            agent.animator.SetBool("Idel" , true);
+            agent.animator.SetBool("Idle" , true);
             Vector3 randomDirection = UnityEngine.Random.insideUnitSphere * patrolRadius;
             randomDirection += startPoint; 
             NavMeshHit hit;
@@ -49,7 +49,7 @@ public class AiPatrol : AiState
        
         DetectPlayer(agent);
 
-        agent.animator.SetBool("Idel", false);
+        agent.animator.SetBool("Idle", false);
 
 
     }

@@ -6,7 +6,8 @@ public enum AiStateId
     Death,
     Idle,
     FindWeapon,
-    Patrol
+    Patrol,
+    Attack_Melee
 
 }
 
