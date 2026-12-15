@@ -58,7 +58,7 @@ public class EnemyHP : MonoBehaviour
         if (audioSource != null)
         {
 
-            audioSource.PlayOneShot(audioSource.clip, 20f);
+            audioSource.PlayOneShot(audioSource.clip, 15f);
         }
         if (currentHealth <= 0)
         {
