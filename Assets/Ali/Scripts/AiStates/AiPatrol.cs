@@ -34,6 +34,7 @@ public class AiPatrol : AiState
     {
         if (hasReacheDestination( agent))
         {
+            agent.animator.SetBool("Idel" , true);
             Vector3 randomDirection = UnityEngine.Random.insideUnitSphere * patrolRadius;
             randomDirection += startPoint; 
             NavMeshHit hit;
@@ -45,9 +46,32 @@ public class AiPatrol : AiState
             
 
         }
+       
+        DetectPlayer(agent);
 
-        agent.animator.SetFloat("Speed", agent.navMeshAgent.velocity.magnitude);
+        agent.animator.SetBool("Idel", false);
 
+
+    }
+
+    private void DetectPlayer(AiAgent agent)
+    {
+        Vector3 playerDirection = agent.playerPos - agent.transform.position;
+        if (playerDirection.magnitude > agent.agentConfig.maxSightDistance)
+        {
+            return;
+        }
+
+        Vector3 agentDirection = agent.transform.forward;
+
+        playerDirection.Normalize();
+
+        float dotProduct = Vector3.Dot(playerDirection, agentDirection);
+
+        if (dotProduct > 0)
+        {
+            agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
+        }
     }
 
     private bool hasReacheDestination(AiAgent agent)

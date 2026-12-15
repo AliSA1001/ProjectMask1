@@ -18,6 +18,11 @@ public class EnemyHP : MonoBehaviour
     public ParticleSystem hitParticle;
     private AudioSource audioSource;
 
+    [Header("Effects")]
+    [SerializeField] private ParticleSystem bloodBurst;
+    [SerializeField] private AudioClip HeadBurst;
+ 
+
     private void Awake()
     {
         currentHealth = maxHealth;
@@ -52,24 +57,33 @@ public class EnemyHP : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float damage , Vector3 direction)
+    public void TakeDamage(float damage , Vector3 direction , Transform HitBoxTransform)
     {
        currentHealth -= damage;
-        if (audioSource != null)
-        {
-
-            audioSource.PlayOneShot(audioSource.clip, 15f);
-        }
+        Debug.Log("DAMAGE DEALT IS " +  damage);    
+       
         if (currentHealth <= 0)
         {
             HandleDeath(direction);
+            if(HitBoxTransform.transform.GetComponent<CritcalHitBox>() != null && HitBoxTransform.transform.GetComponent<CritcalHitBox>().GetIsHead())
+            {
+                bloodBurst.Play();
+                HitBoxTransform.transform.localScale = Vector3.zero;
+                audioSource.PlayOneShot(HeadBurst, 1);
+                return;
+            }
+        }
+        if (audioSource != null)
+        {
+            audioSource.pitch = UnityEngine.Random.Range(0.8f, 1.2f);
+            audioSource.PlayOneShot(audioSource.clip, 1f);
         }
 
         blinkTimer = blinkDuration;
     }
     public float GetHealth()
     {
-        return currentHealth;
+        return (currentHealth / maxHealth) * 100;
         
     }
     private void HandleDeath(Vector3 direction)
