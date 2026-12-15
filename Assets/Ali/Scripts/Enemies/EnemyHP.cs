@@ -16,6 +16,7 @@ public class EnemyHP : MonoBehaviour
     public float blinkDuration;
     private float blinkTimer;
     public ParticleSystem hitParticle;
+    private AudioSource audioSource;
 
     private void Awake()
     {
@@ -34,6 +35,7 @@ public class EnemyHP : MonoBehaviour
             body.gameObject.AddComponent<HitBox>();
 
         }
+        audioSource = GetComponent<AudioSource>();
     }
     private void Update()
     {
@@ -53,7 +55,12 @@ public class EnemyHP : MonoBehaviour
     public void TakeDamage(float damage , Vector3 direction)
     {
        currentHealth -= damage;
-        if(currentHealth <= 0)
+        if (audioSource != null)
+        {
+
+            audioSource.PlayOneShot(audioSource.clip, 20f);
+        }
+        if (currentHealth <= 0)
         {
             HandleDeath(direction);
         }
