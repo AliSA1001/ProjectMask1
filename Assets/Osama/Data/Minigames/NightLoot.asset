@@ -13,19 +13,19 @@ MonoBehaviour:
   m_Name: NightLoot
   m_EditorClassIdentifier: Assembly-CSharp::LootTableSO
   entries:
-  - product: {fileID: 11400000, guid: a2b0bcd26dd6b914ea7c67cbe756c7fb, type: 2}
+  - product: {fileID: 11400000, guid: 2a534337b0f04d768fb983a2b57eb95e, type: 2}
     weight: 3
-  - product: {fileID: 11400000, guid: dade751e62195ea4f8a16130abf15967, type: 2}
+  - product: {fileID: 11400000, guid: 9706233c05444bf082d70df50bccf2a3, type: 2}
     weight: 3
-  - product: {fileID: 11400000, guid: 94c3799ce67f0c24a9379462b4a7da1a, type: 2}
+  - product: {fileID: 11400000, guid: b088a450a0d54b4899228d9390954103, type: 2}
     weight: 2
-  - product: {fileID: 11400000, guid: 11a2a0376a1aff542964c328ddd29290, type: 2}
+  - product: {fileID: 11400000, guid: d9b08969a6fb493b8873e31fdb3083f5, type: 2}
     weight: 1.2
-  - product: {fileID: 11400000, guid: 3f2166c769f2777488b53c7f78436e9d, type: 2}
+  - product: {fileID: 11400000, guid: ffefe3de9de94782bf31aaa9d8da9ce9, type: 2}
     weight: 2
-  - product: {fileID: 11400000, guid: aff32f5e3d81fe547898da18b33d708b, type: 2}
+  - product: {fileID: 11400000, guid: d555a16f26eb4fd19faf7b07f331ca19, type: 2}
     weight: 0.8
-  - product: {fileID: 11400000, guid: 7cb82b0d36ce92d4f8c914fd58a702e9, type: 2}
+  - product: {fileID: 11400000, guid: 0758667e7bfd456fba3cab84ae51109e, type: 2}
     weight: 0.25
   itemCount: {x: 2, y: 4}
   conditions:

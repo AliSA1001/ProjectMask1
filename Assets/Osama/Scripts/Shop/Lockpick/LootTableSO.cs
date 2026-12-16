@@ -11,7 +11,7 @@ public class LootTableSO : ScriptableObject
     public class Entry
     {
         [Tooltip("the product that can come out")]
-        public ProductSO product;
+        public ShopProduct product;
         [Tooltip("how likely it is next to the others. 2 = twice as likely as 1, 0 = never")]
         [Min(0f)] public float weight = 1f;
     }
@@ -33,17 +33,17 @@ public class LootTableSO : ScriptableObject
     [Tooltip("how dirty the loot comes out. Empty = the default condition")]
     public ConditionChance[] conditions;
 
-    public List<ShopItem> Roll()
+    public List<ShopUnit> Roll()
     {
-        var result = new List<ShopItem>();
+        var result = new List<ShopUnit>();
         int count = UnityEngine.Random.Range(itemCount.x, Mathf.Max(itemCount.x, itemCount.y) + 1);
         for (int i = 0; i < count; i++)
         {
-            ProductSO product = Pick(entries, e => e.weight)?.product;
+            ShopProduct product = Pick(entries, e => e.weight)?.product;
             if (product == null) continue;
             ConditionSO condition = Pick(conditions, c => c.weight)?.condition;
-            bool fake = product.CanBeFake && UnityEngine.Random.value < product.fakeChance;
-            result.Add(new ShopItem(product, condition, fake));
+            bool fake = product.CanBeFake && UnityEngine.Random.value < product.FakeChance;
+            result.Add(ShopUnit.Of(product, default, 0, condition != null ? condition : ShopSettingsSO.DefaultCondition, 0, Appraisal.None, fake));
         }
         return result;
     }

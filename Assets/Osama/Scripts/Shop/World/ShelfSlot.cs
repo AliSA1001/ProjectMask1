@@ -27,7 +27,7 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
     [SerializeField] private TMP_Text priceLabel;
 
     public Shelf Shelf { get; private set; }
-    public ShopItem Item => stack.Count > 0 ? stack[0] : ShopItem.None;
+    public ShopUnit Item => stack.Count > 0 ? stack[0] : default;
     public int Count => stack.Count;
     public int Price { get; private set; } // per item, locked in when the first one goes down
     public Customer ReservedBy { get; private set; }
@@ -36,12 +36,12 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
     public bool IsEmpty => stack.Count == 0;
     public bool IsFull => Count >= Capacity;
     public bool IsReserved => ReservedBy != null;
-    public ProductSO Product => Item.product; // older code reads slot.Product, leave it working
+    public ShopProduct Product => Item.Product;
 
     public event Action<ShelfSlot> OnChanged;
 
     // every copy is kept on its own: two jars that look the same can still be one real and one fake
-    private readonly List<ShopItem> stack = new List<ShopItem>();
+    private readonly List<ShopUnit> stack = new List<ShopUnit>();
     private readonly List<GameObject> visuals = new List<GameObject>();
 
     private void Awake()
@@ -52,18 +52,18 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
     }
 
     // empty, or the same item with room left
-    public bool CanAccept(ShopItem item)
+    public bool CanAccept(ShopUnit item)
     {
-        if (!item.IsValid) return false;
+        if (item.IsEmpty) return false;
         if (IsEmpty) return true;
         return !IsFull && Item.StacksWith(item);
     }
 
-    public bool TryPlace(ShopItem item)
+    public bool TryPlace(ShopUnit item)
     {
         if (!CanAccept(item)) return false;
 
-        if (IsEmpty) Price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
+        if (IsEmpty) Price = item.Price;
 
         stack.Add(item);
         RefreshLook();
@@ -72,11 +72,11 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
     }
 
     // takes the front one off the stack and hands it back. Used by the player and by customers
-    public ShopItem Take()
+    public ShopUnit Take()
     {
-        if (IsEmpty) return ShopItem.None;
+        if (IsEmpty) return default;
 
-        ShopItem taken = stack[stack.Count - 1];
+        ShopUnit taken = stack[stack.Count - 1];
         stack.RemoveAt(stack.Count - 1);
         ReservedBy = null;
         if (IsEmpty) Price = 0;
@@ -118,11 +118,11 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
             visuals.RemoveAt(last);
         }
 
-        if (IsEmpty || Item.product.displayPrefab == null) return;
+        if (IsEmpty || Item.Product.DisplayPrefab == null) return;
 
         while (visuals.Count < Count)
         {
-            GameObject copy = Instantiate(Item.product.displayPrefab, anchor);
+            GameObject copy = Instantiate(Item.Product.DisplayPrefab, anchor);
             foreach (Collider c in copy.GetComponentsInChildren<Collider>()) c.enabled = false;
             Item.ApplyLook(copy);
             visuals.Add(copy);
@@ -149,7 +149,7 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
             return;
         }
 
-        RaritySO rarity = ShopManager.instance != null ? ShopManager.instance.Settings.RarityOf(Item.product) : Item.Rarity;
+        RaritySO rarity = Item.Rarity;
 
         if (priceCardRenderer != null && rarity != null && rarity.priceCardMaterial != null)
         {
@@ -191,22 +191,18 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
     }
 
     // "Old Jar  Rare  Dirty  Certified  $12"
-    public static string ItemLine(ShopItem item)
+    public static string ItemLine(ShopUnit item)
     {
-        if (!item.IsValid) return "";
+        if (item.IsEmpty) return "";
 
-        ShopSettingsSO settings = ShopManager.instance != null ? ShopManager.instance.Settings : null;
-        RaritySO rarity = settings != null ? settings.RarityOf(item.product) : item.Rarity;
-        ConditionSO condition = settings != null ? settings.ConditionOf(item) : item.condition;
-        int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
-
-        string line = item.DisplayName;
+        RaritySO rarity = item.Rarity;
+        string line = item.Name;
         if (rarity != null) line += "  " + rarity.Coloured(rarity.DisplayName);
-        if (condition != null) line += "  " + condition.DisplayName;
-        string clean = ShopSettingsSO.CleanLabel(item);
+        if (item.Wear != null) line += "  " + item.Wear.DisplayName;
+        string clean = ShopText.Cleaned(item);
         if (clean.Length > 0) line += "  " + clean;
-        if (item.IsAppraised) line += "  " + item.AppraisalLabel;
-        return line + "  " + ShopManager.FormatMoney(price);
+        if (item.IsAppraised) line += "  " + ShopText.Stamp(item.Appraisal);
+        return line + "  " + ShopManager.FormatMoney(item.Price);
     }
 
     public void Interact()
@@ -217,7 +213,7 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         // holding something that fits here: put it down (on an empty slot or on top of the stack)
         if (carry.HasSelected && CanAccept(carry.Selected))
         {
-            ShopItem placing = carry.Selected;
+            ShopUnit placing = carry.Selected;
             if (TryPlace(placing))
             {
                 carry.TakeSelected();
@@ -229,7 +225,7 @@ public class ShelfSlot : MonoBehaviour, IInteractable, IInteractionPrompt
         // otherwise grab one back, as long as the hands have room
         if (!IsEmpty && !carry.IsFull)
         {
-            ShopItem taken = Take();
+            ShopUnit taken = Take();
             carry.TryAdd(taken);
             ItemAudio.Pickup(taken, anchor.position);
         }

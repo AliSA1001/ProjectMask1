@@ -7,7 +7,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
 {
     [Header("Item")]
     [Tooltip("Which product this is (name, price, model). The model is spawned from it")]
-    [SerializeField] private ProductSO product;
+    [SerializeField] private ShopProduct product;
     [Tooltip("how dirty it is when found. Empty = the default condition from ShopSettings")]
     [SerializeField] private ConditionSO condition;
     [Tooltip("a forgery. Nobody can tell until the appraisal desk")]
@@ -25,21 +25,22 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     [Tooltip("Smallest size of the grab box in metres on each side, so tiny items are still easy to aim at")]
     [SerializeField, Min(0f)] private float minColliderSize = 0.35f; // small stuff is a pain to aim at otherwise
 
-    public ProductSO Product => product;
-    public ShopItem Item => new ShopItem(product, condition, fake, appraisal, cleaned);
+    public ShopProduct Product => product;
+    public ShopUnit Item => !carried.IsEmpty ? carried : ShopUnit.Of(product, default, 0, condition != null ? condition : ShopSettingsSO.DefaultCondition, cleaned, appraisal, fake);
 
+    private ShopUnit carried;
     private bool rolled;
 
     private void Awake()
     {
-        if (rollFake && !rolled && product != null) fake = product.CanBeFake && Random.value < product.fakeChance;
+        if (rollFake && !rolled && product != null) fake = product.CanBeFake && Random.value < product.FakeChance;
         rolled = true;
     }
 
     // drops an item on the floor, used by loot boxes and by customers who storm out
-    public static PickupItem Spawn(ShopItem item, Vector3 position, Quaternion rotation)
+    public static PickupItem Spawn(ShopUnit item, Vector3 position, Quaternion rotation)
     {
-        GameObject go = new GameObject(item.DisplayName);
+        GameObject go = new GameObject(item.Name);
         go.transform.SetPositionAndRotation(position, rotation);
         go.AddComponent<BoxCollider>();
         PickupItem pickup = go.AddComponent<PickupItem>();
@@ -54,13 +55,14 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         else FitCollider();
     }
 
-    public void SetItem(ShopItem item)
+    public void SetItem(ShopUnit item)
     {
-        product = item.product;
-        condition = item.condition;
-        fake = item.fake;
-        appraisal = item.appraisal;
-        cleaned = item.cleaned;
+        carried = item;
+        product = item.Product;
+        condition = item.Wear;
+        fake = item.Fake;
+        appraisal = item.Appraisal;
+        cleaned = item.Cleaned;
         rolled = true;
         BuildVisual();
     }
@@ -75,9 +77,9 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
             visual = null;
         }
 
-        if (product == null || product.displayPrefab == null) return;
+        if (product == null || product.DisplayPrefab == null) return;
 
-        GameObject go = Instantiate(product.displayPrefab, transform);
+        GameObject go = Instantiate(product.DisplayPrefab, transform);
         go.name = "Visual";
         go.transform.localPosition = Vector3.zero;
         go.transform.localRotation = Quaternion.identity;
@@ -113,18 +115,15 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
     {
         if (product == null) return null;
 
-        ShopSettingsSO settings = ShopManager.instance != null ? ShopManager.instance.Settings : null;
-        RaritySO rarity = settings != null ? settings.RarityOf(product) : product.rarity;
-        ConditionSO shown = settings != null ? settings.ConditionOf(Item) : condition;
-        int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(Item) : product.basePrice;
-
-        string info = product.DisplayName;
+        ShopUnit item = Item;
+        RaritySO rarity = item.Rarity;
+        string info = item.Name;
         if (rarity != null) info += "  " + rarity.Coloured(rarity.DisplayName);
-        if (shown != null) info += "  " + shown.DisplayName;
-        string clean = ShopSettingsSO.CleanLabel(Item);
+        if (item.Wear != null) info += "  " + item.Wear.DisplayName;
+        string clean = ShopText.Cleaned(item);
         if (clean.Length > 0) info += "  " + clean;
-        if (appraisal != Appraisal.None) info += "  " + Item.AppraisalLabel;
-        info += "  " + ShopManager.FormatMoney(price);
+        if (item.IsAppraised) info += "  " + ShopText.Stamp(item.Appraisal);
+        info += "  " + ShopManager.FormatMoney(item.Price);
 
         PlayerCarry carry = PlayerCarry.instance;
         if (carry != null && carry.IsFull) return info + "\nHands full";
@@ -137,7 +136,7 @@ public class PickupItem : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || product == null) return;
 
-        ShopItem item = Item;
+        ShopUnit item = Item;
         if (carry.TryAdd(item))
         {
             ItemAudio.Pickup(item, transform.position);

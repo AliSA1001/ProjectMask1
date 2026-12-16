@@ -12,9 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19f6972d162ea3049bc37b66a7f560f2, type: 3}
   m_Name: AppraisalSettings
   m_EditorClassIdentifier: Assembly-CSharp::AppraisalSettingsSO
-  certifiedMultiplier: 1.35
-  forgeryMultiplier: 0.4
-  doubtfulMultiplier: 0.6
   bountyFraction: 0.5
   marksPerItem: 3
   maxFakeTells: 2

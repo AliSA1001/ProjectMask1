@@ -402,7 +402,7 @@ public class Lockbox : MonoBehaviour, IInteractable, IInteractionPrompt
     private void SpillLoot()
     {
         if (box.loot == null) return;
-        List<ShopItem> loot = box.loot.Roll();
+        List<ShopUnit> loot = box.loot.Roll();
         if (loot.Count == 0) return;
 
         Vector3 front = Outward;

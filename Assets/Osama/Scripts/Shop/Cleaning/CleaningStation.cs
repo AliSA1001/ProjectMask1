@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 
 // the cleaning bench. Walk up holding a dirty item, press interact: the item goes on the mat, the view
 // drops to the bench and you scrub the grime off with the mouse before time runs out.
-// bring it back for another go until it is spotless. Whatever came off counts, in steps of 10%: every 10% adds 10% to the price,
-// so 30% sells for x1.3 and a spotless item for double (ShopSettings.cleanBonus).
+// bring it back for another go until it is spotless. Whatever came off counts, in steps of 10%: the dirt cut on the price
+// shrinks with it, and a spotless item also earns its product's cleaning bonus (ShopProduct).
 // It works like the real thing (DirtLayer): a tool only cleans while you rub it over the surface, dried crust
 // hardly gives until it has been sprayed and left to soak a moment, the brush churns soaked crust into mud,
 // the rag wipes the mud and the dust off, and wet mud runs down the item, so you work from the top
@@ -42,7 +42,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private const string HelpSeen = "MaskShop.Help.CleaningBench";
     private int openedFrame = -1; // the E that opened the bench must not also close the help card
 
-    private ShopItem item;
+    private ShopUnit item;
     private CleaningSettingsSO.Grade grade;
     private Transform turntable;
     private GameObject model;
@@ -93,19 +93,15 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || !carry.HasSelected) return "Cleaning bench\nBring something dirty";
 
-        ShopItem held = carry.Selected;
-        ConditionSO condition = held.Condition;
-        if (condition == null || held.IsSpotless) return "Cleaning bench\n" + held.DisplayName + " is already spotless";
+        ShopUnit held = carry.Selected;
+        ConditionSO condition = held.Wear;
+        if (condition == null || held.IsSpotless) return "Cleaning bench\n" + held.Name + " is already spotless";
         if (settings == null || settings.GradeFor(condition) == null) return "Cleaning bench\nNo cleaning settings for " + condition.DisplayName;
 
-        return "Cleaning bench\n>Clean " + held.DisplayName + "   (spotless sells for x" + Mult(100) + ")";
+        return "Cleaning bench\n>Clean " + held.Name + "   (spotless sells for " + Worth(held, 100) + ")";
     }
 
-    // the price factor for a share of the grime gone, as text: 30 -> "1.3"
-    private static string Mult(int percent)
-    {
-        return (1f + percent / 100f * ShopSettingsSO.CleanBonus).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-    }
+    private static string Worth(ShopUnit unit, int percent) => ShopManager.FormatMoney(unit.WithCleaned(percent).Price);
 
     // how far the scrubbing got, as the 10% step the price uses. Scrubbing off 'cleanEnough' of the grime
     // counts as all of it: the last specks hide in creases nobody can reach
@@ -121,8 +117,8 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || !carry.HasSelected) return;
 
-        ShopItem held = carry.Selected;
-        CleaningSettingsSO.Grade g = held.Condition != null ? settings.GradeFor(held.Condition) : null;
+        ShopUnit held = carry.Selected;
+        CleaningSettingsSO.Grade g = held.Wear != null ? settings.GradeFor(held.Wear) : null;
         if (g == null || held.IsSpotless) return;
 
         item = carry.TakeSelected();
@@ -148,9 +144,9 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         // the item goes on the mat as it was made: all of its dirt is on the grime skin, so every patch you get
         // off shows the real surface under it. (Out in the shop the dirt is a tint; it comes back after, minus
         // what came off here)
-        if (item.product.displayPrefab != null)
+        if (item.Product.DisplayPrefab != null)
         {
-            model = Instantiate(item.product.displayPrefab, turntable);
+            model = Instantiate(item.Product.DisplayPrefab, turntable);
             foreach (Collider c in model.GetComponentsInChildren<Collider>()) c.enabled = false;
         }
 
@@ -168,7 +164,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
         if (layers.Count == 0)
         {
-            Debug.LogWarning("Cleaning: no readable mesh on " + item.DisplayName + ", turn on Read/Write in its model import settings");
+            Debug.LogWarning("Cleaning: no readable mesh on " + item.Name + ", turn on Read/Write in its model import settings");
             item.ApplyLook(model);
         }
 
@@ -177,10 +173,10 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         Cursor.visible = false;
         TrimUnreachable();
         if (matPlane != null) matPlane.position = point.position + Vector3.up * 0.002f;
-        if (item.cleaned > 0) foreach (DirtLayer layer in layers) layer.Thin(item.cleaned / 100f * settings.cleanEnough);
+        if (item.Cleaned > 0) foreach (DirtLayer layer in layers) layer.Thin(item.Cleaned / 100f * settings.cleanEnough);
 
         tool = 0;
-        lastPercent = item.cleaned;
+        lastPercent = item.Cleaned;
         lastMouse = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
         otherSideHint = false;
         // the first time at the bench: what the tools are for. H brings it back any time
@@ -198,13 +194,13 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (ui != null)
         {
             ui.Show("CLEANING BENCH",
-                item.DisplayName + "   " + item.Condition.DisplayName + "      spotless sells for x" + Mult(100)
+                item.Name + "   " + item.Wear.DisplayName + "      spotless sells for " + Worth(item, 100)
                 + (HasSpray ? "\nRub back and forth. Spray dried crust, let it soak, brush it to mud, wipe the mud off" : ""),
                 DefaultHint);
             ui.SetTools(settings.tools, tool);
             helpOpen = PlayerPrefs.GetInt(HelpSeen, 0) == 0;
             if (helpOpen) ui.ShowHelp(settings.tools);
-            ui.SetProgress(item.cleaned / 100f, item.cleaned, "x" + Mult(item.cleaned));
+            ui.SetProgress(item.Cleaned / 100f, item.Cleaned, Worth(item, item.Cleaned));
             ui.SetTimer(timeLeft, grade.seconds);
         }
     }
@@ -244,7 +240,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         // done early: what is off so far still counts
         if (kb.escapeKey.wasPressedThisFrame)
         {
-            StartCoroutine(Finish(Mathf.Max(item.cleaned, Percent(Progress())), false));
+            StartCoroutine(Finish(Mathf.Max(item.Cleaned, Percent(Progress())), false));
             return;
         }
 
@@ -361,7 +357,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         }
 
         float progress = Progress();
-        int percent = Mathf.Max(item.cleaned, Percent(progress));
+        int percent = Mathf.Max(item.Cleaned, Percent(progress));
         // every 10% that comes off gets a tink, climbing as the item gets cleaner
         if (percent > lastPercent)
         {
@@ -371,7 +367,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         timeLeft -= Time.deltaTime;
         if (ui != null)
         {
-            ui.SetProgress(Mathf.Clamp01(progress / Mathf.Max(0.01f, settings.cleanEnough)), percent, "x" + Mult(percent));
+            ui.SetProgress(Mathf.Clamp01(progress / Mathf.Max(0.01f, settings.cleanEnough)), percent, Worth(item, percent));
             ui.SetTimer(timeLeft, grade.seconds);
         }
 
@@ -713,7 +709,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             ui.HideHelp();
         }
 
-        if (percent > item.cleaned)
+        if (percent > item.Cleaned)
         {
             item = item.WithCleaned(percent);
             Cleaned?.Invoke(percent);
@@ -721,10 +717,10 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             audioOut.Play(settings.finished); // anything that came off is a gain, even when the clock ran out
             if (ui != null)
             {
-                ui.Stamp(spotless ? "SPOTLESS  X" + Mult(100) : percent + "%  X" + Mult(percent),
+                string price = ShopManager.FormatMoney(item.Price);
+                ui.Stamp(spotless ? "SPOTLESS  " + price : percent + "%  " + price,
                     spotless ? new Color(0.3f, 0.5f, 0.27f) : new Color(0.8f, 0.6f, 0.22f));
-                int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
-                ui.SetInfo(item.DisplayName + (outOfTime ? "   out of time.  " : "   ") + "Now sells for " + ShopManager.FormatMoney(price));
+                ui.SetInfo(item.Name + (outOfTime ? "   out of time.  " : "   ") + "Now sells for " + price);
             }
 
             // the specks that were scrubbed melt away, the rest stays on the model as a tint
@@ -746,7 +742,7 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
             if (ui != null)
             {
                 ui.Stamp(outOfTime ? "OUT OF TIME" : "NOT CLEANED", new Color(0.6f, 0.18f, 0.12f));
-                ui.SetInfo(item.DisplayName + "   nothing came off, bring it back any time");
+                ui.SetInfo(item.Name + "   nothing came off, bring it back any time");
             }
         }
 
@@ -768,9 +764,9 @@ public class CleaningStation : MonoBehaviour, IInteractable, IInteractionPrompt
         view.Exit();
 
         // back in the player's hands, cleaned or not
-        if (PlayerCarry.instance != null && item.IsValid && !PlayerCarry.instance.TryAdd(item))
+        if (PlayerCarry.instance != null && !item.IsEmpty && !PlayerCarry.instance.TryAdd(item))
             PickupItem.Spawn(item, (itemPoint != null ? itemPoint : transform).position + Vector3.up * 0.05f, Quaternion.identity);
-        item = ShopItem.None;
+        item = default;
     }
 
     private void OnDisable()

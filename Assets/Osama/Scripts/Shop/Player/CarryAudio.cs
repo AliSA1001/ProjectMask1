@@ -89,11 +89,10 @@ public class CarryAudio : MonoBehaviour
 
         bool sloshing = false;
         kinds.Clear();
-        foreach (ShopItem item in carry.Items)
+        foreach (ShopUnit item in carry.Items)
         {
-            if (!item.IsValid) continue;
-            if (item.product.sloshes) sloshing = true;
-            kinds.Add(item.product.soundKind);
+            if (item.Product.Sloshes) sloshing = true;
+            kinds.Add(item.Product.SoundKind);
         }
         if (kinds.Count == 0) return;
 

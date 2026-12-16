@@ -54,7 +54,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
     private StationAudio audioOut;
     private RenderTexture lensTexture;
 
-    private ShopItem item;
+    private ShopUnit item;
     private HallmarkSO hallmark;
     private GameObject model;
     private bool playing;
@@ -102,17 +102,17 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         if (IsBusy) return null;
         PlayerCarry carry = PlayerCarry.instance;
         if (carry == null || !carry.HasSelected) return "Appraisal desk\nBring something to inspect";
-        ShopItem held = carry.Selected;
+        ShopUnit held = carry.Selected;
         if (!WorthChecking(held))
             return "Appraisal desk\nNobody forges " + (held.Rarity != null ? held.Rarity.DisplayName + " " : "") + "goods. Rare and up come here";
-        if (held.IsAppraised) return "Appraisal desk\n" + held.DisplayName + " is already " + held.AppraisalLabel;
-        return "Appraisal desk\n>Inspect " + held.DisplayName;
+        if (held.IsAppraised) return "Appraisal desk\n" + held.Name + " is already " + ShopText.Stamp(held.Appraisal);
+        return "Appraisal desk\n>Inspect " + held.Name;
     }
 
     // only the rarities forgers bother with come to the desk: no checking every jar and tin
-    private static bool WorthChecking(ShopItem item)
+    private static bool WorthChecking(ShopUnit item)
     {
-        return item.IsValid && item.product.CanBeFake;
+        return !item.IsEmpty && item.Product.CanBeFake;
     }
 
     public void Interact()
@@ -129,12 +129,12 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
     private void Begin()
     {
-        hallmark = item.product.hallmark != null ? item.product.hallmark : settings.defaultHallmark;
+        hallmark = item.Product.Hallmark != null ? item.Product.Hallmark : settings.defaultHallmark;
 
         Transform point = itemPoint != null ? itemPoint : transform;
-        if (item.product.displayPrefab != null)
+        if (item.Product.DisplayPrefab != null)
         {
-            model = Instantiate(item.product.displayPrefab, point);
+            model = Instantiate(item.Product.DisplayPrefab, point);
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             // the front of the item (its -Z) faces the desk camera, so the marks land on the side you look at
@@ -162,7 +162,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
             string rarity = item.Rarity != null
                 ? "<color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(item.Rarity.color, Color.black, 0.45f)) + ">" + item.Rarity.DisplayName + "</color>"
                 : "";
-            ui.Show("APPRAISAL", item.DisplayName + "   " + rarity, "");
+            ui.Show("APPRAISAL", item.Name + "   " + rarity, "");
             ui.ShowReference(hallmark);
             ui.ResetNotes(marks.Count);
             ui.SetButtons(true);
@@ -192,9 +192,9 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         int total = Mathf.Max(1, settings.marksPerItem);
 
         int tells = 0;
-        if (item.fake) tells = Random.Range(1, Mathf.Max(1, settings.maxFakeTells) + 1);
+        if (item.Fake) tells = Random.Range(1, Mathf.Max(1, settings.maxFakeTells) + 1);
 
-        bool badHallmark = item.fake && hallmark != null && hallmark.fakes != null && hallmark.fakes.Length > 0
+        bool badHallmark = item.Fake && hallmark != null && hallmark.fakes != null && hallmark.fakes.Length > 0
                            && Random.value < settings.fakeHallmarkChance;
         if (hallmark != null)
         {
@@ -452,8 +452,8 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
         if (calledFake.HasValue)
         {
-            bool right = calledFake.Value == item.fake;
-            Appraisal result = right ? (item.fake ? Appraisal.Forgery : Appraisal.Certified) : Appraisal.Doubtful;
+            bool right = calledFake.Value == item.Fake;
+            Appraisal result = right ? (item.Fake ? Appraisal.Forgery : Appraisal.Certified) : Appraisal.Doubtful;
 
             // show the truth on every mark, found or not
             for (int i = 0; i < marks.Count; i++)
@@ -463,7 +463,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
                 ui.JudgeNote(i, marks[i].tell);
             }
 
-            int before = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
+            int before = item.Price;
             item = item.WithAppraisal(result);
             Judged?.Invoke(result);
 
@@ -473,7 +473,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
                 if (ui != null)
                 {
                     ui.Stamp("CERTIFIED", new Color(0.27f, 0.47f, 0.24f));
-                    ui.SetInfo(item.DisplayName + " is genuine.  Now sells for " + Money(item));
+                    ui.SetInfo(item.Name + " is genuine.  Now sells for " + Money(item));
                 }
             }
             else if (result == Appraisal.Forgery)
@@ -494,7 +494,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
                 if (ui != null)
                 {
                     ui.Stamp("WRONG CALL", new Color(0.55f, 0.36f, 0.12f));
-                    ui.SetInfo("It was " + (item.fake ? "a forgery" : "genuine") + ".  Doubtful now, sells for " + Money(item));
+                    ui.SetInfo("It was " + (item.Fake ? "a forgery" : "genuine") + ".  Doubtful now, sells for " + Money(item));
                 }
             }
 
@@ -504,10 +504,7 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
         End();
     }
 
-    private static string Money(ShopItem item)
-    {
-        return ShopManager.FormatMoney(ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice);
-    }
+    private static string Money(ShopUnit item) => ShopManager.FormatMoney(item.Price);
 
     private void End()
     {
@@ -520,9 +517,9 @@ public class AppraisalStation : MonoBehaviour, IInteractable, IInteractionPrompt
 
         view.Exit();
 
-        if (PlayerCarry.instance != null && item.IsValid && !PlayerCarry.instance.TryAdd(item))
+        if (PlayerCarry.instance != null && !item.IsEmpty && !PlayerCarry.instance.TryAdd(item))
             PickupItem.Spawn(item, (itemPoint != null ? itemPoint : transform).position + Vector3.up * 0.05f, Quaternion.identity);
-        item = ShopItem.None;
+        item = default;
     }
 
     private void OnDisable()

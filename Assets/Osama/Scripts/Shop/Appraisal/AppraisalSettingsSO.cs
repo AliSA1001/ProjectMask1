@@ -1,16 +1,10 @@
 using UnityEngine;
 
-// tuning for the appraisal desk, and the price change each stamp gives (ShopSettings reads that part)
+// tuning for the appraisal desk. What each stamp does to the price lives on the Shop Product Catalog
 [CreateAssetMenu(fileName = "AppraisalSettings", menuName = "Shop/Minigames/Appraisal Settings")]
 public class AppraisalSettingsSO : ScriptableObject
 {
-    [Header("What a stamp does to the price")]
-    [Tooltip("price multiplier when you called it genuine and it was. 1.35 = sells for 35% more")]
-    [Min(0f)] public float certifiedMultiplier = 1.35f;
-    [Tooltip("price multiplier when you caught a fake. It still sells, as a replica")]
-    [Min(0f)] public float forgeryMultiplier = 0.4f;
-    [Tooltip("price multiplier after a wrong call either way")]
-    [Min(0f)] public float doubtfulMultiplier = 0.6f;
+    [Header("Bounty")]
     [Tooltip("paid right away when you catch a forgery, as a part of what it would have sold for")]
     [Range(0f, 2f)] public float bountyFraction = 0.5f;
 
@@ -84,16 +78,5 @@ public class AppraisalSettingsSO : ScriptableObject
         for (int i = 0; i < sprites.Length && i < names.Length; i++)
             if (sprites[i] == mark) return names[i];
         return null;
-    }
-
-    public float PriceMultiplier(Appraisal stamp)
-    {
-        switch (stamp)
-        {
-            case Appraisal.Certified: return certifiedMultiplier;
-            case Appraisal.Forgery: return forgeryMultiplier;
-            case Appraisal.Doubtful: return doubtfulMultiplier;
-            default: return 1f;
-        }
     }
 }

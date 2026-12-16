@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // the state an item was found in. Whatever comes back from the night is grimy and sells for less.
-// The cleaning bench does not change it: it adds its own bonus on top (ShopItem.cleaned, ShopSettings.cleanBonus).
+// The cleaning bench does not change it: it adds its own bonus on top (ShopUnit.Cleaned, ShopProduct.CleaningBonus).
 // The condition sets how much grime there is and how long the bench gives you
 [CreateAssetMenu(fileName = "Condition", menuName = "Shop/Items/Condition")]
 public class ConditionSO : ScriptableObject
