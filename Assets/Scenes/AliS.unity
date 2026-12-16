@@ -13497,6 +13497,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16a29102fcd3b76449c3c50934ae714a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitBox
+  isItCritcalHitBox: 0
 --- !u!114 &1632982447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13515,6 +13516,8 @@ MonoBehaviour:
   blinkIntensity: 10
   blinkDuration: 0.1
   hitParticle: {fileID: 8538455091997576435, guid: 0ad1a0a820b2bd54498db908690c1a72, type: 3}
+  bloodBurst: {fileID: 0}
+  HeadBurst: {fileID: 0}
 --- !u!4 &1632982450 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2859952174631872381, guid: 42832da890f68a743bb17b0830ce988d, type: 3}
@@ -22903,10 +22906,6 @@ PrefabInstance:
       propertyPath: container
       value: 
       objectReference: {fileID: 482452506}
-    - target: {fileID: 2576840861369205080, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
-      propertyPath: combineInventoryContainer
-      value: 
-      objectReference: {fileID: 203838483}
     - target: {fileID: 3998989539518240006, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: combineInventoryContainer
       value: 

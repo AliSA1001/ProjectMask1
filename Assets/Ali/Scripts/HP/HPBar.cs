@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class HPBar : MonoBehaviour
+public class HPBar : MonoBehaviour , IDamgeable
 {
     [SerializeField] private float playerHp = 100;
     [SerializeField] private float maxHp = 100;
@@ -66,6 +66,16 @@ public class HPBar : MonoBehaviour
             MidHpMask.SetActive(false);
             LowHpMask.SetActive(false);
         }
+    }
+
+    public void TakeDamage(float damage, Vector3 diraction)
+    {
+        playerHp -= damage;
+    }
+
+    public ParticleSystem GetHitParticleSystem()
+    {
+        return null;
     }
 }
 

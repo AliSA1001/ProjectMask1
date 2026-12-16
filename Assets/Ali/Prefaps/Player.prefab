@@ -11544,7 +11544,6 @@ GameObject:
   - component: {fileID: 7010189848367150190}
   - component: {fileID: 7124479606014649432}
   - component: {fileID: 8534726037498851576}
-  - component: {fileID: 2576840861369205080}
   - component: {fileID: 2671738246951779629}
   - component: {fileID: 264998632424256182}
   - component: {fileID: 2119832379010016516}
@@ -11612,32 +11611,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee58ab7194d514c4f976ecdbb48ecb91, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReloadEvent
---- !u!114 &2576840861369205080
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3790389585003893508}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 972c69a5e32272d4e80072caee149f84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GunSwayAndBob
-  gunScript: {fileID: 0}
-  sway: 1
-  swayRotation: 1
-  bobOffset: 1
-  bobSway: 1
-  step: 0.008
-  maxStepDistance: 0.045
-  rotationStep: 3.2
-  maxRotationStep: 4.5
-  speedCurve: 1.2
-  traveLimit: {x: 0.018, y: 0.025, z: 0.02}
-  bobLimit: {x: 0.008, y: 0.012, z: 0.005}
-  multiplier: {x: 1.5, y: 1.2, z: 2.5}
-  combineInventoryContainer: {fileID: 0}
 --- !u!114 &2671738246951779629
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19251,8 +19224,8 @@ MonoBehaviour:
   gunScript: {fileID: 0}
   sway: 1
   swayRotation: 1
-  bobOffset: 1
-  bobSway: 1
+  bobOffset: 0
+  bobSway: 0
   step: 0.01
   maxStepDistance: 0.06
   rotationStep: 2
