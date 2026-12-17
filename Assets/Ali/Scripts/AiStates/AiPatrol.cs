@@ -21,6 +21,8 @@ public class AiPatrol : AiState
         navMeshAgent = agent.navMeshAgent;
         patrolRadius = agent.agentConfig.patrolRadius;
         startPoint = agent.transform.position;
+
+        agent.animator.SetFloat("Speed" , agent.navMeshAgent.speed);
     }
 
     public void Exit(AiAgent agent)

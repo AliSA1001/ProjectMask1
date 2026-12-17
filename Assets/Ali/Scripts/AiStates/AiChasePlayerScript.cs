@@ -15,7 +15,8 @@ public class AiChasePlayerScript : AiState
     }
     public void Enter(AiAgent agent)
     {
-        agent.navMeshAgent.speed = 3;
+        agent.navMeshAgent.speed = 4;
+        agent.animator.SetFloat("Speed", agent.navMeshAgent.speed);
     }
 
     public void Update(AiAgent agent)
