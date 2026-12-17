@@ -11,11 +11,11 @@ public class InteractableObject : MonoBehaviour, IInteractable
     {
         combineInventory = CombineInventory.Instance;
         otherInventory = GetComponent<OtherInventory>();
-
     }
     public void Interact()
     {
         Debug.Log("interact with box");
+        otherInventory.HandleAddRandomItems();
         combineInventory.OpenOtherInventory(otherInventory.GetItems() , otherInventory);
     }
 }

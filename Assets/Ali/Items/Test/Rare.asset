@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9128c3764c7fac42887ff8f08c7c2d1, type: 3}
+  m_Name: Rare
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Rare_Test
+  icon: {fileID: 21300000, guid: c850016af9df0a64d99aca11fef92e15, type: 3}
+  type: 2
+  maxStacksSize: 1
+  itemPrefab: {fileID: 2566344241019916391, guid: 882b833c050a582468bdc1fd6cf09855, type: 3}
+  handItemPrefab: {fileID: 0}
+  PickSound: {fileID: 0}
+  isFpsRealHandObject: 0
+  HandNumber: 0
+  isAmmo: 0
+  ammoGunNumber: 0
+  isMeleeObject: 0
+  canBePickedByEnemy: 0

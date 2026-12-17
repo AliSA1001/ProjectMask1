@@ -58,7 +58,7 @@ public class CombineInventory : MonoBehaviour
     {
         Continer = transform.GetChild(0).gameObject;
     }
-    public void OpenOtherInventory(List<Item> otherInvenotryItems , OtherInventory adrees)
+    public void OpenOtherInventory(List<Item> otherInvenotryItems , OtherInventory adrees )
     {
         Continer.SetActive(true);// we need to get our inventory info and the other npc inventory inventory
 

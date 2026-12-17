@@ -16,6 +16,16 @@ public class EnemyHP : MonoBehaviour
     public float blinkDuration;
     private float blinkTimer;
     public ParticleSystem hitParticle;
+    private AudioSource audioSource;
+
+    [Header("Effects")]
+    [SerializeField] private ParticleSystem bloodBurst;
+    [SerializeField] private AudioClip HeadBurst;
+
+
+    // Stagger
+    private Stagger stagger;
+
 
     private void Awake()
     {
@@ -34,6 +44,8 @@ public class EnemyHP : MonoBehaviour
             body.gameObject.AddComponent<HitBox>();
 
         }
+        audioSource = GetComponent<AudioSource>();
+        stagger = GetComponentInChildren<Stagger>();
     }
     private void Update()
     {
@@ -50,19 +62,44 @@ public class EnemyHP : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float damage , Vector3 direction)
+    public void TakeDamage(float damage , Vector3 direction , Transform HitBoxTransform , float staggerAmount)
     {
        currentHealth -= damage;
-        if(currentHealth <= 0)
+        Debug.Log("DAMAGE DEALT IS " +  damage);    
+       
+        if (currentHealth <= 0)
         {
             HandleDeath(direction);
+            HandleHeadShotEffects(HitBoxTransform);
+           
         }
+        if (audioSource != null) { HandleHitAuido(); }
+        if(stagger != null) {stagger.HandleStagger(staggerAmount); }
+        
+        
 
         blinkTimer = blinkDuration;
     }
+
+    private void HandleHitAuido()
+    {
+        audioSource.pitch = UnityEngine.Random.Range(0.8f, 1.2f);
+        audioSource.PlayOneShot(audioSource.clip, 1f);
+    }
+
+    private void HandleHeadShotEffects(Transform HitBoxTransform)
+    {
+        if (HitBoxTransform.transform.GetComponent<CritcalHitBox>() != null && HitBoxTransform.transform.GetComponent<CritcalHitBox>().GetIsHead())
+        {
+            bloodBurst.Play();
+            HitBoxTransform.transform.localScale = Vector3.zero;
+            audioSource.PlayOneShot(HeadBurst, 1);
+            return;
+        }
+    }
     public float GetHealth()
     {
-        return currentHealth;
+        return (currentHealth / maxHealth) * 100;
         
     }
     private void HandleDeath(Vector3 direction)

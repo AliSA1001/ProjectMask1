@@ -13,8 +13,12 @@ public class AiIdelState : AiState
 
     public void Update(AiAgent agent)
     {
+       DetectPlayer(agent);
+    }
+    private void DetectPlayer(AiAgent agent)
+    {
         Vector3 playerDirection = agent.playerPos - agent.transform.position;
-        if(playerDirection.magnitude > agent.agentConfig.maxSightDistance)
+        if (playerDirection.magnitude > agent.agentConfig.maxSightDistance)
         {
             return;
         }
@@ -25,7 +29,7 @@ public class AiIdelState : AiState
 
         float dotProduct = Vector3.Dot(playerDirection, agentDirection);
 
-        if(dotProduct > 0 )
+        if (dotProduct > 0)
         {
             agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
         }

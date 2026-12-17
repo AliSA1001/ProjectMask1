@@ -94,7 +94,7 @@ public class Melee : MonoBehaviour
             {
                 if (hit.TryGetComponent(out IDamgeable damgeable))
                 {
-                    damgeable.TakeDamage(damage, Camera.main.transform.forward);
+                    damgeable.TakeDamage(damage, Camera.main.transform.forward , 0);
                     ListOfTargetHits.Add(hitTarget);
                     DurabilityLose();
                 }
@@ -131,7 +131,7 @@ public class Melee : MonoBehaviour
             {
                 if (hit.TryGetComponent(out IDamgeable damgeable))
                 {
-                    damgeable.TakeDamage(damage, Camera.main.transform.forward);
+                    damgeable.TakeDamage(damage, Camera.main.transform.forward, 0);
                     ListOfTargetHits.Add(hitTarget);
                     DurabilityLose();
                 }

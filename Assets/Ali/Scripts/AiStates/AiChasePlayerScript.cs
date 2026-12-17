@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -14,6 +15,8 @@ public class AiChasePlayerScript : AiState
     }
     public void Enter(AiAgent agent)
     {
+        agent.navMeshAgent.speed = 4;
+        agent.animator.SetFloat("Speed", agent.navMeshAgent.speed);
     }
 
     public void Update(AiAgent agent)
@@ -41,11 +44,17 @@ public class AiChasePlayerScript : AiState
                         agent.navMeshAgent.destination = agent.playerPos; // this is very heavy line on the cpu so we have to check if we need to use it by the 2 if statments up 
                     }
                     timer =agent.agentConfig.maxTime;
-                }
-               agent.animator.SetFloat("Speed", agent.navMeshAgent.velocity.magnitude);
 
-            
-        
+                   
+                }
+              
+                if(agent.agentConfig.attackDistance >= Vector3.Distance(agent.transform.position, agent.playerPos))
+                {
+                 agent.stateMachine.ChangeState(AiStateId.Attack_Melee);
+
+                }
+
+
     }
 
     public void Exit(AiAgent agent)

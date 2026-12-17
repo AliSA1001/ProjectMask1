@@ -14,14 +14,13 @@ public class AiDeathState : AiState
        direction.y = 1;
        agent.ragDoll.ApplyForce(direction * agent.agentConfig.dieForce);
        agent.hpBar.gameObject.SetActive(false);
+        agent.navMeshAgent.enabled = false;
     }
 
     public void Update(AiAgent agent)
     {
 
         
-
-
     }
 
     public void Exit(AiAgent agent)
