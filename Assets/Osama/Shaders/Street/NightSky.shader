@@ -1,6 +1,9 @@
 // The night sky over the street: a dark gradient, a big low moon with a glowing halo, and a layer of clouds that drift
 // across it and catch its light on their edges. Drawn on a sphere around the camera, over the day sky, faded in by
-// NightSky (_NightSkyFade) as it gets dark. Rain thickens the clouds (_ShopRain), lightning lights them (_ShopFlash).
+// NightSky (_NightSkyFade) as it gets dark. Rain thickens the clouds (_ShopRain), lightning lights them (_ShopFlash)
+// in the moon's red, and for that moment the moon shows through the clouds. The clouds part round the moon.
+// NightSky also draws this shader a second time after the volumetric fog (_GlowOnly), with only the moon and its
+// glow, so the moon still shines through the fog instead of being swallowed by it.
 Shader "Osama/Street/Night Sky"
 {
     Properties
@@ -12,6 +15,8 @@ Shader "Osama/Street/Night Sky"
         _HaloColor ("Halo", Color) = (0.75, 0.12, 0.08, 1)
         _CloudColor ("Clouds", Color) = (0.05, 0.04, 0.07, 1)
         _CloudLitColor ("Clouds Lit By The Moon", Color) = (0.9, 0.3, 0.16, 1)
+        _FlashColor ("Clouds Lit By Lightning", Color) = (0.95, 0.3, 0.2, 1)
+        _FlashShowsMoon ("Lightning Shows The Moon", Range(0, 1)) = 0.85
         _MoonSize ("Moon Radius (deg)", Float) = 4.5
         _HaloSize ("Halo Width (deg)", Float) = 7
         _HaloStrength ("Halo Strength", Float) = 0.9
@@ -19,6 +24,11 @@ Shader "Osama/Street/Night Sky"
         _CloudCover ("Cloud Cover", Range(0, 1)) = 0.5
         _CloudScale ("Cloud Scale", Float) = 0.35
         _CloudSpeed ("Cloud Speed", Vector) = (0.012, 0.004, 0, 0)
+        _MoonClearing ("Clouds Part Round The Moon", Range(0, 1)) = 0.7
+        [HideInInspector] _GlowOnly ("Glow Only", Float) = 0
+        [HideInInspector] _ThroughFog ("Through Fog", Float) = 0.85
+        [HideInInspector] _SrcBlend ("Src Blend", Float) = 5
+        [HideInInspector] _DstBlend ("Dst Blend", Float) = 10
     }
     SubShader
     {
@@ -29,7 +39,7 @@ Shader "Osama/Street/Night Sky"
             Cull Off
             ZWrite Off
             ZTest LEqual
-            Blend SrcAlpha OneMinusSrcAlpha
+            Blend [_SrcBlend] [_DstBlend]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -37,7 +47,8 @@ Shader "Osama/Street/Night Sky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _ZenithColor, _HorizonColor, _MoonColor, _MoonShade, _HaloColor, _CloudColor, _CloudLitColor;
+                half4 _ZenithColor, _HorizonColor, _MoonColor, _MoonShade, _HaloColor, _CloudColor, _CloudLitColor, _FlashColor;
+                half _FlashShowsMoon, _MoonClearing, _GlowOnly, _ThroughFog;
                 float _MoonSize, _HaloSize, _HaloStrength, _MoonBrightness, _CloudCover, _CloudScale;
                 float4 _CloudSpeed;
             CBUFFER_END
@@ -102,13 +113,25 @@ Shader "Osama/Street/Night Sky"
                 float n = Fbm(cuv);
                 float dens = smoothstep(1 - cover - 0.12, 1 - cover + 0.28, n);
                 dens *= smoothstep(0.0, 0.18, d.y + 0.03);
+                // a clearing round the moon: only thin wisps drift across it, even in the rain
+                dens *= 1 - _MoonClearing * (1 - smoothstep(_MoonSize * 0.9, _MoonSize * 2.6, ang));
                 float edge = saturate(1 - abs(dens - 0.45) * 2.2);
-                half3 cloud = _CloudColor.rgb + _CloudLitColor.rgb * halo * (0.25 + edge * 1.6) + _ShopFlash * half3(0.55, 0.6, 0.75) * (0.4 + dens);
+                half3 cloud = _CloudColor.rgb + _CloudLitColor.rgb * halo * (0.25 + edge * 1.6) + _ShopFlash * _FlashColor.rgb * (0.4 + dens) * (0.6 + halo);
 
-                col += _HaloColor.rgb * halo;
-                col = lerp(col, moon, disc * (1 - dens * 0.55));
-                col = lerp(col, cloud, dens);
-                col += _ShopFlash * half3(0.12, 0.14, 0.2);
+                // a flash lights the clouds from behind: for that moment they thin out over the moon and it glows through
+                float through = saturate(_ShopFlash * 1.5) * _FlashShowsMoon;
+                if (_GlowOnly > 0.5)
+                {
+                    // second pass, after the fog: the moon disc over the fog, its glow added round it
+                    float fade = saturate(_NightSkyFade) * _ThroughFog * smoothstep(-0.02, 0.05, d.y);
+                    float a = disc * (1 - dens * 0.55 * (1 - through)) * fade;
+                    half3 glow = _HaloColor.rgb * halo * (1 - dens * 0.4) * 0.5 * (1 + _ShopFlash) * fade;
+                    return half4(moon * (1 + _ShopFlash * 0.6) * a + glow, a);
+                }
+                col += _HaloColor.rgb * halo * (1 + _ShopFlash);
+                col = lerp(col, moon * (1 + _ShopFlash * 0.6), disc * (1 - dens * 0.55 * (1 - through)));
+                col = lerp(col, cloud, dens * (1 - disc * through));
+                col += _ShopFlash * _FlashColor.rgb * 0.12;
 
                 // the bottom of the sphere is hidden by the ground anyway, keep it dark
                 col *= smoothstep(-0.25, 0.0, d.y) * 0.85 + 0.15;

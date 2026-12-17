@@ -17,6 +17,8 @@ public class NightSky : MonoBehaviour
     [Range(2f, 80f)] [SerializeField] private float moonElevation = 13f;
     [Tooltip("Turn the night light (WorldLighting's moon) so it shines from the moon you see")]
     [SerializeField] private bool lightFromTheMoon = true;
+    [Tooltip("How much the moon and its red glow still shine through the fog. 0 = the fog hides it like everything else")]
+    [Range(0f, 1f)] [SerializeField] private float throughFog = 0.85f;
 
     [Header("Fade")]
     [Tooltip("Darkness (0 day .. 1 night) where the night sky starts to show and where it is fully shown")]
@@ -27,7 +29,8 @@ public class NightSky : MonoBehaviour
     private static readonly int MoonDirId = Shader.PropertyToID("_NightSkyMoonDir");
     private static readonly int FadeId = Shader.PropertyToID("_NightSkyFade");
     private static readonly int RadiusId = Shader.PropertyToID("_NightSkyRadius");
-    private MeshRenderer dome;
+    private MeshRenderer dome, glow;
+    private Material glowMaterial;
 
     public Vector3 MoonDirection
     {
@@ -49,6 +52,24 @@ public class NightSky : MonoBehaviour
         dome.receiveShadows = false;
         dome.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
         dome.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+
+        // the same sky once more, only the moon and its glow, drawn after the fog (the fog draws at 3100)
+        if (material == null) return;
+        glowMaterial = new Material(material) { name = material.name + " (through fog)" };
+        var g = new GameObject("Moon Through Fog");
+        g.transform.SetParent(transform, false);
+        g.AddComponent<MeshFilter>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
+        glow = g.AddComponent<MeshRenderer>();
+        glow.sharedMaterial = glowMaterial;
+        glow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        glow.receiveShadows = false;
+        glow.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+        glow.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+    }
+
+    private void OnDestroy()
+    {
+        if (glowMaterial != null) Destroy(glowMaterial);
     }
 
     private void LateUpdate()
@@ -58,6 +79,17 @@ public class NightSky : MonoBehaviour
         Shader.SetGlobalFloat(FadeId, fade);
         Shader.SetGlobalFloat(RadiusId, radius);
         dome.enabled = fade > 0.001f && material != null;
+        if (glow != null)
+        {
+            // follows the sky material, so changing its colours while playing changes both
+            glowMaterial.CopyPropertiesFromMaterial(material);
+            glowMaterial.SetFloat("_GlowOnly", 1f);
+            glowMaterial.SetFloat("_ThroughFog", throughFog);
+            glowMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            glowMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            glowMaterial.renderQueue = 3101;
+            glow.enabled = dome.enabled && throughFog > 0f;
+        }
 
         if (lightFromTheMoon && fade > 0f && RenderSettings.sun != null)
         {

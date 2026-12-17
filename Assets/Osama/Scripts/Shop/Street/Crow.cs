@@ -31,9 +31,38 @@ public class Crow : MonoBehaviour
     public CrowPerch Perch { get; private set; }
     public CrowFlock Flock { get; set; }
 
-    // rest poses of the parts, everything animates as an offset from these
-    private Quaternion headRest, jawRest, tailRest, legsRest, wlIn, wlOut, wrIn, wrOut, bodyRest;
-    private Vector3 bodyPos;
+    // the joint axes, in the crow's own space: it looks along +Z and its left wing is at -X
+    private static readonly Vector3 TurnLeft = Vector3.down;   // head: + = beak turns to the crow's left
+    private static readonly Vector3 BeakUp = Vector3.left;     // head: + = beak up
+    private static readonly Vector3 Forward = Vector3.right;   // + = body tips forward, jaw opens, tail up, feet swing back
+    private static readonly Vector3 Roll = Vector3.forward;    // body: + = right wing up
+    private static readonly Vector3 LeftWingUp = new Vector3(0f, -0.342f, -0.94f), RightWingUp = new Vector3(0f, 0.342f, 0.94f);
+
+    // a part of the crow at rest; it turns round the axes above, changed into the part's own space once at the start
+    private class Joint
+    {
+        public readonly Transform t;
+        public readonly Quaternion rest;
+        public readonly Vector3 restPos, restScale;
+        private readonly Quaternion toLocal;
+
+        public Joint(Transform part, Transform root)
+        {
+            t = part;
+            if (part == null) return;
+            rest = part.localRotation;
+            restPos = part.localPosition;
+            restScale = part.localScale;
+            toLocal = Quaternion.Inverse(Quaternion.Inverse(root.rotation) * part.rotation);
+        }
+
+        public Quaternion Turn(Vector3 axis, float degrees) => Quaternion.AngleAxis(degrees, toLocal * axis);
+        public void Pose(Quaternion turn) { if (t != null) t.localRotation = rest * turn; }
+        public void Ease(Quaternion turn, float k) { if (t != null) t.localRotation = Quaternion.Slerp(t.localRotation, rest * turn, k); }
+    }
+
+    private Joint jBody, jHead, jJaw, jTail, jLegs, jWingLIn, jWingLOut, jWingRIn, jWingROut;
+    private float spread = 1f;
     private float headYaw, headPitch, headYawTo, headPitchTo, nextLook, nextCaw, nextHop, cawT = -1f, peckT = -1f, hopT = -1f;
     private float flapPhase, flapAmount, glide, stateT, circleUntil;
     private Vector3 velocity, from, to, circleCentre;
@@ -52,10 +81,10 @@ public class Crow : MonoBehaviour
         if (wingRightIn == null) wingRightIn = Find("Crow_WingR_In");
         if (wingRightOut == null) wingRightOut = Find("Crow_WingR_Out");
         if (wingsFolded == null) { Transform f = Find("Crow_WingsFolded"); if (f != null) wingsFolded = f.gameObject; }
-        Remember(head, ref headRest); Remember(jaw, ref jawRest); Remember(tail, ref tailRest); Remember(legs, ref legsRest);
-        Remember(wingLeftIn, ref wlIn); Remember(wingLeftOut, ref wlOut); Remember(wingRightIn, ref wrIn); Remember(wingRightOut, ref wrOut);
-        Remember(body, ref bodyRest);
-        if (body != null) bodyPos = body.localPosition;
+        jBody = new Joint(body, transform); jHead = new Joint(head, transform); jJaw = new Joint(jaw, transform);
+        jTail = new Joint(tail, transform); jLegs = new Joint(legs, transform);
+        jWingLIn = new Joint(wingLeftIn, transform); jWingLOut = new Joint(wingLeftOut, transform);
+        jWingRIn = new Joint(wingRightIn, transform); jWingROut = new Joint(wingRightOut, transform);
         float r = Random.value;
         nextLook = r; nextCaw = Random.Range(cawEvery.x, cawEvery.y); nextHop = Random.Range(3f, 9f);
         ShowWings(false);
@@ -66,8 +95,6 @@ public class Crow : MonoBehaviour
         foreach (Transform t in GetComponentsInChildren<Transform>(true)) if (t.name == part) return t;
         return null;
     }
-
-    private static void Remember(Transform t, ref Quaternion q) { if (t != null) q = t.localRotation; }
 
     // ------------------------------------------------------------------ orders from the flock
 
@@ -144,7 +171,7 @@ public class Crow : MonoBehaviour
         {
             nextLook = Random.Range(0.35f, 2.2f);
             headYawTo = Random.Range(-100f, 100f) * Random.value;
-            headPitchTo = Random.Range(-25f, 20f);
+            headPitchTo = Random.Range(-20f, 25f);
         }
         headYaw = Mathf.Lerp(headYaw, headYawTo, 1f - Mathf.Exp(-dt * 28f));
         headPitch = Mathf.Lerp(headPitch, headPitchTo, 1f - Mathf.Exp(-dt * 28f));
@@ -184,15 +211,14 @@ public class Crow : MonoBehaviour
         }
 
         float caw = CawCurve(dt);
-        if (body != null)
-        {
-            body.localPosition = bodyPos + Vector3.up * lift;
-            body.localRotation = bodyRest * Quaternion.Euler(bow + caw * 12f, 0f, 0f);
-        }
-        if (head != null) head.localRotation = headRest * Quaternion.Euler(headPitch - caw * 10f, headYaw, 0f);
-        if (jaw != null) jaw.localRotation = jawRest * Quaternion.Euler(caw * 26f, 0f, 0f);
-        if (tail != null) tail.localRotation = tailRest * Quaternion.Euler(-caw * 14f + Mathf.Sin(Time.time * 1.3f) * 2f, 0f, 0f);
-        if (legs != null) legs.localRotation = legsRest;
+        if (body != null) body.localPosition = jBody.restPos + Vector3.up * lift;
+        jBody.Pose(jBody.Turn(Forward, bow + caw * 12f));
+        // cawing: the body bows, the beak lifts and opens, the tail dips
+        jHead.Pose(jHead.Turn(TurnLeft, headYaw) * jHead.Turn(BeakUp, headPitch + caw * 10f));
+        jJaw.Pose(jJaw.Turn(Forward, caw * 24f));
+        jTail.Pose(jTail.Turn(Forward, -caw * 14f + Mathf.Sin(Time.time * 1.3f) * 2f));
+        jLegs.Pose(Quaternion.identity);
+        Spread(1f, dt);
         flapAmount = Mathf.MoveTowards(flapAmount, 0f, dt * 4f);
     }
 
@@ -269,16 +295,25 @@ public class Crow : MonoBehaviour
         Quaternion look = Quaternion.LookRotation(flat.sqrMagnitude > 1e-4f ? flat : transform.forward);
         float turn = Vector3.SignedAngle(transform.forward, flat, Vector3.up);
         transform.rotation = Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-dt * speed));
-        float pitch = -Mathf.Atan2(v.y, Mathf.Max(flat.magnitude, 0.01f)) * Mathf.Rad2Deg * 0.6f;
-        if (body != null) body.localRotation = bodyRest * Quaternion.Euler(pitch, 0f, Mathf.Clamp(-turn * 1.5f, -35f, 35f));
+        // the model sits with its nose 20 degrees up, in the air it levels out, then follows the climb and leans into turns
+        float noseUp = Mathf.Atan2(v.y, Mathf.Max(flat.magnitude, 0.01f)) * Mathf.Rad2Deg * 0.6f;
+        jBody.Pose(jBody.Turn(Forward, 17f - noseUp) * jBody.Turn(Roll, Mathf.Clamp(-turn * 1.5f, -35f, 35f)));
     }
 
     private void Tuck(float dt)
     {
-        if (legs != null) legs.localRotation = Quaternion.Slerp(legs.localRotation, legsRest * Quaternion.Euler(-70f, 0f, 0f), dt * 6f);
-        if (head != null) head.localRotation = Quaternion.Slerp(head.localRotation, headRest, dt * 6f);
-        if (jaw != null) jaw.localRotation = Quaternion.Slerp(jaw.localRotation, jawRest * Quaternion.Euler(CawCurve(dt) * 26f, 0f, 0f), dt * 12f);
-        if (tail != null) tail.localRotation = tailRest * Quaternion.Euler(Mathf.Sin(Time.time * 2.1f) * 4f, 0f, 0f);
+        jLegs.Ease(jLegs.Turn(Forward, 80f), 1f - Mathf.Exp(-dt * 6f));
+        jHead.Ease(Quaternion.identity, 1f - Mathf.Exp(-dt * 6f));
+        jJaw.Ease(jJaw.Turn(Forward, CawCurve(dt) * 24f), 1f - Mathf.Exp(-dt * 12f));
+        jTail.Pose(jTail.Turn(Forward, Mathf.Sin(Time.time * 2.1f) * 4f));
+        Spread(2.6f, dt);
+    }
+
+    // the tail fans out in the air and closes when sitting
+    private void Spread(float to, float dt)
+    {
+        spread = Mathf.MoveTowards(spread, to, dt * 5f);
+        if (tail != null) tail.localScale = new Vector3(jTail.restScale.x * spread, jTail.restScale.y, jTail.restScale.z);
     }
 
     // wing beats: the inner half swings round the shoulder, the outer half follows a little later round the wrist
@@ -289,12 +324,12 @@ public class Crow : MonoBehaviour
         float beat = Mathf.Sin(flapPhase) * flapAmount;
         float lagged = Mathf.Sin(flapPhase - 0.9f) * flapAmount;
         float held = glide * 6f;
-        float inner = beat * 42f + held - 4f;
-        float outer = lagged * 26f + held * 0.5f;
-        if (wingLeftIn != null) wingLeftIn.localRotation = wlIn * Quaternion.Euler(0f, 0f, inner);
-        if (wingRightIn != null) wingRightIn.localRotation = wrIn * Quaternion.Euler(0f, 0f, -inner);
-        if (wingLeftOut != null) wingLeftOut.localRotation = wlOut * Quaternion.Euler(0f, 0f, outer);
-        if (wingRightOut != null) wingRightOut.localRotation = wrOut * Quaternion.Euler(0f, 0f, -outer);
+        float inner = beat * 38f + held + 4f;
+        float outer = lagged * 24f + held * 0.5f;
+        jWingLIn.Pose(jWingLIn.Turn(LeftWingUp, inner));
+        jWingRIn.Pose(jWingRIn.Turn(RightWingUp, inner));
+        jWingLOut.Pose(jWingLOut.Turn(LeftWingUp, outer));
+        jWingROut.Pose(jWingROut.Turn(RightWingUp, outer));
     }
 
     private void ShowWings(bool spread)
