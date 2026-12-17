@@ -18,15 +18,15 @@ public class HitBox : MonoBehaviour, IDamgeable
             isItCritcalHitBox=true;
         }
     }
-    public void TakeDamage(float damage, Vector3 diraction)
+    public void TakeDamage(float damage, Vector3 diraction , float staggerAmount)
     {
         if (isItCritcalHitBox)
         {
-            enemyHP.TakeDamage(5 * damage, diraction , this.transform);
+            enemyHP.TakeDamage(5 * damage, diraction , this.transform , staggerAmount);
         }
         else
         {
-            enemyHP.TakeDamage(damage, diraction , this.transform);
+            enemyHP.TakeDamage(damage, diraction , this.transform , staggerAmount);
         }
     }
 

@@ -8,7 +8,7 @@ public class HitColider : MonoBehaviour
         
         if(other.CompareTag("Player") && other.TryGetComponent(out IDamgeable damgeable)) 
         {
-            damgeable.TakeDamage(20, Vector3.zero);
+            damgeable.TakeDamage(20, Vector3.zero , 0);
         }
     }
 }

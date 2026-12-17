@@ -151,9 +151,10 @@ public class GunSwayAndBob : MonoBehaviour
             (curveCos * bobLimit.x * (movement.isGrounded() ? 1 : 0))
             - (moveInput.x * traveLimit.x);
 
-        bobPosition.y = 
-            (curveSin * bobLimit.y )
-            - (characterController.velocity.y * traveLimit.y);
+        float clampedVerticalVel = Mathf.Clamp(characterController.velocity.y, -5, 5);
+        bobPosition.y =
+            (curveSin * bobLimit.y)
+            - (clampedVerticalVel * traveLimit.y);
 
         bobPosition.z = - (moveInput.y * traveLimit.z );
     }

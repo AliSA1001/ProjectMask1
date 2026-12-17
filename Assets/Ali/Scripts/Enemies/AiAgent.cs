@@ -38,6 +38,7 @@ public class AiAgent : MonoBehaviour
         stateMachine.RegisterState(new AiFindWwaponState());
         stateMachine.RegisterState(new AiPatrol());
         stateMachine.RegisterState(new AIAttack_Melee());
+        stateMachine.RegisterState(new AiStagger());
         stateMachine.ChangeState(initialState);
 
 

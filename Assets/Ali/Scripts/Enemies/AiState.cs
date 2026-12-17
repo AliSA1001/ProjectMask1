@@ -7,7 +7,8 @@ public enum AiStateId
     Idle,
     FindWeapon,
     Patrol,
-    Attack_Melee
+    Attack_Melee,
+    Stagger
 
 }
 

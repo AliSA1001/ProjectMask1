@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Enemy_Attack : MonoBehaviour
+public class Enemy_Attack_Stagger_Events : MonoBehaviour
 {
     [SerializeField] private Collider Attack_collider;
 
@@ -20,6 +20,11 @@ public class Enemy_Attack : MonoBehaviour
         Attack_collider.enabled = false;
     }
     public void ExitAttackState()
+    {
+        agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
+    }
+
+    public void ExitStagger()
     {
         agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
     }

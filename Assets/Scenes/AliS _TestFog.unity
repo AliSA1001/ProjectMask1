@@ -3251,12 +3251,12 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.15
-  m_Height: 0.53
+  m_Radius: 0.5
+  m_Height: 0.75
   m_Direction: 1
-  m_Center: {x: 0, y: 0.1426789, z: 0}
+  m_Center: {x: 0, y: 0.37, z: 0}
 --- !u!114 &857035585
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3741,6 +3741,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy_Attack
   Attack_collider: {fileID: 857035584}
+--- !u!114 &1008940732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1008940712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08804b96ba156394cab200e659bdc3cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Stagger
+  StaggerPoint: 100
+  currentStaggerVaule: 0
+  HealFromStaggerTimer: 5
+  currentHealFromStagger: 0
+  StaggerRedouseSpeed: 1
 --- !u!20 &1009663862 stripped
 Camera:
   m_CorrespondingSourceObject: {fileID: 2942109257354291749, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
@@ -13320,6 +13337,10 @@ PrefabInstance:
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: gunAmmo
+      value: 2000
+      objectReference: {fileID: 0}
+    - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: Inventory
       value: 
       objectReference: {fileID: 1429724069}
@@ -13342,6 +13363,10 @@ PrefabInstance:
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: blendSmoothTime
       value: 1.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
+      propertyPath: StaggerAmountPerBullet
+      value: 35
       objectReference: {fileID: 0}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: 'ShotSounds.Array.data[0]'
@@ -25850,6 +25875,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4027735868961003012, guid: 754b30864984a294c9bc97c0a6ae8801, type: 3}
+      propertyPath: maxHealth
+      value: 10000
+      objectReference: {fileID: 0}
     - target: {fileID: 5051118403535404615, guid: 754b30864984a294c9bc97c0a6ae8801, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -25871,6 +25900,9 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 5609068004924384870, guid: 754b30864984a294c9bc97c0a6ae8801, type: 3}
       insertIndex: 8
+      addedObject: {fileID: 1008940732}
+    - targetCorrespondingSourceObject: {fileID: 5609068004924384870, guid: 754b30864984a294c9bc97c0a6ae8801, type: 3}
+      insertIndex: 9
       addedObject: {fileID: 1008940722}
   m_SourcePrefab: {fileID: 100100000, guid: 754b30864984a294c9bc97c0a6ae8801, type: 3}
 --- !u!4 &6804293037847595511

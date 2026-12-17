@@ -21,6 +21,7 @@ public class MasterGun : MonoBehaviour
     [SerializeField] protected float bulletSpeed = 50f;
     [SerializeField] protected int gunAmmo = 999;
     [SerializeField] protected int maxAmmo = 80;
+    [SerializeField] protected float StaggerAmountPerBullet;
     [SerializeField] protected bool isOneByOneBulletInsertGun = false;
 
     [Header("HipFire")]//HipFire
@@ -232,7 +233,7 @@ public class MasterGun : MonoBehaviour
 
                     if (damageable != null)
                     {
-                        damageable.TakeDamage(gunDamage , maincam.forward);
+                        damageable.TakeDamage(gunDamage , maincam.forward , StaggerAmountPerBullet);
                         hitParticle = damageable.GetHitParticleSystem();
                     }
                     StartCoroutine(HandleTrail(gunRaycastInfo , hitParticle));
