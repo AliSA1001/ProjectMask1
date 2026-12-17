@@ -458,7 +458,7 @@ public static class MinigameBuilder
     }
 
     // the test builder fills the loot table once its products exist
-    public static void FillLoot(IList<ProductSO> products, float[] weights)
+    public static void FillLoot(IList<ShopProduct> products, float[] weights)
     {
         LootTableSO loot = AssetDatabase.LoadAssetAtPath<LootTableSO>(DataDir + "/NightLoot.asset");
         if (loot == null || (loot.entries != null && loot.entries.Length > 0)) return;

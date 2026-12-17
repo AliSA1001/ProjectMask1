@@ -21,7 +21,7 @@ public static class ShopTestSceneBuilder
 {
     private const string Root = "Assets/Osama";
     private const string DataDir = Root + "/Data";
-    private const string ProductsDir = DataDir + "/Products";
+    internal const string ProductsDir = "Assets/Sultan/Data/Products";
     private const string CustomersDir = DataDir + "/Customers";
     private const string PrefabDir = Root + "/Prefabs";
     private const string ProductPrefabDir = PrefabDir + "/Products";
@@ -41,6 +41,16 @@ public static class ShopTestSceneBuilder
     {
         public Material grass, floor, wall, wood, darkWood, metal, body, mask, lamp, window, leaves, rock, bed;
         public Dictionary<string, Material> products = new Dictionary<string, Material>();
+    }
+
+    private enum ProductCategory
+    {
+        Junk,
+        Medicine,
+        Ammo,
+        Weapon,
+        Material,
+        Relic
     }
 
     private struct ProductDef
@@ -120,7 +130,7 @@ public static class ShopTestSceneBuilder
         Material hudTextMaterial = BuildHudTextMaterial(hudFont);
 
         Materials mats = BuildMaterials();
-        List<ProductSO> products = BuildProducts(mats);
+        List<ShopProduct> products = BuildProducts(mats);
         ShopSettingsSO settings = BuildSettings();
         DaySettingsSO daySettings = BuildDaySettings();
         List<CustomerTypeSO> types = BuildCustomerTypes(products);
@@ -238,9 +248,9 @@ public static class ShopTestSceneBuilder
 
     // ---------------------------------------------------------------- data
 
-    private static List<ProductSO> BuildProducts(Materials mats)
+    private static List<ShopProduct> BuildProducts(Materials mats)
     {
-        List<ProductSO> list = new List<ProductSO>();
+        List<ShopProduct> list = new List<ShopProduct>();
 
         foreach (ProductDef def in ProductDefs)
         {
@@ -263,21 +273,24 @@ public static class ShopTestSceneBuilder
 
             // the numbers are only written when the file is new. After that whatever someone typed in the
             // inspector stays, a rebuild only fills what is empty (and swaps our grey placeholder for the real model)
-            ProductSO so = ShopContentBuilder.LoadOrCreate<ProductSO>(ProductsDir + "/" + safe + ".asset", out bool created);
+            ShopProduct so = ShopContentBuilder.LoadOrCreate<ShopProduct>(ProductsDir + "/" + safe + ".asset", out bool created);
+            var fields = new SerializedObject(so);
             if (created)
             {
-                so.productName = def.name;
-                so.category = def.category;
-                so.basePrice = def.basePrice;
-                so.fakeChance = def.tier >= 3 ? 0.4f : def.tier >= 1 ? 0.25f : 0.1f;
+                fields.FindProperty("productName").stringValue = def.name;
+                fields.FindProperty("price").intValue = def.basePrice;
+                fields.FindProperty("fakeChance").floatValue = def.tier >= 3 ? 0.4f : def.tier >= 1 ? 0.25f : 0.1f;
+                fields.ApplyModifiedPropertiesWithoutUndo();
                 ShopWorldBuilder.SoundOf(so);
+                fields.Update();
             }
-            if (so.rarity == null) so.rarity = ShopContentBuilder.Rarity(def.tier);
-            if (so.displayPrefab == null || AssetDatabase.GetAssetPath(so.displayPrefab).StartsWith(ProductPrefabDir + "/"))
-                so.displayPrefab = prefab;
+            if (so.Rarity == null) fields.FindProperty("rarity").objectReferenceValue = ShopContentBuilder.Rarity(def.tier);
+            if (so.DisplayPrefab == null || AssetDatabase.GetAssetPath(so.DisplayPrefab).StartsWith(ProductPrefabDir + "/"))
+                fields.FindProperty("displayPrefab").objectReferenceValue = prefab;
             // which maker's stamp the appraisal desk expects
-            if (so.hallmark == null)
-                so.hallmark = MinigameBuilder.Hallmark(def.tier >= 3 ? "Crown" : def.category == ProductCategory.Medicine ? "Serpent" : "Sun");
+            if (so.Hallmark == null)
+                fields.FindProperty("hallmark").objectReferenceValue = MinigameBuilder.Hallmark(def.tier >= 3 ? "Crown" : def.category == ProductCategory.Medicine ? "Serpent" : "Sun");
+            fields.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(so);
             list.Add(so);
         }
@@ -302,7 +315,6 @@ public static class ShopTestSceneBuilder
             s.startingMoney = 50; // enough to sit down at the cup table right away
         }
         // the price multipliers live on the Rarity and Condition assets now, these are only the fallbacks
-        if (s.defaultRarity == null) s.defaultRarity = ShopContentBuilder.Rarity(0);
         if (s.defaultCondition == null) s.defaultCondition = ShopContentBuilder.Condition(2);
         if (s.appraisal == null) s.appraisal = MinigameBuilder.AppraisalSettings;
         if (s.itemSounds == null) s.itemSounds = ShopWorldBuilder.ItemSounds;
@@ -332,7 +344,7 @@ public static class ShopTestSceneBuilder
         return s;
     }
 
-    private static List<CustomerTypeSO> BuildCustomerTypes(List<ProductSO> products)
+    private static List<CustomerTypeSO> BuildCustomerTypes(List<ShopProduct> products)
     {
         List<CustomerTypeSO> list = new List<CustomerTypeSO>();
         // same rule as the products: numbers only go in when the file is new, later rebuilds leave them alone
@@ -348,7 +360,7 @@ public static class ShopTestSceneBuilder
             villager.maxItems = 2;
             villager.pickDelay = 1f;
             villager.patience = 60f;
-            villager.wantedProducts = new ProductSO[0];
+            villager.wantedProducts = new ShopProduct[0];
             villager.bodyColor = new Color(0.45f, 0.45f, 0.50f);
             villager.maskColor = new Color(0.90f, 0.90f, 0.85f);
             villager.haggleChance = 0.45f;
@@ -372,7 +384,7 @@ public static class ShopTestSceneBuilder
             stranger.maxItems = 3;
             stranger.pickDelay = 0.6f;
             stranger.patience = 40f;
-            stranger.wantedProducts = new ProductSO[0];
+            stranger.wantedProducts = new ShopProduct[0];
             stranger.bodyColor = new Color(0.15f, 0.15f, 0.18f);
             stranger.maskColor = new Color(0.60f, 0.10f, 0.10f);
             stranger.haggleChance = 0.7f;
@@ -387,7 +399,7 @@ public static class ShopTestSceneBuilder
 
         // the old man from the GDD, only comes for the mirror
         CustomerTypeSO oldMan = ShopContentBuilder.LoadOrCreate<CustomerTypeSO>(CustomersDir + "/OldMan.asset", out bool oldManNew);
-        ProductSO mirror = products.Find(p => p.productName == "King's Mirror");
+        ShopProduct mirror = products.Find(p => p.DisplayName == "King's Mirror");
         if (oldManNew)
         {
             oldMan.displayName = "Old Man";
@@ -398,7 +410,7 @@ public static class ShopTestSceneBuilder
             oldMan.maxItems = 1;
             oldMan.pickDelay = 2f;
             oldMan.patience = 120f;
-            oldMan.wantedProducts = mirror != null ? new[] { mirror } : new ProductSO[0];
+            oldMan.wantedProducts = mirror != null ? new[] { mirror } : new ShopProduct[0];
             oldMan.bodyColor = new Color(0.35f, 0.30f, 0.25f);
             oldMan.maskColor = new Color(0.80f, 0.70f, 0.50f);
             oldMan.haggleChance = 0.3f;
@@ -1048,7 +1060,7 @@ public static class ShopTestSceneBuilder
 
     // ---------------------------------------------------------------- scene
 
-    private static void BuildScene(Materials mats, List<ProductSO> products, ShopSettingsSO settings, DaySettingsSO daySettings,
+    private static void BuildScene(Materials mats, List<ShopProduct> products, ShopSettingsSO settings, DaySettingsSO daySettings,
         List<CustomerTypeSO> types, GameObject customerPrefab, GameObject checkoutPrefab, GameObject playerPrefab,
         GameObject hudPrefab, TMP_FontAsset hudFont, Material hudTextMaterial)
     {
@@ -1057,7 +1069,7 @@ public static class ShopTestSceneBuilder
         settings = AssetDatabase.LoadAssetAtPath<ShopSettingsSO>(DataDir + "/ShopSettings.asset");
         daySettings = AssetDatabase.LoadAssetAtPath<DaySettingsSO>(DataDir + "/DaySettings.asset");
         for (int i = 0; i < products.Count; i++)
-            products[i] = AssetDatabase.LoadAssetAtPath<ProductSO>(ProductsDir + "/" + SafeName(ProductDefs[i].name) + ".asset");
+            products[i] = AssetDatabase.LoadAssetAtPath<ShopProduct>(ProductsDir + "/" + SafeName(ProductDefs[i].name) + ".asset");
         string[] typeFiles = { "Villager", "MaskedStranger", "OldMan" };
         for (int i = 0; i < types.Count && i < typeFiles.Length; i++)
             types[i] = AssetDatabase.LoadAssetAtPath<CustomerTypeSO>(CustomersDir + "/" + typeFiles[i] + ".asset");
@@ -1287,7 +1299,7 @@ public static class ShopTestSceneBuilder
 
         for (int i = 0; i < spots.Length && i < loot.GetLength(0); i++)
         {
-            ProductSO product = products[loot[i, 0]];
+            ShopProduct product = products[loot[i, 0]];
             GameObject go = new GameObject(product.DisplayName);
             go.transform.SetParent(pickups.transform, false);
             go.transform.position = new Vector3(spots[i].x, 0f, spots[i].y);

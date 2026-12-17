@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -61,7 +63,8 @@ public class HaggleGame : MinigameScreen
     private readonly PlayerLock playerLock = new PlayerLock();
     private StationAudio audioOut;
 
-    private Customer customer;
+    private System.Action<int> sell;
+    private System.Action walkOut;
     private int list;
     private int limit;
     private int offer;
@@ -100,11 +103,25 @@ public class HaggleGame : MinigameScreen
 
     public void Begin(Customer who, CheckoutCounter counter)
     {
-        if (playing || who == null || settings == null) return;
+        if (who == null) return;
+        Begin(who.Basket, who.Type, price =>
+        {
+            if (who == null) return;
+            if (ShopManager.instance != null) ShopManager.instance.CompleteSale(who, price);
+            who.CompletePurchase();
+        }, () =>
+        {
+            if (who != null) who.WalkOut();
+        });
+    }
 
-        customer = who;
-        CustomerTypeSO type = who.Type;
-        list = Mathf.Max(1, who.BasketTotal);
+    public bool Begin(IReadOnlyList<ShopUnit> basket, CustomerTypeSO type, System.Action<int> onSale, System.Action onWalkOut)
+    {
+        if (playing || settings == null || basket == null || basket.Count == 0) return false;
+
+        sell = onSale;
+        walkOut = onWalkOut;
+        list = Mathf.Max(1, basket.Sum(item => item.Price));
 
         Vector2 pay = type != null ? type.maxPay : new Vector2(0.95f, 1.3f);
         // a shop with a good name gets away with more
@@ -120,25 +137,25 @@ public class HaggleGame : MinigameScreen
 
         Show("HAGGLE", "", "A / D  CHANGE PRICE      E  ASK      T  TAKE THEIR OFFER      ESC  NO DEAL");
         if (nameText != null) nameText.text = (type != null ? type.displayName : "Customer").ToUpperInvariant();
-        if (itemsText != null) itemsText.text = BasketLines(who);
+        if (itemsText != null) itemsText.text = BasketLines(basket);
         if (listText != null) listText.text = "On the shelf  " + ShopManager.FormatMoney(list);
         SetButtons(true);
         SetMood(settings.calm, settings.Line(settings.calm, offer));
         Refresh();
+        return true;
     }
 
     // one line per item. Rarity colours are made for dark backgrounds, so on the paper card they get darker ink
-    private static string BasketLines(Customer who)
+    private static string BasketLines(IReadOnlyList<ShopUnit> basket)
     {
         var sb = new System.Text.StringBuilder();
-        ShopSettingsSO settings = ShopManager.instance != null ? ShopManager.instance.Settings : null;
-        foreach (ShopItem item in who.Basket)
+        foreach (ShopUnit item in basket)
         {
-            RaritySO rarity = settings != null ? settings.RarityOf(item.product) : item.Rarity;
-            ConditionSO condition = settings != null ? settings.ConditionOf(item) : item.condition;
-            int price = ShopManager.instance != null ? ShopManager.instance.GetSellPrice(item) : item.product.basePrice;
+            RaritySO rarity = item.Rarity;
+            ConditionSO condition = item.Wear;
+            int price = item.Price;
 
-            sb.Append(item.DisplayName);
+            sb.Append(item.Name);
             if (rarity != null)
             {
                 Color ink = Color.Lerp(rarity.color, Color.black, 0.45f);
@@ -146,8 +163,8 @@ public class HaggleGame : MinigameScreen
             }
             if (condition != null) sb.Append("  ").Append(condition.DisplayName);
             // short and a size down, or a cleaned item's line wraps on the card
-            if (item.IsCleaned) sb.Append(" <size=85%><color=#5d7d48>").Append(item.cleaned >= 100 ? "spotless" : "cleaned " + item.cleaned + "%").Append("</color></size>");
-            if (item.IsAppraised) sb.Append("  ").Append(item.appraisal);
+            if (item.Cleaned > 0) sb.Append(" <size=85%><color=#5d7d48>").Append(item.Cleaned >= 100 ? "spotless" : "cleaned " + item.Cleaned + "%").Append("</color></size>");
+            if (item.IsAppraised) sb.Append("  ").Append(item.Appraisal);
             sb.Append("  ").AppendLine(ShopManager.FormatMoney(price));
         }
         return sb.ToString().TrimEnd();
@@ -252,11 +269,7 @@ public class HaggleGame : MinigameScreen
         audioOut.Play(settings.coins);
         Stamp("SOLD  " + ShopManager.FormatMoney(price), new Color(0.27f, 0.45f, 0.22f));
 
-        if (customer != null)
-        {
-            if (ShopManager.instance != null) ShopManager.instance.CompleteSale(customer, price);
-            customer.CompletePurchase();
-        }
+        sell?.Invoke(price);
 
         yield return new WaitForSecondsRealtime(1.4f);
         Close();
@@ -269,7 +282,7 @@ public class HaggleGame : MinigameScreen
         Finished?.Invoke(Outcome.WalkedOut);
         audioOut.Play(settings.walkOut);
         Stamp("NO SALE", new Color(0.6f, 0.17f, 0.1f));
-        if (customer != null) customer.WalkOut();
+        walkOut?.Invoke();
 
         yield return new WaitForSecondsRealtime(1.6f);
         Close();
@@ -277,19 +290,16 @@ public class HaggleGame : MinigameScreen
 
     private void Close()
     {
-        customer = null;
+        sell = null;
+        walkOut = null;
         Hide();
         playerLock.Release();
     }
 
     private void OnDisable()
     {
-        if (playing && customer != null)
-        {
-            // never leave a customer stuck at the till: sell at the shelf price
-            if (ShopManager.instance != null) ShopManager.instance.CompleteSale(customer, list);
-            customer.CompletePurchase();
-        }
+        // never leave a customer stuck at the till: sell at the shelf price
+        if (playing) sell?.Invoke(list);
         playing = false;
         playerLock.Release();
     }

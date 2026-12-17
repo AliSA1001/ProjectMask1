@@ -114,7 +114,7 @@ public class CustomerAudio : MonoBehaviour
     }
 
     // the goods coming off the board, from the shelf, not in the player's ears
-    private void Took(Customer who, ShopItem item, Vector3 at)
+    private void Took(Customer who, ShopUnit item, Vector3 at)
     {
         ItemAudio.Pickup(item, at, false);
     }

@@ -91,11 +91,11 @@ internal static class ShopWorldBuilder
         string dir = Root + "/Art/Products";
         if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Root + "/Art", "Products");
         var todoPaths = new List<string>();
-        foreach (string guid in AssetDatabase.FindAssets("t:ProductSO", new[] { Root + "/Data/Products" }))
+        foreach (string guid in AssetDatabase.FindAssets("t:ShopProduct", new[] { ShopTestSceneBuilder.ProductsDir }))
         {
             string ap = AssetDatabase.GUIDToAssetPath(guid);
-            ProductSO p = AssetDatabase.LoadAssetAtPath<ProductSO>(ap);
-            if (p != null && p.icon == null && p.displayPrefab != null) todoPaths.Add(ap);
+            ShopProduct p = AssetDatabase.LoadAssetAtPath<ShopProduct>(ap);
+            if (p != null && p.Icon == null && p.DisplayPrefab != null) todoPaths.Add(ap);
         }
         if (todoPaths.Count == 0) return;
 
@@ -130,9 +130,9 @@ internal static class ShopWorldBuilder
 
             foreach (string productPath in todoPaths)
             {
-                ProductSO p = AssetDatabase.LoadAssetAtPath<ProductSO>(productPath);
-                if (p == null || p.displayPrefab == null) continue;
-                GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(p.displayPrefab, stage);
+                ShopProduct p = AssetDatabase.LoadAssetAtPath<ShopProduct>(productPath);
+                if (p == null || p.DisplayPrefab == null) continue;
+                GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(p.DisplayPrefab, stage);
                 go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 200f, 0f));
                 Bounds b = BoundsOf(go);
                 float dist = b.extents.magnitude / Mathf.Tan(13f * Mathf.Deg2Rad) * 0.8f;
@@ -173,7 +173,7 @@ internal static class ShopWorldBuilder
 
         foreach (var (productPath, path) in made)
         {
-            ProductSO product = AssetDatabase.LoadAssetAtPath<ProductSO>(productPath);
+            ShopProduct product = AssetDatabase.LoadAssetAtPath<ShopProduct>(productPath);
             if (product == null) continue;
             TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
             if (ti != null && ti.textureType != TextureImporterType.Sprite)
@@ -183,7 +183,9 @@ internal static class ShopWorldBuilder
                 ti.alphaIsTransparency = true;
                 ti.SaveAndReimport();
             }
-            product.icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            var fields = new SerializedObject(product);
+            fields.FindProperty("icon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            fields.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(product);
         }
     }
@@ -554,20 +556,28 @@ internal static class ShopWorldBuilder
     }
 
     // what each product sounds like in the hands. The jars and the venom vial have a little liquid in them
-    public static void SoundOf(ProductSO product)
+    public static void SoundOf(ShopProduct product)
     {
         if (product == null) return;
-        switch (product.productName)
+        var fields = new SerializedObject(product);
+        switch (product.DisplayName)
         {
-            case "Old Jar": product.soundKind = ItemSoundKind.Glass; product.sloshes = true; break;
-            case "Rusty Can": product.soundKind = ItemSoundKind.Metal; product.sloshes = true; break;
-            case "Snake Venom": product.soundKind = ItemSoundKind.Glass; product.sloshes = true; break;
-            case "Bandages": product.soundKind = ItemSoundKind.Cloth; product.sloshes = false; break;
-            case "Pistol Ammo": product.soundKind = ItemSoundKind.Metal; product.sloshes = false; break;
-            case "Amethyst": product.soundKind = ItemSoundKind.Stone; product.sloshes = false; break;
-            case "King's Mirror": product.soundKind = ItemSoundKind.Mirror; product.sloshes = false; break;
+            case "Old Jar": Sound(fields, ItemSoundKind.Glass, true); break;
+            case "Rusty Can": Sound(fields, ItemSoundKind.Metal, true); break;
+            case "Snake Venom": Sound(fields, ItemSoundKind.Glass, true); break;
+            case "Bandages": Sound(fields, ItemSoundKind.Cloth, false); break;
+            case "Pistol Ammo": Sound(fields, ItemSoundKind.Metal, false); break;
+            case "Amethyst": Sound(fields, ItemSoundKind.Stone, false); break;
+            case "King's Mirror": Sound(fields, ItemSoundKind.Mirror, false); break;
         }
+        fields.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(product);
+    }
+
+    private static void Sound(SerializedObject fields, ItemSoundKind kind, bool sloshes)
+    {
+        fields.FindProperty("soundKind").enumValueIndex = (int)kind;
+        fields.FindProperty("sloshes").boolValue = sloshes;
     }
 
     // ---------------------------------------------------------------- the things to order

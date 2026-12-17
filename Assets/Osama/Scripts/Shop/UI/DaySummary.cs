@@ -94,13 +94,13 @@ public class DaySummary : MonoBehaviour
         items += who.BasketCount;
         // what each item really fetched: its share of what was paid, haggling included
         int shelfSum = 0;
-        foreach (ShopItem item in who.Basket) shelfSum += ShopManager.instance.GetSellPrice(item);
-        foreach (ShopItem item in who.Basket)
+        foreach (ShopUnit item in who.Basket) shelfSum += item.Price;
+        foreach (ShopUnit item in who.Basket)
         {
-            int price = shelfSum > 0 ? Mathf.RoundToInt(total * (float)ShopManager.instance.GetSellPrice(item) / shelfSum) : 0;
+            int price = shelfSum > 0 ? Mathf.RoundToInt(total * (float)item.Price / shelfSum) : 0;
             if (price <= bestPrice) continue;
             bestPrice = price;
-            bestName = item.DisplayName;
+            bestName = item.Name;
         }
     }
 

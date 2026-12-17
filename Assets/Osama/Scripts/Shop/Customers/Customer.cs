@@ -44,7 +44,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
 
     public CustomerTypeSO Type => customerType;
     public State CurrentState { get; private set; }
-    public IReadOnlyList<ShopItem> Basket => basket;
+    public IReadOnlyList<ShopUnit> Basket => basket;
     public int BasketCount => basket.Count;
     public int BasketTotal { get; private set; }
     public bool Paid { get; private set; }
@@ -64,8 +64,8 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         get
         {
             if (customerType == null || customerType.wantedProducts == null) return null;
-            foreach (ProductSO p in customerType.wantedProducts)
-                if (p != null && p.icon != null) return p.icon;
+            foreach (ShopProduct p in customerType.wantedProducts)
+                if (p != null && p.Icon != null) return p.Icon;
             return null;
         }
     }
@@ -81,7 +81,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     public static event Action<Customer, Unhappy> AnyLeftUnhappy;
 
     public event Action<Customer, State> OnStateChanged;
-    public event Action<Customer, ShopItem, Vector3> OnTook; // lifted an item off a shelf, and where
+    public event Action<Customer, ShopUnit, Vector3> OnTook; // lifted an item off a shelf, and where
     public event Action<Customer> OnLeft; // fired right before the object gets destroyed
 
     private ICustomerMover mover;
@@ -89,7 +89,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     private Transform entrancePoint;
     private Transform exitPoint;
 
-    private readonly List<ShopItem> basket = new List<ShopItem>();
+    private readonly List<ShopUnit> basket = new List<ShopUnit>();
     private ShelfSlot targetSlot;
     private int itemsWanted;
     private int browseTries;
@@ -227,7 +227,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         }
     }
 
-    public bool Wants(ProductSO product)
+    public bool Wants(ShopProduct product)
     {
         return customerType == null || customerType.Wants(product);
     }
@@ -238,8 +238,8 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         {
             int price = targetSlot.Price; // read it before Take() clears it
             Vector3 from = targetSlot.transform.position;
-            ShopItem item = targetSlot.Take();
-            if (item.IsValid)
+            ShopUnit item = targetSlot.Take();
+            if (!item.IsEmpty)
             {
                 basket.Add(item);
                 BasketTotal += price;
@@ -258,12 +258,12 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
         targetSlot = null;
     }
 
-    private void ShowInHand(ShopItem item)
+    private void ShowInHand(ShopUnit item)
     {
-        if (handPoint == null || item.product.displayPrefab == null) return;
+        if (handPoint == null || item.Product.DisplayPrefab == null) return;
 
         if (handVisual != null) Destroy(handVisual);
-        handVisual = Instantiate(item.product.displayPrefab, handPoint.position, transform.rotation * Quaternion.Euler(0f, 180f, 0f), handPoint);
+        handVisual = Instantiate(item.Product.DisplayPrefab, handPoint.position, transform.rotation * Quaternion.Euler(0f, 180f, 0f), handPoint);
         foreach (Collider c in handVisual.GetComponentsInChildren<Collider>()) c.enabled = false;
         foreach (Renderer r in handVisual.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         item.ApplyLook(handVisual);
@@ -321,7 +321,7 @@ public class Customer : MonoBehaviour, IInteractable, IInteractionPrompt
     public void WalkOut()
     {
         Vector3 drop = checkout != null ? checkout.transform.position + checkout.transform.forward * 0.8f : transform.position;
-        foreach (ShopItem item in basket)
+        foreach (ShopUnit item in basket)
         {
             bool placed = false;
             foreach (Shelf shelf in Shelf.All)

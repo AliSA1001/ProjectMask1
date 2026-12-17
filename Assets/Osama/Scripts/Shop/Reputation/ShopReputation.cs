@@ -123,25 +123,25 @@ public class ShopReputation : MonoBehaviour
 
             // what each item came to of the total, in case the price was haggled
             int shelfSum = 0;
-            foreach (ShopItem item in customer.Basket) shelfSum += ShopManager.instance.GetSellPrice(item);
+            foreach (ShopUnit item in customer.Basket) shelfSum += item.Price;
 
-            foreach (ShopItem item in customer.Basket)
+            foreach (ShopUnit item in customer.Basket)
             {
-                if (item.fake && item.appraisal == Appraisal.Certified)
+                if (item.Fake && item.Appraisal == Appraisal.Certified)
                 {
                     AddGoodwill(settings.soldCertifiedForgery, "Word is out: you sold a fake as genuine");
                 }
-                else if (item.fake && item.appraisal == Appraisal.None)
+                else if (item.Fake && item.Appraisal == Appraisal.None)
                 {
-                    int share = shelfSum > 0 ? Mathf.RoundToInt(total * (float)ShopManager.instance.GetSellPrice(item) / shelfSum) : 0;
+                    int share = shelfSum > 0 ? Mathf.RoundToInt(total * (float)item.Price / shelfSum) : 0;
                     complaints.Add(new Complaint
                     {
-                        item = item.DisplayName,
+                        item = item.Name,
                         paid = share,
                         tier = item.Rarity != null ? item.Rarity.tier : 2
                     });
                 }
-                else if (!item.fake && item.appraisal == Appraisal.Certified)
+                else if (!item.Fake && item.Appraisal == Appraisal.Certified)
                 {
                     gain += settings.soldCertifiedGenuine;
                 }

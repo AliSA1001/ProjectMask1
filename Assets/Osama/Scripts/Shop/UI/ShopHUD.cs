@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// money, what the player is carrying, open/closed and a little "+$17" when a sale goes through.
+// money, open/closed and a little "+$17" when a sale goes through.
 // All fields are optional, leave one empty and it gets skipped
 [AddComponentMenu("Shop/UI/Shop HUD")]
 public class ShopHUD : MonoBehaviour
@@ -12,8 +12,6 @@ public class ShopHUD : MonoBehaviour
     [Header("Parts (set up by the Tools > Shop builders)")]
     [Tooltip("Text that shows the player's money. Rolls to the new value and flashes green (money in) or red (money out)")]
     [SerializeField] private TMP_Text moneyText;
-    [Tooltip("Text that lists what the player is carrying and which item gets placed next")]
-    [SerializeField] private TMP_Text carryText;
     [Tooltip("Text that shows OPEN or CLOSED")]
     [SerializeField] private TMP_Text shopStateText;
     [Tooltip("Text that pops up \"+$17  Customer\" when a sale goes through")]
@@ -59,9 +57,6 @@ public class ShopHUD : MonoBehaviour
             UpdateShopState(ShopManager.instance.IsOpen);
         }
 
-        if (PlayerCarry.instance != null)
-            PlayerCarry.instance.OnChanged += UpdateCarry;
-
         if (ShopReputation.instance != null)
         {
             ShopReputation.instance.OnChanged += UpdateReputation;
@@ -70,7 +65,6 @@ public class ShopHUD : MonoBehaviour
 
         if (saleText != null) saleText.gameObject.SetActive(false);
         if (noticeText != null) noticeText.gameObject.SetActive(false);
-        UpdateCarry();
         UpdateReputation();
 
         if (hideAtStations != null)
@@ -105,7 +99,6 @@ public class ShopHUD : MonoBehaviour
             ShopManager.instance.OnOpenChanged -= UpdateShopState;
             ShopManager.instance.OnSaleCompleted -= ShowSale;
         }
-        if (PlayerCarry.instance != null) PlayerCarry.instance.OnChanged -= UpdateCarry;
         if (ShopReputation.instance != null)
         {
             ShopReputation.instance.OnChanged -= UpdateReputation;
@@ -232,49 +225,5 @@ public class ShopHUD : MonoBehaviour
         yield return new WaitForSeconds(salePopupTime);
         saleText.gameObject.SetActive(false);
         saleRoutine = null;
-    }
-
-    private void UpdateCarry()
-    {
-        if (carryText == null) return;
-
-        PlayerCarry carry = PlayerCarry.instance;
-        if (carry == null || carry.IsEmpty)
-        {
-            carryText.text = "Hands: empty";
-            return;
-        }
-
-        // group the same items together: "Old Jar x2, Pistol Ammo". A dirty jar and a clean jar
-        // are different items, they sell for different money, so they get their own entry
-        List<ShopItem> order = new List<ShopItem>();
-        List<int> counts = new List<int>();
-        foreach (ShopItem item in carry.Items)
-        {
-            int at = order.FindIndex(o => o.StacksWith(item));
-            if (at >= 0) counts[at]++;
-            else
-            {
-                order.Add(item);
-                counts.Add(1);
-            }
-        }
-
-        List<string> parts = new List<string>();
-        for (int i = 0; i < order.Count; i++)
-            parts.Add(counts[i] > 1 ? Name(order[i]) + " x" + counts[i] : Name(order[i]));
-
-        carryText.text = $"Hands ({carry.Count}/{carry.Capacity}): {string.Join(", ", parts)}\nNext to place: {Name(carry.Selected)}";
-    }
-
-    // the name in its rarity colour, so a Legendary in your hands stands out. Two jars that differ only in how
-    // well they were cleaned or what the desk said get a small tag each, or the list would read "Old Jar, Old Jar"
-    private static string Name(ShopItem item)
-    {
-        RaritySO rarity = ShopManager.instance != null ? ShopManager.instance.Settings.RarityOf(item.product) : item.Rarity;
-        string name = rarity != null ? rarity.Coloured(item.DisplayName) : item.DisplayName;
-        if (item.IsCleaned) name += " <size=80%><color=#a9c98f>" + (item.cleaned >= 100 ? "spotless" : item.cleaned + "%") + "</color></size>";
-        if (item.IsAppraised) name += " <size=80%>" + item.AppraisalLabel + "</size>";
-        return name;
     }
 }

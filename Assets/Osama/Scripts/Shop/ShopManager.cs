@@ -100,16 +100,6 @@ public class ShopManager : MonoBehaviour
         OnOpenChanged?.Invoke(open);
     }
 
-    public int GetSellPrice(ShopItem item)
-    {
-        return settings.GetSellPrice(item);
-    }
-
-    public int GetSellPrice(ProductSO product)
-    {
-        return settings.GetSellPrice(product);
-    }
-
     public static string FormatMoney(int amount)
     {
         if (instance != null && instance.settings != null) return instance.settings.FormatMoney(amount);
@@ -150,7 +140,7 @@ public class ShopManager : MonoBehaviour
             {
                 if (slot.IsEmpty) continue;
                 if (slot.IsReserved && slot.ReservedBy != customer) continue;
-                if (!customer.Wants(slot.Item.product)) continue;
+                if (!customer.Wants(slot.Item.Product)) continue;
                 candidates.Add(slot);
             }
         }

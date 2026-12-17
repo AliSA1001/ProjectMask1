@@ -36,7 +36,7 @@ public class CustomerTypeSO : ScriptableObject
 
     [Header("What they want")]
     [Tooltip("Leave empty for 'anything on the shelves'. Fill it for quest items etc")]
-    public ProductSO[] wantedProducts;
+    public ShopProduct[] wantedProducts;
 
     [Header("Sound")]
     [Tooltip("soft shoes instead of heavy boots on the floorboards")]
@@ -57,7 +57,7 @@ public class CustomerTypeSO : ScriptableObject
         return Random.Range(minItems, Mathf.Max(minItems, maxItems) + 1);
     }
 
-    public bool Wants(ProductSO product)
+    public bool Wants(ShopProduct product)
     {
         if (wantedProducts == null || wantedProducts.Length == 0) return true;
         return System.Array.IndexOf(wantedProducts, product) >= 0;
