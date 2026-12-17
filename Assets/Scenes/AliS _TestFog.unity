@@ -13354,7 +13354,7 @@ PrefabInstance:
       objectReference: {fileID: 1732015841}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: gunDamage
-      value: 50
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: muzzleEffect
@@ -13366,7 +13366,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: StaggerAmountPerBullet
-      value: 35
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4999125373475588159, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: 'ShotSounds.Array.data[0]'
@@ -25889,7 +25889,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027735868961003012, guid: 754b30864984a294c9bc97c0a6ae8801, type: 3}
       propertyPath: maxHealth
-      value: 10000
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 4228471557126024476, guid: 754b30864984a294c9bc97c0a6ae8801, type: 3}
       propertyPath: m_Speed
