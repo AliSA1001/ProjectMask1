@@ -1,0 +1,252 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60d880b25bf806745aa79bbf7e7b8d34, type: 3}
+  m_Name: CardKeeperVoice
+  m_EditorClassIdentifier: Assembly-CSharp::CardVoiceSO
+  lines:
+  - moment: 0
+    text: Care for a game, stranger?
+    clip: {fileID: 8300000, guid: 61bb0475470cb3c4ba49eeb63c88481c, type: 3}
+  - moment: 0
+    text: You walk past me every night. Sit, for once.
+    clip: {fileID: 8300000, guid: 6a5cad226bed18c4a937d6df3b47a2fe, type: 3}
+  - moment: 0
+    text: The cards have been asking after you.
+    clip: {fileID: 8300000, guid: 2b2cb881a939517408687f359ce983d4, type: 3}
+  - moment: 0
+    text: Come in out of the fog. It costs you only a little.
+    clip: {fileID: 8300000, guid: f6d1df268d02b504583e1c1c15f73951, type: 3}
+  - moment: 1
+    text: Sit down. Let us see what you are hiding.
+    clip: {fileID: 8300000, guid: 959be81c0b884ae4aa9920016807c6bf, type: 3}
+  - moment: 1
+    text: Good. Keep your hands where I can see them.
+    clip: {fileID: 8300000, guid: c405aa99f3a34f040a7a0601cb14d715, type: 3}
+  - moment: 1
+    text: Ah. A face worth covering.
+    clip: {fileID: 8300000, guid: e85503164894d9d4b9ca6d88abe04d70, type: 3}
+  - moment: 2
+    text: Empty pockets? Then we have nothing to discuss.
+    clip: {fileID: 8300000, guid: f9b499b5a66e837469a5eca67b95874a, type: 3}
+  - moment: 2
+    text: Come back when something jingles.
+    clip: {fileID: 8300000, guid: 355553b8fe1e3044ea93105c201b02d8, type: 3}
+  - moment: 3
+    text: Three antiques. Take two, and you take the pot.
+    clip: {fileID: 8300000, guid: 0d6e0d0d5d6e10e4c823fe11fc5ff50d, type: 3}
+  - moment: 3
+    text: My grandfather played this table. He lost it twice.
+    clip: {fileID: 8300000, guid: 4737510c065d610499db64e9d188fe6b, type: 3}
+  - moment: 3
+    text: Every card tells the truth. Until you cover it.
+    clip: {fileID: 8300000, guid: 0009eb82a775994488708b4d23875ff8, type: 3}
+  - moment: 4
+    text: The second piece. Mind how many cards you have left.
+    clip: {fileID: 8300000, guid: 71f9b53c42a5bbc4e80941727f5a5b04, type: 3}
+  - moment: 4
+    text: Again, then. Slower this time.
+    clip: {fileID: 8300000, guid: a0e33ce0c2a5b9e4d8ca1340e087f38c, type: 3}
+  - moment: 5
+    text: One piece left. Now we find out who you are.
+    clip: {fileID: 8300000, guid: b0182767eee71f54e92b88f03d4dd0d8, type: 3}
+  - moment: 5
+    text: The last one. I always enjoy the last one.
+    clip: {fileID: 8300000, guid: 900f660c6c42dcd4298fefb9886db8a6, type: 3}
+  - moment: 6
+    text: Interesting choice.
+    clip: {fileID: 8300000, guid: 62a2716067dff8445b717b19132b2560, type: 3}
+  - moment: 6
+    text: So early? How generous of you.
+    clip: {fileID: 8300000, guid: aa788daef8cf8094faad0a65dd11d1d9, type: 3}
+  - moment: 6
+    text: That one has teeth.
+    clip: {fileID: 8300000, guid: aa355aff72979f7408d9b0f8ee50a694, type: 3}
+  - moment: 6
+    text: You do like to be noticed.
+    clip: {fileID: 8300000, guid: e55f82ed02675f343b760c6f455cbd58, type: 3}
+  - moment: 7
+    text: Is that all you have for me?
+    clip: {fileID: 8300000, guid: 3ff885611e6bd1d47a6c239c83024655, type: 3}
+  - moment: 7
+    text: A modest card. Or a patient one.
+    clip: {fileID: 8300000, guid: ddeb3631a8c11b04f8d3582e2238b710, type: 3}
+  - moment: 7
+    text: Hm. Saving something, are we?
+    clip: {fileID: 8300000, guid: 1ed365e45a6e802489e2ddfeade919c9, type: 3}
+  - moment: 8
+    text: Everyone hides something.
+    clip: {fileID: 8300000, guid: d39440bf9ab177a47bfc44f09d4088e2, type: 3}
+  - moment: 8
+    text: Face down. Now I am curious.
+    clip: {fileID: 8300000, guid: 3ff60d6afac69c242bdc98f46efba067, type: 3}
+  - moment: 8
+    text: And what is under that one, I wonder?
+    clip: {fileID: 8300000, guid: c5f0783c66b847f4d899d228a8a0b66f, type: 3}
+  - moment: 8
+    text: You looked at it twice before you covered it.
+    clip: {fileID: 8300000, guid: aeb4d830d7ea4764aa070cb5d252a1e6, type: 3}
+  - moment: 10
+    text: Forgive me. I was brought up without manners.
+    clip: {fileID: 8300000, guid: ce7c8c0f452531f41813758fd2de61e1, type: 3}
+  - moment: 10
+    text: There. Argue with that.
+    clip: {fileID: 8300000, guid: 2be9748cd24e12d4fb88b969a3aeb847, type: 3}
+  - moment: 10
+    text: I have been keeping this one warm.
+    clip: {fileID: 8300000, guid: 750a1f470b278f641986f651584fad9b, type: 3}
+  - moment: 11
+    text: Pay no attention to this one.
+    clip: {fileID: 8300000, guid: 16c9a62502191cd4faa8a31568b32df1, type: 3}
+  - moment: 11
+    text: I wouldn't trust that card.
+    clip: {fileID: 8300000, guid: fad4f34e4482b93449401d33aae8cbc2, type: 3}
+  - moment: 11
+    text: Nothing under here. Nothing at all.
+    clip: {fileID: 8300000, guid: a0a304642e7fc4146a82b701376e68a1, type: 3}
+  - moment: 11
+    text: Call it a fake, if you dare.
+    clip: {fileID: 8300000, guid: 8eda313cc30dc6d44942f8358ef5e798, type: 3}
+  - moment: 12
+    text: Now watch what it does.
+    clip: {fileID: 8300000, guid: d69040c56c9967548b193d0cab950b85, type: 3}
+  - moment: 12
+    text: Old tricks. Still good.
+    clip: {fileID: 8300000, guid: 776a79695ad9dcf49a5a128a6a13dd58, type: 3}
+  - moment: 9
+    text: Clever. Very clever.
+    clip: {fileID: 8300000, guid: 864d0441663684d4a8d58a768e80b5eb, type: 3}
+  - moment: 9
+    text: I had hoped you did not know that one.
+    clip: {fileID: 8300000, guid: 25906c23c185f89428b25daefb46cd98, type: 3}
+  - moment: 13
+    text: No. I don't believe you.
+    clip: {fileID: 8300000, guid: be55f16d2385be048804a6f8d5a3c5bf, type: 3}
+  - moment: 13
+    text: Turn it over. Now.
+    clip: {fileID: 8300000, guid: ca78ea0c5e729f24b9e4dc794b1e08d9, type: 3}
+  - moment: 13
+    text: That one is as false as my teeth.
+    clip: {fileID: 8300000, guid: d1fa33d9705698c45a02314aaaf42851, type: 3}
+  - moment: 14
+    text: A forgery. I could smell the glue.
+    clip: {fileID: 8300000, guid: 7934507afce6fdb4296a9e3a769422f3, type: 3}
+  - moment: 14
+    text: You will have to lie better than that.
+    clip: {fileID: 8300000, guid: 275a9af4c222c21419a33664b61d9c0c, type: 3}
+  - moment: 15
+    text: Hm. Genuine. My mistake.
+    clip: {fileID: 8300000, guid: b32c39da5d66fbf4fb6fc913483f4305, type: 3}
+  - moment: 15
+    text: Honest. How very rare in this village.
+    clip: {fileID: 8300000, guid: 3a00789fa2118194ba3c95d7711ac700, type: 3}
+  - moment: 16
+    text: You've been watching me, haven't you?
+    clip: {fileID: 8300000, guid: 31935f2e6f64110488bb237b324c28c0, type: 3}
+  - moment: 16
+    text: Sharp eyes. I shall remember that.
+    clip: {fileID: 8300000, guid: 76da8f54d09cce24f8452b6021133509, type: 3}
+  - moment: 16
+    text: Well. It fooled the last one.
+    clip: {fileID: 8300000, guid: 0a9fb1c8479621f4297aac15421a6368, type: 3}
+  - moment: 17
+    text: You see? I am an honest man. Mostly.
+    clip: {fileID: 8300000, guid: da356b6cd268a2841ab28e6baf3bf5c7, type: 3}
+  - moment: 17
+    text: Suspicion is expensive, stranger.
+    clip: {fileID: 8300000, guid: fe9c26bb3f5499a488dd8cb7e1d1bb31, type: 3}
+  - moment: 18
+    text: Use your little glass. It will not tell you everything.
+    clip: {fileID: 8300000, guid: 334026aac4d23954594edb653d959383, type: 3}
+  - moment: 18
+    text: Looking closer? Good. So do I.
+    clip: {fileID: 8300000, guid: 8d283340e34e4254bba0a34ab1f0bc42, type: 3}
+  - moment: 19
+    text: Let me see that a moment.
+    clip: {fileID: 8300000, guid: 3be18babc1234d04c9cf69b2be585cec, type: 3}
+  - moment: 19
+    text: Hold still. I only want a look.
+    clip: {fileID: 8300000, guid: 25b96bd126e596a4f861d9b819a965cd, type: 3}
+  - moment: 20
+    text: You hesitate too much.
+    clip: {fileID: 8300000, guid: ad715737ff081d543af0d4165596da24, type: 3}
+  - moment: 20
+    text: Take your time. The night is long.
+    clip: {fileID: 8300000, guid: 520b56233daadff479e62edba256c4fc, type: 3}
+  - moment: 20
+    text: The rain will stop before you choose.
+    clip: {fileID: 8300000, guid: af2bb223811ffdc4fbd8c5c72ba7823b, type: 3}
+  - moment: 21
+    text: Perhaps I shall pass.
+    clip: {fileID: 8300000, guid: e822f6e1fa5fa574d82fad78c4c62e53, type: 3}
+  - moment: 21
+    text: I have said enough.
+    clip: {fileID: 8300000, guid: 3b5b8db5a0d0a2947b47211b2ee6c4f6, type: 3}
+  - moment: 21
+    text: Keep it. I have other plans.
+    clip: {fileID: 8300000, guid: 59473338e28d3c84ba11223678a5e4ad, type: 3}
+  - moment: 22
+    text: Giving up so soon?
+    clip: {fileID: 8300000, guid: 80d9529bee7c0cf4095c91cdcafdc02e, type: 3}
+  - moment: 22
+    text: Patience. Or fear. They look the same from here.
+    clip: {fileID: 8300000, guid: 52b1c961265696d40936eb11ed764331, type: 3}
+  - moment: 22
+    text: As you wish.
+    clip: {fileID: 8300000, guid: 97367c12963e80647a90b8a56c2b917f, type: 3}
+  - moment: 23
+    text: Mine, I think.
+    clip: {fileID: 8300000, guid: 538c8bb9a26dbe24d937203ef35dad23, type: 3}
+  - moment: 23
+    text: It will look well on my shelf.
+    clip: {fileID: 8300000, guid: 7c74135c068d9904680a4a87b43dbed6, type: 3}
+  - moment: 24
+    text: Yours. Enjoy it while you have it.
+    clip: {fileID: 8300000, guid: f8e069e1a51a72b4594feea3e5d6b45e, type: 3}
+  - moment: 24
+    text: I was tired of looking at it anyway.
+    clip: {fileID: 8300000, guid: 8bdfd448ecdc8cd42bc180bf526e5fd2, type: 3}
+  - moment: 25
+    text: Even a mask cannot hide everything.
+    clip: {fileID: 8300000, guid: 620c9c766831d1b468e15a8e831a488a, type: 3}
+  - moment: 25
+    text: The table wins. The table always wins.
+    clip: {fileID: 8300000, guid: 11d8213a5b1bdd14596c9318046328df, type: 3}
+  - moment: 25
+    text: Do not be sad. You lose beautifully.
+    clip: {fileID: 8300000, guid: 1ed483e99dae38446b002b46bd7d955c, type: 3}
+  - moment: 26
+    text: Well played. I dislike saying that.
+    clip: {fileID: 8300000, guid: 07b4c003cd1441845a6d6907a466b4ea, type: 3}
+  - moment: 26
+    text: Take it. And do not smile, I can tell.
+    clip: {fileID: 8300000, guid: c8bd6f9b60eb5fc4fa4d73db85dca8d7, type: 3}
+  - moment: 26
+    text: Somebody taught you. I wonder who.
+    clip: {fileID: 8300000, guid: bd3475b57e5509940b41b275281a4aa4, type: 3}
+  - moment: 27
+    text: Another round?
+    clip: {fileID: 8300000, guid: ec726737e24f84d4c87676c440948f31, type: 3}
+  - moment: 27
+    text: Sit. One more. I insist.
+    clip: {fileID: 8300000, guid: f911807b18ab9d74aa33228914c17601, type: 3}
+  - moment: 28
+    text: Leaving? The cards will remember.
+    clip: {fileID: 8300000, guid: b4773fbcf5c4f024a8e68a87531f6fd3, type: 3}
+  - moment: 28
+    text: Mind the steps. And whatever is behind you.
+    clip: {fileID: 8300000, guid: f0f2f39546e5a7b4781ecba075a41851, type: 3}
+  - moment: 28
+    text: Good night, stranger. Cover your face.
+    clip: {fileID: 8300000, guid: 0cd6daba8fe96cb4a96bd724071f8524, type: 3}
+  - moment: 29
+    text: Running away counts as losing.
+    clip: {fileID: 8300000, guid: 4229c7adcbe380847a4867e29d1c8963, type: 3}

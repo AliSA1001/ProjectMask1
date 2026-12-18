@@ -82,6 +82,7 @@ public class Weather : MonoBehaviour
     private float flash;
     private bool rainyToday;
     private float indoor;
+    private float hush = 1f; // a roof over the head: the rain is quieter
     private float nextStrike;
 
     private ParticleSystem drops;
@@ -170,6 +171,7 @@ public class Weather : MonoBehaviour
         Camera cam = ViewCamera.Current;
         bool isInside = cam != null && ShopInterior.Contains(cam.transform.position);
         indoor = Mathf.MoveTowards(indoor, isInside ? 1f : 0f, Time.deltaTime * 1.5f);
+        hush = Mathf.MoveTowards(hush, cam != null ? RainShelter.Volume(cam.transform.position) : 1f, Time.deltaTime);
 
         UpdateRain(cam);
         UpdateSound();
@@ -246,7 +248,7 @@ public class Weather : MonoBehaviour
         bool changed = false;
         for (int i = 0; i < n; i++)
         {
-            if (!shelter.Contains(alive[i].position)) continue;
+            if (!shelter.Contains(alive[i].position) && !RainShelter.Covers(alive[i].position)) continue;
             alive[i].remainingLifetime = 0f;
             changed = true;
         }
@@ -274,7 +276,7 @@ public class Weather : MonoBehaviour
 
     private void UpdateSound()
     {
-        float v = rainVolume * rain;
+        float v = rainVolume * rain * hush;
         if (outside != null) outside.volume = v * Mathf.Lerp(1f, 0.35f, indoor);
         // behind the walls the rain outside loses its hiss
         if (outsideWalls != null) outsideWalls.cutoffFrequency = Mathf.Lerp(22000f, 1200f, indoor);

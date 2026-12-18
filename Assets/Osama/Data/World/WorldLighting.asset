@@ -115,24 +115,24 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  moonColor: {r: 0.85, g: 0.5, b: 0.55, a: 1}
+  moonColor: {r: 0.95, g: 0.42, b: 0.34, a: 1}
   moonIntensity:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.6
-      inSlope: -0.009999998
-      outSlope: -0.009999998
+      value: 0.75
+      inSlope: -0.012499997
+      outSlope: -0.012499997
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 4
-      value: 0.6
-      inSlope: -0.08277777
-      outSlope: -0.08277777
+      value: 0.75
+      inSlope: -0.10347221
+      outSlope: -0.10347221
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
@@ -140,8 +140,8 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 5.8
       value: 0
-      inSlope: -0.07777777
-      outSlope: -0.07777777
+      inSlope: -0.09722222
+      outSlope: -0.09722222
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
@@ -149,26 +149,26 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 19.6
       value: 0
-      inSlope: 0.1
-      outSlope: 0.1
+      inSlope: 0.125
+      outSlope: 0.125
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 20.6
-      value: 0.2
-      inSlope: 0.11764706
-      outSlope: 0.11764706
+      value: 0.25
+      inSlope: 0.14705883
+      outSlope: 0.14705883
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 24
-      value: 0.6
-      inSlope: 0.03529412
-      outSlope: 0.03529412
+      value: 0.75
+      inSlope: 0.04411765
+      outSlope: 0.04411765
       tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
@@ -873,5 +873,5 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  windowGlow: {r: 0.75, g: 0.4, b: 0.15, a: 1}
+  windowGlow: {r: 2.2, g: 0.66, b: 0.11000001, a: 2.2}
   previewHour: 10

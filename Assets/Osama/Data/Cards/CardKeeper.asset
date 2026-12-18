@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00acd624d4e1f5847ace00f236061300, type: 3}
+  m_Name: CardKeeper
+  m_EditorClassIdentifier: Assembly-CSharp::CardOpponentSO
+  id: keeper
+  displayName: The Card Keeper
+  deck:
+  - {fileID: 11400000, guid: 6bbf51133a892f349ac93e9383b7a6e9, type: 2}
+  - {fileID: 11400000, guid: 5db08c535fe12684a9d46328dda53910, type: 2}
+  - {fileID: 11400000, guid: 509bb84174f12f44380e2d1a7d32ae7c, type: 2}
+  - {fileID: 11400000, guid: 20e0ae6914160e443b306e0f2752c38d, type: 2}
+  - {fileID: 11400000, guid: 824c0e41ac33bab4e973270429e6ada1, type: 2}
+  - {fileID: 11400000, guid: 141bfcf5b2dea5d41b006d7936607457, type: 2}
+  - {fileID: 11400000, guid: b495dbe5ab7c66a40ba37b1bca546e1b, type: 2}
+  - {fileID: 11400000, guid: 7e5aeecbf03c6d64ead579484303a854, type: 2}
+  - {fileID: 11400000, guid: 366b46d9c7fe50e41ad9595fca1b0898, type: 2}
+  - {fileID: 11400000, guid: 40c9d1979b6e94a41a1b8744c12ecb67, type: 2}
+  - {fileID: 11400000, guid: c7f86e2061ec5bf459c493e6e643de71, type: 2}
+  - {fileID: 11400000, guid: e25b67dc4a11f2a4bb7c8350f454b2cf, type: 2}
+  - {fileID: 11400000, guid: 725de62be6624754586b727d65bdeab0, type: 2}
+  - {fileID: 11400000, guid: 5b524d7491dd0874ea56be30accb9674, type: 2}
+  - {fileID: 11400000, guid: 7fdcdc71e4a47a545a63c7dc0f1aedbf, type: 2}
+  - {fileID: 11400000, guid: acbf0a5047188c04f93cedcbad7d3cea, type: 2}
+  voice: {fileID: 11400000, guid: 1f0693801f68f2040b7396a99bf8d68b, type: 2}
+  bluff: 0.35
+  suspicion: 0.5
+  patience: 0.5
+  mistakes: 0.22
+  thinkTime: {x: 1.1, y: 3.4}
+  stake: 15
+  prize: 35
+  paidWinsPerDay: 1
+  cardPrizes:
+  - {fileID: 11400000, guid: 46019818c77921e4d9c14f52484c312f, type: 2}
+  - {fileID: 11400000, guid: 391e564977c048543a7591690baf276e, type: 2}
+  - {fileID: 11400000, guid: 1cda47b05af56cd4893ae7cf70fd4b86, type: 2}
+  - {fileID: 11400000, guid: a0285b55fdbb4f74d9c0508518068a4a, type: 2}
+  - {fileID: 11400000, guid: acbf0a5047188c04f93cedcbad7d3cea, type: 2}
+  - {fileID: 11400000, guid: 366b46d9c7fe50e41ad9595fca1b0898, type: 2}
+  - {fileID: 11400000, guid: 5b524d7491dd0874ea56be30accb9674, type: 2}
+  - {fileID: 11400000, guid: 5db08c535fe12684a9d46328dda53910, type: 2}
+  - {fileID: 11400000, guid: c7f86e2061ec5bf459c493e6e643de71, type: 2}
+  - {fileID: 11400000, guid: 6ebaa43be58f2e64e9c9c6d0e143d603, type: 2}
+  - {fileID: 11400000, guid: bfb274bd71b4e9043ba81b5040f6bf82, type: 2}
+  - {fileID: 11400000, guid: e25b67dc4a11f2a4bb7c8350f454b2cf, type: 2}
+  - {fileID: 11400000, guid: c9fc2f0323bbaa747b1ed1e28d110f9b, type: 2}
+  - {fileID: 11400000, guid: 618501bd37831fe4789a08a02d5f4170, type: 2}
+  - {fileID: 11400000, guid: b203c8e25c842f845b523eacce49fde4, type: 2}

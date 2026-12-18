@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheCrow
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: crow
+  displayName: The Crow
+  rules: +2 for each of your other open Monsters.
+  flavour: Where one lands, the others follow.
+  family: 1
+  strength: 3
+  cost: 3
+  fake: 0
+  power: 1
+  amount: 2
+  rarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
+  face: {fileID: 2100000, guid: f9604a4031916f04898b8f5e6a67385e, type: 2}

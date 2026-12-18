@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheAmethyst
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: amethyst
+  displayName: The Amethyst
+  rules: Win the round with it and draw 1 more card.
+  flavour: Worth a medicine. Or two.
+  family: 3
+  strength: 5
+  cost: 4
+  fake: 0
+  power: 18
+  amount: 1
+  rarity: {fileID: 11400000, guid: 93ef98a0b49aeb24a97641b7f354d6cd, type: 2}
+  face: {fileID: 2100000, guid: 1f1d4ad4c5cf2c14bb9e38be5447169a, type: 2}

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheBeakMask
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: beakmask
+  displayName: The Beak Mask
+  rules: Your side cannot be hurt this round.
+  flavour: Filled with herbs, and a little fear.
+  family: 2
+  strength: 4
+  cost: 4
+  fake: 0
+  power: 13
+  amount: 0
+  rarity: {fileID: 11400000, guid: 3d6d6122a62ada9478c1ed131c2a491f, type: 2}
+  face: {fileID: 2100000, guid: c06c6437e3e5fa24a855b0cd4e1a14cb, type: 2}

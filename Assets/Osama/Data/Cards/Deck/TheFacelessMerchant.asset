@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheFacelessMerchant
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: merchant
+  displayName: The Faceless Merchant
+  rules: Goes to the other side of the table. Draw 2 cards.
+  flavour: Somebody paid him to sit with you.
+  family: 0
+  strength: 5
+  cost: 1
+  fake: 0
+  power: 7
+  amount: 2
+  rarity: {fileID: 11400000, guid: 93ef98a0b49aeb24a97641b7f354d6cd, type: 2}
+  face: {fileID: 2100000, guid: bee9161f0bbe45a4a951fcac4df99cb4, type: 2}

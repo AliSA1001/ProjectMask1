@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheCounterfeitWatch
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: falsewatch
+  displayName: The Counterfeit Watch
+  rules: A fake. Can only be played masked.
+  flavour: It ticks. That is the problem.
+  family: 3
+  strength: 8
+  cost: 3
+  fake: 1
+  power: 0
+  amount: 0
+  rarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
+  face: {fileID: 2100000, guid: 302d0862d1e764e4dab5ce7eaca2ecdd, type: 2}

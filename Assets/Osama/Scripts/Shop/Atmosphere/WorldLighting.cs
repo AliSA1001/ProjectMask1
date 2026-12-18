@@ -154,7 +154,8 @@ public class WorldLighting : MonoBehaviour
         LightDirection = -toLight;
 
         float strength = IsDay ? settings.sunIntensity.Evaluate(h) : settings.moonIntensity.Evaluate(h);
-        strength *= 1f - 0.7f * Weather.Rain;
+        // rain clouds take most of the sun, the red moon still gets through
+        strength *= 1f - (IsDay ? 0.7f : 0.5f) * Weather.Rain;
         LightColor = IsDay ? settings.sunColor.Evaluate(t) : settings.moonColor;
         Daylight = IsDay ? Mathf.Clamp01(strength / 1.2f) : Mathf.Clamp01(strength / 1.2f);
         darknessNow = Mathf.Clamp01(settings.darkness.Evaluate(h));

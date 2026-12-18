@@ -1,0 +1,340 @@
+{
+  "materials": [
+    {
+      "name": "Keeper_Coat",
+      "albedo": "Keeper_Coat_albedo.png",
+      "normal": "Keeper_Coat_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.12,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Keeper_Waistcoat",
+      "albedo": "Keeper_Waistcoat_albedo.png",
+      "normal": "Keeper_Waistcoat_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.2,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Keeper_Leather",
+      "albedo": "Keeper_Leather_albedo.png",
+      "normal": "Keeper_Leather_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.38,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Keeper_Hat",
+      "albedo": "Keeper_Hat_albedo.png",
+      "normal": "Keeper_Hat_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.24,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Keeper_Mask",
+      "albedo": "Keeper_Mask_albedo.png",
+      "normal": "Keeper_Mask_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.35,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Keeper_Hair",
+      "albedo": "Keeper_Hair_albedo.png",
+      "normal": "Keeper_Hair_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.28,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Keeper_Brass",
+      "albedo": "Keeper_Brass_albedo.png",
+      "normal": "Keeper_Brass_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 1.0,
+      "smoothness": 0.5,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "CardTable_Wood",
+      "albedo": "CardTable_Wood_albedo.png",
+      "normal": "CardTable_Wood_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.34,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "CardTable_Leather",
+      "albedo": "CardTable_Leather_albedo.png",
+      "normal": "CardTable_Leather_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.34,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "CardChair_Leather",
+      "albedo": "CardChair_Leather_albedo.png",
+      "normal": "CardChair_Leather_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.36,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "CardSign_Paint",
+      "albedo": "CardSign_Paint_albedo.png",
+      "normal": "CardSign_Paint_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.22,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "CardSign_Iron",
+      "albedo": "CardSign_Iron_albedo.png",
+      "normal": "CardSign_Iron_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.7,
+      "smoothness": 0.34,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Card_Brass",
+      "albedo": "Card_Brass_albedo.png",
+      "normal": "Card_Brass_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 1.0,
+      "smoothness": 0.52,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Card_Glass",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.92,
+        0.97,
+        0.95,
+        0.12
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.95,
+      "emission": null,
+      "transparent": true,
+      "alphaClip": false
+    },
+    {
+      "name": "Card_Dial",
+      "albedo": "Card_Dial_albedo.png",
+      "normal": null,
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.6,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Card_Wax",
+      "albedo": "Card_Wax_albedo.png",
+      "normal": "Card_Wax_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.45,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "CardScreen_Wood",
+      "albedo": "CardScreen_Wood_albedo.png",
+      "normal": "CardScreen_Wood_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.16,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "CardCurtain_Velvet",
+      "albedo": "CardCurtain_Velvet_albedo.png",
+      "normal": "CardCurtain_Velvet_normal.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.08,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Card_Face",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.86,
+        0.8,
+        0.66,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.28,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Card_Back",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.3,
+        0.07,
+        0.07,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.28,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    },
+    {
+      "name": "Card_Edge",
+      "albedo": null,
+      "normal": null,
+      "color": [
+        0.74,
+        0.66,
+        0.5,
+        1
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.18,
+      "emission": null,
+      "transparent": false,
+      "alphaClip": false
+    }
+  ]
+}

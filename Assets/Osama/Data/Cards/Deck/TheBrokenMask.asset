@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheBrokenMask
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: brokenmask
+  displayName: The Broken Mask
+  rules: 'Your strongest other open card returns to your hand. Your candle: +4.'
+  flavour: Wear one half. Hide the other.
+  family: 2
+  strength: 3
+  cost: 1
+  fake: 0
+  power: 9
+  amount: 4
+  rarity: {fileID: 11400000, guid: 3fb64d3828988234b85cf62b799682b0, type: 2}
+  face: {fileID: 2100000, guid: 45c5404616955de4aadb47c95061d079, type: 2}

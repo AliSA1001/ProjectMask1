@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheFiveHeadedSnake
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: snake
+  displayName: The Five-Headed Snake
+  rules: Every open card on the other side loses 1.
+  flavour: Four heads sleep. One does not.
+  family: 1
+  strength: 4
+  cost: 5
+  fake: 0
+  power: 4
+  amount: 1
+  rarity: {fileID: 11400000, guid: 1a3ff6f0ac0d1d84ebeb3205de7df72a, type: 2}
+  face: {fileID: 2100000, guid: 40ffe61106c4d164783d864f45e28c4c, type: 2}

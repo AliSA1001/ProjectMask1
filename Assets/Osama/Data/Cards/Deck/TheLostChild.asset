@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 212f27ce5b1a2084cbce19b011883e02, type: 3}
+  m_Name: TheLostChild
+  m_EditorClassIdentifier: Assembly-CSharp::CardSO
+  id: child
+  displayName: The Lost Child
+  rules: See 3 cards in the other hand.
+  flavour: He knows every window in the village.
+  family: 0
+  strength: 4
+  cost: 4
+  fake: 0
+  power: 6
+  amount: 3
+  rarity: {fileID: 11400000, guid: ffa09e2b1e965ec45bad11724ed07877, type: 2}
+  face: {fileID: 2100000, guid: 3f6d10bd2193c76488283468de1e7525, type: 2}

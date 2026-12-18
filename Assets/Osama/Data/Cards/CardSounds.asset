@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53ebf5ec928442349a743686e53d66a9, type: 3}
+  m_Name: CardSounds
+  m_EditorClassIdentifier: Assembly-CSharp::CardSoundsSO
+  shuffle: {fileID: 8300000, guid: 9ed466ef6180b9d48b5b2dab5a117fe0, type: 3}
+  draw:
+  - {fileID: 8300000, guid: 0a04010e525f4044ca2d7ff9422d0e1e, type: 3}
+  - {fileID: 8300000, guid: b0ebf658f7e89614db498d3f0363606d, type: 3}
+  - {fileID: 8300000, guid: 21d9ecaedffe2764aa2c8b613b25c31c, type: 3}
+  slide:
+  - {fileID: 8300000, guid: a49f3f583a102d94789a9f46d2dadddb, type: 3}
+  - {fileID: 8300000, guid: de0389d501920f04b9a8fb53f14413c1, type: 3}
+  - {fileID: 8300000, guid: 8cac61f7dbd502f459ff3b1739059a74, type: 3}
+  flip:
+  - {fileID: 8300000, guid: caadbe0801bf03d4fb489fbb7278e4fb, type: 3}
+  - {fileID: 8300000, guid: b534073da3c6ad9489c33ef273e2b663, type: 3}
+  - {fileID: 8300000, guid: 50197b6705a5f3849aba2cbc90a52305, type: 3}
+  place:
+  - {fileID: 8300000, guid: 4ed43e4550876a549aade91b8c4530a0, type: 3}
+  - {fileID: 8300000, guid: ea0d29c7c5cab0d478199a73abd227b8, type: 3}
+  - {fileID: 8300000, guid: 5afa6ee15e329de4584bc7e4ce25af20, type: 3}
+  burn: {fileID: 8300000, guid: 6ec9ca4e820e85143ac056528463f576, type: 3}
+  sit: {fileID: 8300000, guid: ed2d5ba36c9f6d34482144a50faf8bb8, type: 3}
+  stand: {fileID: 8300000, guid: 6a87dd8b8780636488c14b5fb35912d8, type: 3}
+  coinsDrop: {fileID: 8300000, guid: 4f25fbe71048b764b9f77e2efcc01042, type: 3}
+  coinsPush: {fileID: 8300000, guid: 8fe2d20d1f6f9d84fbf99b37620f6821, type: 3}
+  lens: {fileID: 8300000, guid: 141eec7490b4300429fc838e2f574645, type: 3}
+  bell: {fileID: 8300000, guid: 2f6b6b993ec257341994f538b44e7da9, type: 3}
+  accuse: {fileID: 8300000, guid: b66a47ef66d6ec0409dcb76871d676bc, type: 3}
+  tap:
+  - {fileID: 8300000, guid: db41de24f5dfc7448bdaecad5ed04d43, type: 3}
+  - {fileID: 8300000, guid: fe354e28f04dc2c48a22b78e34144984, type: 3}
+  - {fileID: 8300000, guid: 0611e63924ebc4c408487d7a63f6d04b, type: 3}
+  candleLight: {fileID: 8300000, guid: 43cf9d673c7645f408249fc4ac36ec11, type: 3}
+  candleSpend: {fileID: 8300000, guid: a6d04d03292e0d743af6c7618c7e0f59, type: 3}
+  candleCharge: {fileID: 8300000, guid: 57d75c8b37dbb3348b6b41d6fe485f2d, type: 3}
+  candleSnuff: {fileID: 8300000, guid: 6001b8d94102c8446a01f76de06ad7d5, type: 3}
+  moon: {fileID: 8300000, guid: 06e71c17b71350148b858a1073b0d667, type: 3}
+  fog: {fileID: 8300000, guid: 33fcb657c8cba8948a6f2b0760baf8a6, type: 3}
+  ward: {fileID: 8300000, guid: 7da368560e7048e44b9a7a965603ef15, type: 3}
+  roundWin: {fileID: 8300000, guid: 774b7d92596cd9643823da4ffec5c057, type: 3}
+  roundLose: {fileID: 8300000, guid: 07097ba201411e542a2357dc04a1b32a, type: 3}
+  matchWin: {fileID: 8300000, guid: bcd4b2a4f82a2194181705af4a11c16a, type: 3}
+  matchLose: {fileID: 8300000, guid: 56fa6fa5751388f458d75cc7ff1a95fd, type: 3}
+  volume: 0.8
