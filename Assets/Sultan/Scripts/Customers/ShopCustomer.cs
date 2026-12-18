@@ -15,7 +15,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     [SerializeField, Min(5f)] private float walkTimeout = 30f;
     [SerializeField, Min(0.5f)] private float turnSpeed = 6f;
     [SerializeField, Min(0.1f)] private float speedScale = 0.54f;
-    [SerializeField, Min(5f)] private float regularWaitSeconds = 60f;
+    [SerializeField, Min(5f)] private float waitSeconds = 60f;
 
     private NavMeshAgent agent;
     private NavMeshPath path;
@@ -46,11 +46,12 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     public bool IsQueueing => (queuePosition >= 0 || IsAside) && !leaving;
     public bool IsAtCounter => IsQueueing && queuePosition == 0 && HasArrived;
     public bool IsCarrying => carried != null;
+    public bool Haggles { get; set; }
+    public bool IsReadyToPay => (IsAtCounter || IsAside) && !Basket.IsEmpty;
+    public bool IsAside => visit != null && visit.Checkout.IsAside(this);
     public float Patience => Mathf.Clamp01(patience / patienceSeconds);
     public float Speed => agent.velocity.magnitude;
 
-    private bool IsAside => visit != null && visit.Checkout.IsAside(this);
-    private bool IsReadyToPay => (IsAtCounter || IsAside) && !Basket.IsEmpty;
     private string WaitingNode => Question.Remove(Question.IndexOf('_')) + "_Waiting";
     private bool HasArrived => agent.isOnNavMesh && !agent.pathPending &&
                                agent.remainingDistance <= Mathf.Max(0.2f, agent.stoppingDistance + 0.05f);
@@ -78,6 +79,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
         Question = question;
         Mood = mood;
         browses = browseFirst;
+        Haggles = Type != null && (question == null || !question.StartsWith("Regular")) && Random.value < Type.haggleChance;
         patience = patienceSeconds;
         if (TryWalk(visit.Entrance)) StartCoroutine(Visit());
         else Destroy(gameObject);
@@ -108,7 +110,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     {
         if (IsReadyToPay)
             prompt.SetTitle(Basket.Name + "   " + ShopText.Money(Basket.Price))
-                .Offer(ShopVerb.Use, "Ring up the sale", () => visit.Checkout.TryServe(this));
+                .Offer(ShopVerb.Use, Haggles && visit.Checkout.CanHaggle ? "Haggle" : "Ring up the sale", () => visit.Checkout.TryServe(this));
         else if (IsAtCounter || IsAside && HasArrived)
             prompt.Offer(ShopVerb.Use, "Talk", () => shopkeeper = interactor);
     }
@@ -224,7 +226,7 @@ public sealed class ShopCustomer : MonoBehaviour, IShopInteractable
     {
         ShopCheckout checkout = visit.Checkout;
         int position = checkout.PositionOf(this);
-        if (!ShopStationPause.Active) patience -= Time.deltaTime * (asked && Basket.IsEmpty ? (Mood == 0 ? patienceSeconds / regularWaitSeconds : rearPatienceRate) : position == 0 ? 1f : rearPatienceRate);
+        if (!ShopStationPause.Active) patience -= Time.deltaTime * (asked && Basket.IsEmpty ? patienceSeconds / waitSeconds : position == 0 ? 1f : rearPatienceRate);
         if (patience <= 0f)
         {
             Leave(ShopDeparture.LostPatience);

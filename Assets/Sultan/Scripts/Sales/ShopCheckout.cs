@@ -10,11 +10,15 @@ public sealed class ShopCheckout : MonoBehaviour, IShopInteractable
     [SerializeField] private ShopReturnsTray returnsTray;
 
     private readonly List<ShopCustomer> queue = new List<ShopCustomer>();
+    private readonly HashSet<ShopCustomer> waiting = new HashSet<ShopCustomer>();
     private ShopCustomer[] aside;
+
+    public Func<ShopCustomer, bool> Haggle { get; set; }
 
     public event Action<ShopSale> Pricing;
     public event Action<ShopSale> Sold;
 
+    public bool CanHaggle => Haggle != null;
     public Vector3 CounterPosition => counterPoint.position;
     private ShopCustomer Front => queue.Count == 0 ? null : queue[0];
 
@@ -32,22 +36,37 @@ public sealed class ShopCheckout : MonoBehaviour, IShopInteractable
         queue.Remove(customer);
         if (IsAside(customer)) return;
         if (free >= 0) aside[free] = customer;
-        else queue.Add(customer);
+        else
+        {
+            queue.Add(customer);
+            waiting.Add(customer);
+        }
     }
 
     public void Release(ShopCustomer customer, ShopUnit unpaid)
     {
         queue.Remove(customer);
+        waiting.Remove(customer);
         int spot = Array.IndexOf(aside, customer);
-        if (spot >= 0) aside[spot] = null;
+        if (spot >= 0) aside[spot] = Promote();
         returnsTray.Add(unpaid);
     }
 
-    public bool TryServe(ShopCustomer customer)
+    private ShopCustomer Promote()
     {
-        if (customer != Front && !IsAside(customer) || !customer.TryHandOver(out ShopUnit unit)) return false;
+        ShopCustomer next = queue.Find(waiting.Contains);
+        queue.Remove(next);
+        waiting.Remove(next);
+        return next;
+    }
 
-        var sale = new ShopSale(customer, unit);
+    public bool TryServe(ShopCustomer customer, int agreed = 0)
+    {
+        if (customer != Front && !IsAside(customer)) return false;
+        if (agreed == 0 && customer.Haggles && customer.IsReadyToPay && Haggle != null && Haggle(customer)) return true;
+        if (!customer.TryHandOver(out ShopUnit unit)) return false;
+
+        var sale = new ShopSale(customer, unit, agreed);
         Pricing?.Invoke(sale);
         Sold?.Invoke(sale);
         return true;

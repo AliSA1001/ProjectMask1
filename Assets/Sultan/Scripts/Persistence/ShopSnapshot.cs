@@ -6,7 +6,7 @@ using UnityEngine;
 [Serializable]
 public sealed class ShopSnapshot
 {
-    private const int CurrentVersion = 6;
+    private const int CurrentVersion = 7;
 
     [Serializable]
     private struct Entry
@@ -21,7 +21,8 @@ public sealed class ShopSnapshot
         public int cleaned;
         public Appraisal appraisal;
         public bool fake;
-        public bool found;
+        public Vector3 position;
+        public Quaternion rotation;
     }
 
     [Serializable]
@@ -45,19 +46,6 @@ public sealed class ShopSnapshot
     {
         public string place;
         public float value;
-    }
-
-    [Serializable]
-    public struct Curio
-    {
-        public string place;
-        public string product;
-        public string condition;
-        public bool fake;
-        public Appraisal appraisal;
-        public int cleaned;
-        public Vector3 position;
-        public Quaternion rotation;
     }
 
     [Serializable]
@@ -94,8 +82,8 @@ public sealed class ShopSnapshot
     [field: SerializeField] public int RegularStage { get; set; }
     [field: SerializeField] public float RegularDue { get; set; }
     [field: SerializeField] public float NextDrop { get; set; }
+    [field: SerializeField] public float Goodwill { get; set; } = -1f;
     [field: SerializeField] public List<Amount> Dust { get; set; } = new List<Amount>();
-    [field: SerializeField] public List<Curio> Curios { get; set; } = new List<Curio>();
     [field: SerializeField] public List<string> TakenPickups { get; set; } = new List<string>();
     [field: SerializeField] public List<Spot> Strewn { get; set; } = new List<Spot>();
     [field: SerializeField] public List<Complaint> Complaints { get; set; } = new List<Complaint>();
@@ -139,38 +127,43 @@ public sealed class ShopSnapshot
         if (catalog.TryGetId(want, out string id)) visitors.Add(new Visitor { look = look, want = id, mood = mood, due = due });
     }
 
-    public IEnumerable<ShopUnit> TakeUnits(string location)
+    public IEnumerable<ShopUnit> TakeUnits(string location) => TakePlaced(location).Select(placed => placed.unit);
+
+    public IEnumerable<(ShopUnit unit, Vector3 position, Quaternion rotation)> TakePlaced(string location)
     {
         List<Entry> taken = units.FindAll(entry => entry.location == location);
         units.RemoveAll(entry => entry.location == location);
-        return taken.Select(ToUnit).Where(unit => !unit.IsEmpty);
+        return taken.Select(entry => (unit: ToUnit(entry), entry.position, entry.rotation)).Where(placed => !placed.unit.IsEmpty);
     }
 
     public void AddUnits(string location, IEnumerable<ShopUnit> source)
     {
-        foreach (ShopUnit unit in source)
-        {
-            if (!catalog.TryGetId(unit.Product, out string id))
-            {
-                Debug.LogError($"{unit.Product} has no catalog id, so it was left out of the save.");
-                continue;
-            }
+        foreach (ShopUnit unit in source) Add(location, unit, Vector3.zero, Quaternion.identity);
+    }
 
-            units.Add(new Entry
-            {
-                location = location,
-                product = id,
-                amount = unit.Stock.Amount,
-                ammo = unit.Stock.Ammo,
-                durability = unit.Stock.Durability,
-                days = unit.Days,
-                wear = unit.Wear != null ? unit.Wear.name : string.Empty,
-                cleaned = unit.Cleaned,
-                appraisal = unit.Appraisal,
-                fake = unit.Fake,
-                found = unit.Found
-            });
+    public void Add(string location, ShopUnit unit, Vector3 position, Quaternion rotation)
+    {
+        if (!catalog.TryGetId(unit.Product, out string id))
+        {
+            Debug.LogError($"{unit.Product} has no catalog id, so it was left out of the save.");
+            return;
         }
+
+        units.Add(new Entry
+        {
+            location = location,
+            product = id,
+            amount = unit.Stock.Amount,
+            ammo = unit.Stock.Ammo,
+            durability = unit.Stock.Durability,
+            days = unit.Days,
+            wear = unit.Wear != null ? unit.Wear.name : string.Empty,
+            cleaned = unit.Cleaned,
+            appraisal = unit.Appraisal,
+            fake = unit.Fake,
+            position = position,
+            rotation = rotation
+        });
     }
 
     private static Dictionary<string, int> Read(List<Level> levels) => levels.ToDictionary(entry => entry.name, entry => entry.level);
@@ -182,7 +175,7 @@ public sealed class ShopSnapshot
     {
         catalog.TryResolve(entry.product, out ShopProduct product, out ItemSO item);
         InventoryStack stock = entry.amount == 0 ? default : new InventoryStack(item, entry.amount, entry.ammo, entry.durability);
-        ShopUnit unit = ShopUnit.Of(product, stock, entry.days, catalog.Condition(entry.wear), entry.cleaned, entry.appraisal, entry.fake, entry.found);
+        ShopUnit unit = ShopUnit.Of(product, stock, entry.days, catalog.Condition(entry.wear), entry.cleaned, entry.appraisal, entry.fake);
         return string.IsNullOrEmpty(entry.wear) ? catalog.Age(unit, entry.days) : unit;
     }
 }

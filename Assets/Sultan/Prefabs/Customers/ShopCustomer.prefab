@@ -102,7 +102,7 @@ MonoBehaviour:
   walkTimeout: 30
   turnSpeed: 6
   speedScale: 0.54
-  regularWaitSeconds: 60
+  waitSeconds: 60
 --- !u!114 &4136817037866510614
 MonoBehaviour:
   m_ObjectHideFlags: 0

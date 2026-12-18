@@ -63,7 +63,7 @@ public sealed class ShopCustomerSpawner : MonoBehaviour, IShopPersistent
         if (!hours.IsOpen || Time.time < nextVisit) return;
 
         nextVisit = Time.time + Random.Range(spawnInterval.x, spawnInterval.y) * VisitPace;
-        if (customers.Count < maxCustomers) SpawnNext();
+        if (customers.Count(customer => !customer.IsAside) < maxCustomers) SpawnNext();
     }
 
     public void Capture(ShopSnapshot snapshot)

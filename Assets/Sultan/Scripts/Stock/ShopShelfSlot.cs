@@ -65,9 +65,7 @@ public sealed class ShopShelfSlot : MonoBehaviour, IShopInteractable
     public void Describe(ShopInteractor interactor, ShopPrompt prompt)
     {
         IShopCarrier carrier = interactor.Carrier;
-        ShopItemLink bench = ShopItemLink.Current;
         ShopUnit next = carrier.Next;
-        ShopUnit find = next.IsEmpty && bench != null ? bench.Selected : default;
         string verb = IsEmpty ? "Place " : "Add ";
         prompt.SetTitle(IsEmpty ? "Empty spot" : Unit.Name + "   " + ShopText.Money(Unit.Price) + (shelf.SlotCapacity > 1 ? $"   {units.Count}/{shelf.SlotCapacity}" : string.Empty));
         if (!IsEmpty)
@@ -79,14 +77,8 @@ public sealed class ShopShelfSlot : MonoBehaviour, IShopInteractable
         }
 
         if (CanTake(next)) prompt.Offer(ShopVerb.Use, verb + next.Name, () => Put(carrier.TakeNext()));
-        else if (CanTake(find)) prompt.Offer(ShopVerb.Use, verb + find.Name, () => Put(bench.TakeSelected()));
         else if (IsEmpty) { }
         else if (!IsAvailable) prompt.AddLine("A customer is reaching for this");
-        else if (!Unit.IsClean && bench != null && bench.Accepts(Unit))
-        {
-            if (bench.IsFull) prompt.AddLine("You can't carry any more");
-            else prompt.Offer(ShopVerb.Use, "Take " + Unit.Name, () => bench.Hold(Take()));
-        }
         else if (carrier.IsFull) prompt.AddLine("You can't carry any more");
         else prompt.Offer(ShopVerb.Use, "Take " + Unit.Name, () => carrier.Hold(Take()));
 

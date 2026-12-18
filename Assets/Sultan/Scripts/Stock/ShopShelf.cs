@@ -5,10 +5,11 @@ public sealed class ShopShelf : MonoBehaviour, IShopPersistent
 {
     [SerializeField] private string saveId;
     [SerializeField] private Transform standPoint;
+    [SerializeField] private Shelf rack;
 
     public ShopShelfSlot[] Slots { get; private set; }
     public Vector3 StandPosition => standPoint.position;
-    public int SlotCapacity => TryGetComponent(out ShopShelfSpot spot) ? spot.Capacity : 1;
+    public int SlotCapacity => TryGetComponent(out ShopShelfSpot spot) ? spot.Capacity : rack != null ? rack.SlotCapacity : 1;
 
     private void Awake()
     {

@@ -6,7 +6,6 @@ public sealed class ShopReputationLink : MonoBehaviour, IShopPersistent
 {
     [SerializeField] private ShopCustomerSpawner spawner;
     [SerializeField] private ShopCheckout checkout;
-    [SerializeField] private ShopProductCatalog catalog;
     [SerializeField] private float cleanSale = 0.2f;
 
     private List<ShopSnapshot.Complaint> complaints = new List<ShopSnapshot.Complaint>();
@@ -34,8 +33,17 @@ public sealed class ShopReputationLink : MonoBehaviour, IShopPersistent
 
     private void Update() => spawner.VisitPace = ShopReputation.SpawnIntervalMultiplier;
 
-    public void Capture(ShopSnapshot snapshot) => snapshot.Complaints = new List<ShopSnapshot.Complaint>(complaints);
-    public void Restore(ShopSnapshot snapshot) => complaints = snapshot.Complaints;
+    public void Capture(ShopSnapshot snapshot)
+    {
+        snapshot.Complaints = new List<ShopSnapshot.Complaint>(complaints);
+        if (Reputation != null) snapshot.Goodwill = Reputation.Goodwill;
+    }
+
+    public void Restore(ShopSnapshot snapshot)
+    {
+        complaints = snapshot.Complaints;
+        if (Reputation != null && snapshot.Goodwill >= 0f) Reputation.AddGoodwill(snapshot.Goodwill - Reputation.Goodwill);
+    }
 
     private void Rate(ShopCustomer customer, ShopDeparture reason)
     {
@@ -53,7 +61,7 @@ public sealed class ShopReputationLink : MonoBehaviour, IShopPersistent
         if (unit.Fake && unit.Appraisal == Appraisal.Certified)
             Reputation.AddGoodwill(Reputation.Settings.soldCertifiedForgery, "Word is out: you sold a fake as genuine");
         else if (unit.Fake && unit.Appraisal == Appraisal.None)
-            complaints.Add(new ShopSnapshot.Complaint { item = unit.Name, paid = sale.Total, tier = RarityTier(unit) });
+            complaints.Add(new ShopSnapshot.Complaint { item = unit.Name, paid = sale.Total, tier = unit.Rarity != null ? unit.Rarity.tier : 2 });
         else if (!unit.Fake && unit.Appraisal == Appraisal.Certified)
             Reputation.AddGoodwill(Reputation.Settings.soldCertifiedGenuine);
     }
@@ -71,11 +79,5 @@ public sealed class ShopReputationLink : MonoBehaviour, IShopPersistent
         }
 
         complaints.Clear();
-    }
-
-    private int RarityTier(ShopUnit unit)
-    {
-        ProductSO find = catalog.FindOf(unit.Product);
-        return find != null && find.rarity != null ? find.rarity.tier : 2;
     }
 }
