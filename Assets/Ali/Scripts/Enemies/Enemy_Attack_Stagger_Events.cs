@@ -3,6 +3,7 @@ using UnityEngine;
 public class Enemy_Attack_Stagger_Events : MonoBehaviour
 {
     [SerializeField] private Collider Attack_collider;
+    [SerializeField] private Collider Attack_collider2;
 
     private AiAgent agent;
 
@@ -16,8 +17,15 @@ public class Enemy_Attack_Stagger_Events : MonoBehaviour
     }
     public void OnEndAttack()
     {
-        Debug.Log("OnEndAttack called");
         Attack_collider.enabled = false;
+    }
+    public void OnAttack2()
+    {
+        Attack_collider2.enabled = true;
+    }
+    public void OnEndAttack2()
+    {
+        Attack_collider2.enabled = false;
     }
     public void ExitAttackState()
     {
