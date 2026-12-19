@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // everything that lies on the table: cards, decks, antiques, coins, candles, the lens and the bell. It knows nothing
 // about the rules. The table hands it what happened in the match (CardEvent) and it shows that, one thing after another
@@ -74,6 +75,16 @@ public class CardBoard : MonoBehaviour
     [SerializeField] private Vector3 readPlace = new Vector3(-0.33f, 0.085f, 0.5f);
     [Tooltip("How big the copy for reading is")]
     [SerializeField, Min(0.1f)] private float readSize = 1.8f;
+    [Tooltip("How long the big copy needs to slide in from the left, or back out, in seconds")]
+    [SerializeField, Min(0.05f)] private float readSlide = 0.35f;
+    [Tooltip("How long a card he plays open is held up big for you to read, in seconds. Pointing at another card puts it away sooner")]
+    [SerializeField, Min(0f)] private float hisCardSeconds = 10f;
+    [Tooltip("How long the cards you see in his hand (The Lost Child) stay up, all together in a row, in seconds. A click puts them away sooner")]
+    [SerializeField, Min(0f)] private float hisHandSeconds = 8f;
+    [Tooltip("Where the middle of that row is held, seen from the eyes, in metres")]
+    [SerializeField] private Vector3 hisHandPlace = new Vector3(0f, 0.03f, 0.5f);
+    [Tooltip("How big his cards are while you look at them. They get smaller when they would not fit on the screen side by side")]
+    [SerializeField, Min(0.1f)] private float hisHandSize = 2.15f;
 
     [Header("Table")]
     [Tooltip("How much bigger the seals with the numbers are on his side, they are farther away")]
@@ -109,8 +120,12 @@ public class CardBoard : MonoBehaviour
     private readonly int[] deckCount = new int[2];
     private readonly int[] won = new int[2];
     private CardView reading, playing;
+    private readonly List<CardView> seen = new List<CardView>(); // his cards held up together
+    private bool seenAway;
     private CardSO readingCard;
     private float peek; // until then the copy for reading belongs to the game, not to the mouse
+    private CardView peekHover; // what the mouse was on when the game held a card up
+    private float nextHover;
     private Vector3[] antiqueHome;
     private Quaternion[] antiqueTurn;
     private Vector3 lensHome, hisLensHome;
@@ -147,6 +162,7 @@ public class CardBoard : MonoBehaviour
             hisLensTurn = hisLens.rotation;
         }
         if (opponent != null && sounds != null) opponent.OnTap += () => Play(Sfx.Pick(sounds.tap), opponent.Pinch, 0.7f);
+        if (opponent != null && showSpot != null) opponent.SetTable(showSpot.position);
         ClearNumbers();
     }
 
@@ -155,6 +171,7 @@ public class CardBoard : MonoBehaviour
     public void Begin(CardMatch match, Camera from, CardRulesSO with)
     {
         Clear();
+        if (opponent != null) opponent.Calm(); // his hand may still be on its way from the last match
         eyes = from;
         rules = with;
         this.match = match;
@@ -174,10 +191,12 @@ public class CardBoard : MonoBehaviour
         StopAllCoroutines();
         foreach (CardView v in cards) if (v != null) Destroy(v.gameObject);
         cards.Clear();
+        seen.Clear();
         views.Clear();
         turned.Clear();
-        Hovered = playing = reading = null;
+        Hovered = playing = reading = peekHover = null;
         readingCard = null;
+        peek = 0f;
         for (int s = 0; s < 2; s++)
         {
             hands[s].Clear();
@@ -211,13 +230,83 @@ public class CardBoard : MonoBehaviour
 
     public IEnumerator Show(List<CardEvent> events)
     {
-        foreach (CardEvent e in events)
+        for (int i = 0; i < events.Count; i++)
         {
+            CardEvent e = events[i];
+            // the cards the player gets to see in his hand come up all at once
+            if (e.type == CardEventType.SeeHand && e.side == CardMatch.Player)
+            {
+                var cardsSeen = new List<CardSO>();
+                for (; i < events.Count && events[i].type == CardEventType.SeeHand && events[i].side == CardMatch.Player; i++)
+                {
+                    OnShown?.Invoke(events[i]);
+                    cardsSeen.Add(events[i].card);
+                    Count(events[i]);
+                }
+                i--;
+                yield return SeeHisHand(cardsSeen);
+                continue;
+            }
             OnShown?.Invoke(e);
             yield return ShowOne(e);
             Count(e);
         }
         playing = null;
+    }
+
+    // his cards side by side in front of the eyes, sliding in from the left one after the other
+    private IEnumerator SeeHisHand(List<CardSO> cardsSeen)
+    {
+        Read(null);
+        ClearSeen();
+        seenAway = false;
+        for (int i = 0; i < cardsSeen.Count; i++)
+        {
+            CardView v = Make(cardsSeen[i], SeenSpot(i, cardsSeen.Count, true), ReadTurn());
+            v.transform.localScale = Vector3.one * SeenSize(cardsSeen.Count);
+            foreach (Renderer r in v.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            v.Rest(SeenSpot(i, cardsSeen.Count, false), ReadTurn());
+            v.Fly(readSlide, 0f, i * 0.12f);
+            seen.Add(v);
+        }
+        if (sounds != null) Sfx.Play(Sfx.Pick(sounds.flip), sounds.volume * 0.8f, 1.05f);
+        float until = Time.time + hisHandSeconds, least = Time.time + 0.8f;
+        while (Time.time < until)
+        {
+            if (Time.time > least && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) break;
+            yield return null;
+        }
+        seenAway = true;
+        for (int i = 0; i < seen.Count; i++)
+        {
+            seen[i].Rest(SeenSpot(i, seen.Count, true), ReadTurn());
+            seen[i].Fly(readSlide, 0f, (seen.Count - 1 - i) * 0.06f);
+        }
+        yield return new WaitForSeconds(readSlide + seen.Count * 0.06f);
+        ClearSeen();
+    }
+
+    private void ClearSeen()
+    {
+        foreach (CardView v in seen) Remove(v);
+        seen.Clear();
+    }
+
+    // as big as 'hisHandSize', or smaller, so that all of them fit on the screen side by side and in height
+    private float SeenSize(int count)
+    {
+        float tall = 2f * hisHandPlace.z * Mathf.Tan(eyes.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float wide = tall * eyes.aspect;
+        return Mathf.Min(hisHandSize, wide * 0.94f / (Mathf.Max(1, count) * CardView.Size.x * 1.06f), tall * 0.8f / CardView.Size.y);
+    }
+
+    // away = out of sight on the left, where they come from
+    private Vector3 SeenSpot(int i, int count, bool away)
+    {
+        float gap = CardView.Size.x * SeenSize(count) * 1.06f;
+        Vector3 local = hisHandPlace + Vector3.right * ((i - (count - 1) * 0.5f) * gap);
+        if (away) local += Vector3.left * (0.6f + (count - 1 - i) * gap);
+        return eyes.transform.TransformPoint(local);
     }
 
     private IEnumerator ShowOne(CardEvent e)
@@ -309,14 +398,8 @@ public class CardBoard : MonoBehaviour
                 yield return Wait(0.5f);
                 break;
 
-            case CardEventType.SeeHand:
-                if (e.side == CardMatch.Player)
-                {
-                    peek = Time.time + 1.6f / pace;
-                    Read(e.card);
-                    yield return Wait(1.6f);
-                }
-                else yield return Wait(0.7f);
+            case CardEventType.SeeHand: // he looks into the player's hand. The player's own look is SeeHisHand
+                yield return Wait(0.7f);
                 break;
 
             case CardEventType.Look:
@@ -328,13 +411,14 @@ public class CardBoard : MonoBehaviour
             case CardEventType.Accuse:
                 if (card == null) break;
                 SetCandle(e.side, e.side == CardMatch.Player ? e.myCandle : e.theirCandle);
-                if (e.side == CardMatch.Opponent && opponent != null) yield return opponent.Touch(card.transform.position, () => Slam(card));
+                if (e.side == CardMatch.Opponent && opponent != null) yield return opponent.Touch(card.transform.position, () => Slam(card), 0.9f, true);
                 else Slam(card);
                 yield return Wait(0.55f);
                 break;
 
             case CardEventType.Pass:
-                if (e.side == CardMatch.Opponent && opponent != null && bell != null) yield return opponent.Touch(bell.position, Ring);
+                // he knocks twice on the table in front of him, the bell is on the player's side, out of his reach
+                if (e.side == CardMatch.Opponent && opponent != null) yield return opponent.Knock(Knocked);
                 else Ring();
                 if (candles[e.side] != null) candles[e.side].Light(false);
                 Play(sounds.candleSnuff, CandleSpot(e.side), 0.8f);
@@ -394,19 +478,21 @@ public class CardBoard : MonoBehaviour
         if (e.placed.card.cost > 0) Play(sounds.candleSpend, CandleSpot(e.side), 0.6f);
 
         Vector3 target = showSpot.position;
+        Quaternion turn = FaceUp(showSpot, 0f);
         if (!spell)
         {
             views[e.placed] = card;
             lying[e.placed.side].Add(e.placed);
             turned[card] = UnityEngine.Random.Range(-crooked, crooked);
-            Spot(e.placed, out target, out _);
+            Spot(e.placed, out target, out turn);
         }
 
         if (his && opponent != null)
         {
-            // the row waits until the card has left his fingers
+            // an open card shows its face as he turns it over on the way down. The row waits until it has left his fingers
+            if (open) card.Show(e.placed.card);
             bool letGo = false;
-            StartCoroutine(opponent.PlayCard(card, target, () => letGo = true));
+            StartCoroutine(opponent.PlayCard(card, target, turn, () => letGo = true));
             while (!letGo) yield return null;
         }
         if (open) card.Show(e.placed.card);
@@ -428,6 +514,7 @@ public class CardBoard : MonoBehaviour
         Play(Sfx.Pick(open && his ? sounds.flip : sounds.slide), target);
         yield return Wait(his ? 0.26f : 0.42f);
         Play(Sfx.Pick(sounds.place), target);
+        if (his && open) Peek(e.placed.card, hisCardSeconds);
         if (effects != null)
         {
             effects.Land(target, CardView.Size * tableSize, open ? 1f : 0.7f);
@@ -504,7 +591,7 @@ public class CardBoard : MonoBehaviour
         yield return Wait(lookSeconds);
         if (effects != null) effects.Glimpse(null, null, held, e.rotation);
 
-        card.Chalk(fake ? "FAKE" : "TRUE");
+        card.Chalk(CardRulesSO.Arabic ? (fake ? "مزيفة" : "صادقة") : fake ? "FAKE" : "TRUE");
         Lay();
         card.Fly(0.4f / pace, 0.04f);
         Play(sounds.lens, lens.position, 0.6f);
@@ -544,7 +631,7 @@ public class CardBoard : MonoBehaviour
         won[side]++;
         if (index >= antiques.Length || antiques[index] == null || spot >= wonSpots.Length || wonSpots[spot] == null) yield break;
         Play(Sfx.Pick(sounds.slide), antiques[index].position);
-        if (side == CardMatch.Opponent && opponent != null) StartCoroutine(opponent.Touch(antiques[index].position, null, 1.4f));
+        if (side == CardMatch.Opponent && opponent != null) StartCoroutine(opponent.Touch(Top(antiques[index]), null, 1.4f));
         yield return Slide(antiques[index], wonSpots[spot].position, antiqueTurn[index], 0.9f, 0.02f);
         if (effects == null) yield break;
         Color c = side == CardMatch.Player ? effects.gold : effects.fog;
@@ -626,6 +713,11 @@ public class CardBoard : MonoBehaviour
             if (thing == Thing.None && Over(bell, ray)) thing = Thing.Bell;
             else if (thing == Thing.None && Over(lens, ray)) thing = Thing.Lens;
         }
+        if (hit != null && hit != Hovered && thing == Thing.HandCard && sounds != null && Time.time >= nextHover)
+        {
+            Sfx.Play(Sfx.Pick(sounds.hover), sounds.volume * sounds.hoverVolume, UnityEngine.Random.Range(0.95f, 1.06f));
+            nextHover = Time.time + 0.05f;
+        }
         Hovered = hit;
         return thing;
     }
@@ -652,27 +744,51 @@ public class CardBoard : MonoBehaviour
             foreach (PlacedCard p in lying[s])
                 if (views.TryGetValue(p, out CardView v)) v.Point(v == card, red);
         }
-        if (Time.time > peek) Read(card != null ? card.Card : null);
+        if (Time.time < peek && card != null && card != peekHover) peek = 0f;
+        if (Time.time >= peek) Read(card != null ? card.Card : null);
     }
 
+    // holds a card up big for the player for a while. Pointing at another card puts it away sooner
+    private void Peek(CardSO card, float seconds)
+    {
+        peek = Time.time + seconds;
+        peekHover = Hovered;
+        Read(card);
+    }
+
+    // the big copy comes in from the left side of the view, and slides back out when nobody reads it any more
     private void Read(CardSO card)
     {
         if (card == readingCard || eyes == null) return;
+        CardSO was = readingCard;
         readingCard = card;
         if (card == null)
         {
-            if (reading != null) reading.gameObject.SetActive(false);
+            if (reading != null && reading.gameObject.activeSelf)
+            {
+                reading.Rest(ReadSpot(true), ReadTurn());
+                reading.Fly(readSlide);
+            }
             return;
         }
         if (reading == null)
         {
-            reading = Make(null, ReadSpot(), eyes.transform.rotation);
+            reading = Make(null, ReadSpot(true), ReadTurn());
             reading.transform.localScale = Vector3.one * readSize;
             foreach (Renderer r in reading.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
-        reading.gameObject.SetActive(true);
         reading.Show(card);
-        reading.Jump(ReadSpot() - eyes.transform.up * 0.03f, eyes.transform.rotation);
+        if (!reading.gameObject.activeSelf)
+        {
+            reading.gameObject.SetActive(true);
+            reading.Jump(ReadSpot(true), ReadTurn());
+        }
+        if (was == null)
+        {
+            reading.Rest(ReadSpot(), ReadTurn());
+            reading.Fly(readSlide);
+        }
+        else reading.Jump(ReadSpot() - eyes.transform.up * 0.03f, ReadTurn());
     }
 
     // the card he won today, held up for him
@@ -717,7 +833,14 @@ public class CardBoard : MonoBehaviour
                 opponent.FanSpot(i, hands[1].Count, out Vector3 p, out Quaternion r);
                 hands[1][i].Rest(p, r);
             }
-        if (reading != null && reading.gameObject.activeSelf) reading.Rest(ReadSpot(), e.rotation * Quaternion.Euler(0f, -4f, 0f));
+        for (int i = 0; i < seen.Count; i++)
+            if (seen[i] != null) seen[i].Rest(SeenSpot(i, seen.Count, seenAway), ReadTurn());
+        if (reading != null && reading.gameObject.activeSelf)
+        {
+            bool away = readingCard == null;
+            reading.Rest(ReadSpot(away), ReadTurn());
+            if (away && !reading.IsMoving) reading.gameObject.SetActive(false);
+        }
 
         shownMine = Mathf.MoveTowards(shownMine, wantMine, Time.deltaTime * 14f);
         shownTheirs = Mathf.MoveTowards(shownTheirs, wantTheirs, Time.deltaTime * 14f);
@@ -730,7 +853,9 @@ public class CardBoard : MonoBehaviour
         if (notes[side] != null) notes[side].text = text;
     }
 
-    private Vector3 ReadSpot() => eyes.transform.TransformPoint(readPlace);
+    // away = out of sight on the left, where it slides in from
+    private Vector3 ReadSpot(bool away = false) => eyes.transform.TransformPoint(readPlace + (away ? Vector3.left * 0.5f : Vector3.zero));
+    private Quaternion ReadTurn() => eyes.transform.rotation * Quaternion.Euler(0f, -4f, 0f);
 
     // ---------------------------------------------------------------- bits and pieces
 
@@ -860,6 +985,22 @@ public class CardBoard : MonoBehaviour
     }
 
     private void Ring() => Play(sounds.bell, bell != null ? bell.position : transform.position);
+
+    // his knuckles on the wood: lower and harder than his finger taps
+    private void Knocked()
+    {
+        if (sounds != null) Sfx.PlayAt(Sfx.Pick(sounds.tap), opponent.Pinch, sounds.volume, UnityEngine.Random.Range(0.78f, 0.86f), 10f);
+    }
+
+    // the middle of the top of a thing on the table
+    private static Vector3 Top(Transform thing)
+    {
+        Renderer[] parts = thing.GetComponentsInChildren<Renderer>();
+        if (parts.Length == 0) return thing.position;
+        Bounds b = parts[0].bounds;
+        foreach (Renderer r in parts) b.Encapsulate(r.bounds);
+        return new Vector3(b.center.x, b.max.y, b.center.z);
+    }
 
     private IEnumerator Later(float seconds, Action what)
     {

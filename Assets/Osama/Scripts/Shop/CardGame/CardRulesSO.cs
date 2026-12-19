@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 // the numbers of the card game, shared by every table
@@ -46,6 +47,22 @@ public class CardRulesSO : ScriptableObject
     [Min(1)] public int deckMost = 20;
     [Tooltip("How many copies of one card the player can own, and so put in his deck")]
     [Min(1)] public int copiesMost = 2;
+
+    [Header("Language")]
+    [Tooltip("The cards, and the box that explains what the mouse is on, are written in Arabic")]
+    public bool arabic = true;
+    [Tooltip("Arabic font for the names on the cards and the chalk on their backs")]
+    public TMP_FontAsset arabicTitleFont;
+    [Tooltip("Arabic font for what the cards do, the village talk and the box")]
+    public TMP_FontAsset arabicTextFont;
+    [Tooltip("How much bigger what the cards do and their small story are written in Arabic than in English. Its letters are smaller at the same size")]
+    [Range(1f, 1.6f)] public float arabicTextSize = 1.25f;
+
+    // the rules of the table that is in the scene. The cards ask it which language to write in
+    public static CardRulesSO Current { get; private set; }
+    public static bool Arabic => Current != null && Current.arabic && Current.arabicTextFont != null;
+
+    public void Use() => Current = this;
 
     // what the lens finds under the mask of this card: the true seal, or on a forgery always the same forger's mark
     public Sprite MarkUnder(CardSO card)

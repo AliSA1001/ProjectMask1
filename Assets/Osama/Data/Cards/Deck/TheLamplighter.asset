@@ -16,6 +16,12 @@ MonoBehaviour:
   displayName: The Lamplighter
   rules: 'Your candle burns higher: +6.'
   flavour: Forty lamps. One is always out.
+  arabicName: "\u0645\u0648\u0642\u062F \u0627\u0644\u0641\u0648\u0627\u0646\u064A\u0633"
+  arabicRules: "\u0634\u0645\u0639\u062A\u0643 \u062A\u0634\u062A\u0639\u0644 \u0623\u0639\u0644\u0649
+    \u0648\u062A\u0632\u064A\u062F 6."
+  arabicFlavour: "\u0623\u0631\u0628\u0639\u0648\u0646 \u0641\u0627\u0646\u0648\u0633\u0627\u060C
+    \u0648\u0648\u0627\u062D\u062F \u0645\u0646\u0647\u0627 \u0645\u0637\u0641\u0623
+    \u062F\u0627\u0626\u0645\u0627."
   family: 0
   strength: 3
   cost: 2

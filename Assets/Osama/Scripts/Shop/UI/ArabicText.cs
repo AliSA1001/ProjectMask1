@@ -78,6 +78,82 @@ public static class ArabicText
         { 'ي', new Letter('ﻱ', 'ﻲ', 'ﻳ', 'ﻴ') },                 // yeh
     };
 
+    public static bool HasArabic(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        foreach (char c in text)
+            if (Arabic(c)) return true;
+        return false;
+    }
+
+    // for a TMP text with isRightToLeftText on. TMP lays the letters down from the right, so numbers and english
+    // words would come out backwards: they are turned around here once, and come out the right way.
+    // Brackets are swapped for the same reason. Rich text tags like <color> stay as they are
+    public static string RightToLeft(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        string s = Shape(text);
+        StringBuilder result = new StringBuilder(s.Length);
+        int i = 0;
+        while (i < s.Length)
+        {
+            char c = s[i];
+            if (c == '<')
+            {
+                int close = s.IndexOf('>', i);
+                if (close > i)
+                {
+                    result.Append(s, i, close - i + 1);
+                    i = close + 1;
+                    continue;
+                }
+            }
+            bool sign = (c == '+' || c == '-') && i + 1 < s.Length && char.IsDigit(s[i + 1]);
+            if (sign || LeftToRight(c))
+            {
+                // the run ends at its last number or latin letter, a space or a dot between two of them belongs to it
+                int end = i + 1;
+                for (int j = i + 1; j < s.Length; j++)
+                {
+                    if (LeftToRight(s[j])) end = j + 1;
+                    else if (!InsideRun(s[j])) break;
+                }
+                // a number keeps the word before it on the same line: "loses 1" never breaks in two
+                int space = result.Length - 1, word = space - 1;
+                while (word >= 0 && result[word] != ' ' && result[word] != '>') word--;
+                bool glue = space > 0 && result[space] == ' ' && word < space - 1 && (word < 0 || result[word] == ' ') && Arabic(result[space - 1]);
+                if (glue) result.Insert(word + 1, "<nobr>");
+                for (int k = end - 1; k >= i; k--) result.Append(s[k]);
+                if (glue) result.Append("</nobr>");
+                i = end;
+                continue;
+            }
+            result.Append(Mirror(c));
+            i++;
+        }
+        return result.ToString();
+    }
+
+    private static bool LeftToRight(char c) => (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+
+    private static bool Arabic(char c) => (c >= '\u0600' && c <= '\u06FF') || (c >= '\uFB50' && c <= '\uFEFC');
+
+    private static bool InsideRun(char c) => c == ' ' || c == '.' || c == ',' || c == ':' || c == '/' || c == '-' || c == '+' || c == '\'';
+
+    private static char Mirror(char c)
+    {
+        switch (c)
+        {
+            case '(': return ')';
+            case ')': return '(';
+            case '[': return ']';
+            case ']': return '[';
+            case '«': return '»';
+            case '»': return '«';
+            default: return c;
+        }
+    }
+
     public static string Shape(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;

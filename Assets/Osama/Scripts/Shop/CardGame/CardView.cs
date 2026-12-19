@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -60,6 +61,7 @@ public class CardView : MonoBehaviour
     private float sealScale = 1f;
     private float size = 1f;
     private bool sized;
+    private readonly Dictionary<TMP_Text, (TMP_FontAsset font, Material look, float size, float most, Vector4 margin, FontStyles style)> english = new Dictionary<TMP_Text, (TMP_FontAsset, Material, float, float, Vector4, FontStyles)>();
 
     private void Awake()
     {
@@ -82,11 +84,11 @@ public class CardView : MonoBehaviour
             sides[0] = known && card.face != null ? card.face : sides[1];
             paper.sharedMaterials = sides;
         }
-        Write(nameText, known ? card.displayName : "");
-        Write(rulesText, known ? card.rules : "");
+        Write(nameText, known ? card.Title : "", true);
+        Write(rulesText, known ? card.Rules : "");
         // a card without rules has the line of village talk in the middle of the box
-        if (flavourText != null && rulesText != null) flavourText.transform.localPosition = known && string.IsNullOrEmpty(card.rules) ? (rulesText.transform.localPosition + flavourHome) * 0.5f : flavourHome;
-        Write(flavourText, known ? card.flavour : "");
+        if (flavourText != null && rulesText != null) flavourText.transform.localPosition = known && string.IsNullOrEmpty(card.Rules) ? (rulesText.transform.localPosition + flavourHome) * 0.5f : flavourHome;
+        Write(flavourText, known ? card.Flavour : "");
         Write(costText, known ? card.cost.ToString() : "");
         if (known && !card.IsEvent) SetValue(card.strength);
         else Write(strengthText, "");
@@ -114,12 +116,7 @@ public class CardView : MonoBehaviour
     }
 
     // a few words in chalk on the back, for a masked card somebody has looked under. null = wiped off
-    public void Chalk(string text)
-    {
-        if (chalkText == null) return;
-        chalkText.text = text ?? "";
-        chalkText.gameObject.SetActive(!string.IsNullOrEmpty(text));
-    }
+    public void Chalk(string text) => Write(chalkText, text, true);
 
     // ---------------------------------------------------------------- moving
 
@@ -245,10 +242,39 @@ public class CardView : MonoBehaviour
         return Mathf.Abs(p.x) <= Size.x * 0.5f && p.y <= Size.y * 0.5f && p.y >= -Size.y * 0.5f - below;
     }
 
-    private static void Write(TMP_Text text, string value)
+    // arabic words get the arabic font of the table and are laid down from the right. The font keeps the look of
+    // the english one (ink, outline), only its letters change. Anything else goes back to the english font
+    private void Write(TMP_Text text, string value, bool title = false)
     {
         if (text == null) return;
-        text.text = value;
+        if (!english.ContainsKey(text)) english[text] = (text.font, text.fontSharedMaterial, text.fontSize, text.fontSizeMax, text.margin, text.fontStyle);
+        CardRulesSO table = CardRulesSO.Current;
+        TMP_FontAsset arabic = table == null ? null : title && table.arabicTitleFont != null ? table.arabicTitleFont : table.arabicTextFont;
+        bool right = arabic != null && ArabicText.HasArabic(value);
+        (TMP_FontAsset font, Material look, float size, float most, Vector4 margin, FontStyles style) was = english[text];
+        if (right)
+        {
+            if (text.font != arabic)
+            {
+                text.font = arabic;
+                text.fontSharedMaterial = TMP_MaterialManager.GetFallbackMaterial(was.look, arabic.material);
+            }
+        }
+        else if (text.font != was.font)
+        {
+            text.font = was.font;
+            text.fontSharedMaterial = was.look;
+        }
+        float bigger = right && !title ? table.arabicTextSize : 1f;
+        text.fontSize = was.size * bigger;
+        text.fontSizeMax = was.most * bigger;
+        // an arabic line runs to the very ends of the box, where the frame of the card is drawn over the paper
+        float side = right && !title ? text.rectTransform.rect.width * 0.05f : 0f;
+        text.margin = was.margin + new Vector4(side, 0f, side, 0f);
+        // the arabic pen is thin next to the english capitals: names are written heavier
+        text.fontStyle = right && title ? was.style | FontStyles.Bold : was.style;
+        text.isRightToLeftText = right;
+        text.text = right ? ArabicText.RightToLeft(value) : value ?? "";
         text.gameObject.SetActive(!string.IsNullOrEmpty(value));
     }
 }

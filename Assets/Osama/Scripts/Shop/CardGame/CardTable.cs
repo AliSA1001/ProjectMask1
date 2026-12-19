@@ -61,12 +61,14 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
     private bool staked, lensInHand, near;
     private float leaveArmed, passArmed, accuseArmed;
     private int accuseIndex = -1;
+    private int takingBack = -1; // The Broken Mask waits in the hand while the player picks which card goes back
     private Quaternion seatTurn;
     private Vector2 sway;
     private float nextGreeting;
 
     private void Awake()
     {
+        if (rules != null) rules.Use();
         if (seat != null)
         {
             seat.enabled = false;
@@ -320,6 +322,7 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
         }
 
         accuseIndex = -1;
+        takingBack = -1;
         accuseArmed = passArmed = 0f;
         float hurry = Time.time + hurryAfter;
         while (true)
@@ -349,6 +352,25 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
                 continue;
             }
 
+            if (takingBack >= 0)
+            {
+                if (right || (left && thing == CardBoard.Thing.HandCard))
+                {
+                    takingBack = -1;
+                    Note(null);
+                }
+                else if (left && thing == CardBoard.Thing.MyCard)
+                {
+                    if (match.CanTakeBack(CardMatch.Player, index))
+                    {
+                        yield return Do(new CardMove(CardMoveType.Play, takingBack, index));
+                        yield break;
+                    }
+                    Note("That one cannot go back. Pick one of your open cards.", 2.5f);
+                }
+                continue;
+            }
+
             CardMove move;
             if (Pressed(lensKey) || (left && thing == CardBoard.Thing.Lens))
             {
@@ -372,6 +394,13 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
                 {
                     Note(WhyNot(move), 2.5f);
                     board.Hovered.Shake();
+                    continue;
+                }
+                // The Broken Mask played open: with more than one card that could go back, the player picks it
+                if (left && match.hand[0][index].power == CardPower.TakeBack && BackCount() > 1)
+                {
+                    takingBack = index;
+                    Note("Pick one of your open cards: it goes back to your hand. Right click to cancel.");
                     continue;
                 }
             }
@@ -456,6 +485,14 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
         return Sure(ref accuseArmed, "Call it a fake? If it is honest, it gets +" + rules.honestBonus + ". Click once more.");
     }
 
+    private int BackCount()
+    {
+        int n = 0;
+        for (int i = 0; i < match.row[0].Count; i++)
+            if (match.CanTakeBack(CardMatch.Player, i)) n++;
+        return n;
+    }
+
     private string WhyNot(CardMove move)
     {
         CardSO card = match.hand[0][move.index];
@@ -503,7 +540,8 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
                 else if (e.placed != null) StartCoroutine(Verdict(e.placed));
                 break;
             case CardEventType.SeeHand:
-                Note((mine ? "In his hand: " : "He has seen a card of yours: ") + e.card.displayName, 2.5f);
+                if (mine) Note("In his hand. Click to put them away.", 3f);
+                else Note("He has seen a card of yours: " + e.card.displayName, 2.5f);
                 break;
             case CardEventType.Candle:
                 if (e.flag) Note((mine ? "Your candle loses " : "His candle loses ") + -e.amount + ".", 2.5f);
@@ -569,6 +607,7 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
         if (match == null || match.Turn != CardMatch.Player) return;
         string keys = Gap + "[Space] Pass" + Gap + "[" + lensKey + "] Lens, " + rules.lensCost + " candle" + Gap + "[" + rulesKey + "] Rules" + Gap + "[Esc] Leave";
         if (lensInHand) Hint("[Click] Look under a mask" + Gap + "[Right click] Put the lens back");
+        else if (takingBack >= 0) Hint("[Click] This one goes back to your hand" + Gap + "[Right click] Cancel");
         else if (masked) Hint((p.lensed[0] ? "The lens showed: " + Seen(p) + Gap : "") + "[Click] Call it a fake" + keys);
         else if (thing == CardBoard.Thing.HandCard) Hint("[Click] Play it open" + Gap + "[Right click] Play it masked" + keys);
         else Hint("Your turn" + keys);
@@ -592,18 +631,41 @@ public class CardTable : MonoBehaviour, IInteractable, IInteractionPrompt
                 PlacedCard his = board.Lying(CardMatch.Opponent, index);
                 if (his == null) return null;
                 if (!his.masked) return Explain(his.card, match.Value(his), false);
+                if (CardRulesSO.Arabic)
+                {
+                    string lensed = his.lensed[0] ? "\n" + Grey + "عدستك أظهرت أنها " + (his.card.fake ? "مزيفة" : "صادقة") + "." + End : "";
+                    return "<size=120%>" + Gold + "بطاقة مقلوبة" + End + "</size>\nلا أحد يعرف ما تحتها. اضغط عليها مرتين لتتهمها بأنها مزيفة، أو انظر تحت القناع بعدستك." + lensed;
+                }
                 string seen = his.lensed[0] ? "\n" + Grey + "Your lens showed: " + Seen(his) + "." + End : "";
                 return "<size=120%>" + Gold + "A masked card" + End + "</size>\nNobody knows what lies under it. Click it twice to call it a fake, or look under the mask with your lens." + seen;
             case CardBoard.Thing.Lens:
+                if (CardRulesSO.Arabic)
+                    return "<size=120%>" + Gold + "عدستك" + End + "</size>\nاضغط عليها، ثم على بطاقة مقلوبة عنده. تريك الختم تحت القناع: الختم الصحيح على البطاقة الصادقة، وعلامة المزور على المزيفة.\n" + Grey + "كل نظرة تأكل " + rules.lensCost + " من شمعتك، ولا تأخذ دورك." + End;
                 return "<size=120%>" + Gold + "Your lens" + End + "</size>\nClick it, then one of his masked cards. It shows the seal under the mask: the true one on an honest card, a forger's mark on a fake.\n" + Grey + "Every look costs " + rules.lensCost + " of your candle, not your turn." + End;
             case CardBoard.Thing.Bell:
+                if (CardRulesSO.Arabic)
+                    return "<size=120%>" + Gold + "الجرس" + End + "</size>\nاضربه لتمرر. لا تلعب شيئا بعده في هذه الجولة، وهو قد يكمل.";
                 return "<size=120%>" + Gold + "The bell" + End + "</size>\nRing it to pass. You play nothing more this round, he may still play.";
         }
         return null;
     }
 
+    private static readonly string[] Families = { "قروي", "وحش", "قناع", "تحفة", "سلاح", "حدث" };
+
     public static string Explain(CardSO card, int value, bool masked)
     {
+        if (card.InArabic)
+        {
+            string power = card.IsEvent ? "" : "القوة " + card.strength + (value != card.strength ? "، الآن " + value : "") + ".  ";
+            string box = "<size=120%>" + Gold + card.arabicName + End + "</size>\n" + Grey + Families[(int)card.family] + ".  " + power + "تأكل " + card.cost + " من الشمعة." + End + "\n";
+            if (card.fake) box += "مزيفة: قوية ورخيصة، لكنها لا تلعب إلا مقلوبة. وإن اتهمها أحد احترقت.";
+            else if (card.power == CardPower.None) box += "بلا قدرة. تحسب قوتها فقط.";
+            else box += card.arabicRules;
+            if (masked) box += "\n" + Grey + "لعبت مقلوبة: تحسب، لكن قدرتها نائمة." + End;
+            if (!string.IsNullOrEmpty(card.arabicFlavour)) box += "\n" + Dim + card.arabicFlavour + End;
+            return box;
+        }
+
         string kind = card.IsEvent ? "Event" : card.family.ToString();
         string worth = card.IsEvent ? "" : "Strength " + card.strength + (value != card.strength ? ", now " + value : "") + ".  ";
         string text = "<size=120%>" + Gold + card.displayName + End + "</size>\n" + Grey + kind + ".  " + worth + "Costs " + card.cost + " candle." + End + "\n";

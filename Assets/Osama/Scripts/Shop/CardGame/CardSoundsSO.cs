@@ -15,6 +15,10 @@ public class CardSoundsSO : ScriptableObject
     public AudioClip[] flip;
     [Tooltip("A card put down")]
     public AudioClip[] place;
+    [Tooltip("A card in your hand rising as the mouse goes over it")]
+    public AudioClip[] hover;
+    [Tooltip("How loud that is next to the other sounds, 0..1")]
+    [Range(0f, 1f)] public float hoverVolume = 0.45f;
     [Tooltip("A fake burning")]
     public AudioClip burn;
 

@@ -16,6 +16,10 @@ MonoBehaviour:
   displayName: The Gas Lamp
   rules: Turns over one masked card of the other side.
   flavour: Light is a rude thing.
+  arabicName: "\u0645\u0635\u0628\u0627\u062D \u0627\u0644\u063A\u0627\u0632"
+  arabicRules: "\u062A\u0643\u0634\u0641 \u0628\u0637\u0627\u0642\u0629 \u0648\u0627\u062D\u062F\u0629
+    \u0645\u0642\u0644\u0648\u0628\u0629 \u0639\u0646\u062F \u0627\u0644\u062E\u0635\u0645."
+  arabicFlavour: "\u0627\u0644\u0636\u0648\u0621 \u0634\u064A\u0621 \u0648\u0642\u062D."
   family: 3
   strength: 4
   cost: 4

@@ -16,6 +16,11 @@ MonoBehaviour:
   displayName: The Watcher
   rules: Turns over every masked card of the other side.
   flavour: It covers its face. Not its eyes.
+  arabicName: "\u0627\u0644\u0631\u0642\u064A\u0628"
+  arabicRules: "\u062A\u0643\u0634\u0641 \u0643\u0644 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A
+    \u0627\u0644\u0645\u0642\u0644\u0648\u0628\u0629 \u0639\u0646\u062F \u0627\u0644\u062E\u0635\u0645."
+  arabicFlavour: "\u064A\u063A\u0637\u064A \u0648\u062C\u0647\u0647\u060C \u0644\u0627
+    \u0639\u064A\u0646\u064A\u0647."
   family: 1
   strength: 6
   cost: 6

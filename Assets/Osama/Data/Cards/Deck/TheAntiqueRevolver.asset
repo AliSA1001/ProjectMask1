@@ -16,6 +16,11 @@ MonoBehaviour:
   displayName: The Antique Revolver
   rules: The strongest open card of the other side loses 5.
   flavour: One bullet. It has been enough.
+  arabicName: "\u0627\u0644\u0645\u0633\u062F\u0633 \u0627\u0644\u0639\u062A\u064A\u0642"
+  arabicRules: "\u0623\u0642\u0648\u0649 \u0628\u0637\u0627\u0642\u0629 \u0645\u0643\u0634\u0648\u0641\u0629
+    \u0639\u0646\u062F \u0627\u0644\u062E\u0635\u0645 \u062A\u062E\u0633\u0631 5."
+  arabicFlavour: "\u0631\u0635\u0627\u0635\u0629 \u0648\u0627\u062D\u062F\u0629\u060C
+    \u0648\u0643\u0627\u0646\u062A \u062A\u0643\u0641\u064A."
   family: 4
   strength: 2
   cost: 5

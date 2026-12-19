@@ -47,3 +47,6 @@ MonoBehaviour:
   deckLeast: 12
   deckMost: 20
   copiesMost: 2
+  arabic: 1
+  arabicTitleFont: {fileID: 11400000, guid: 997d749730e873144a5a6bfcea83643e, type: 2}
+  arabicTextFont: {fileID: 11400000, guid: 6ab7efc3153e9dc4eb89d1459539221c, type: 2}

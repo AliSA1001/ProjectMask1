@@ -16,6 +16,11 @@ MonoBehaviour:
   displayName: The Stray Dog
   rules: +1 for each of your other open Monsters.
   flavour: It waits by a door that is gone.
+  arabicName: "\u0627\u0644\u0643\u0644\u0628 \u0627\u0644\u0634\u0627\u0631\u062F"
+  arabicRules: "\u062A\u0632\u064A\u062F 1 \u0639\u0646 \u0643\u0644 \u0648\u062D\u0634
+    \u0645\u0643\u0634\u0648\u0641 \u0622\u062E\u0631 \u0641\u064A \u0635\u0641\u0643."
+  arabicFlavour: "\u064A\u0646\u062A\u0638\u0631 \u0639\u0646\u062F \u0628\u0627\u0628
+    \u0644\u0645 \u064A\u0639\u062F \u0645\u0648\u062C\u0648\u062F\u0627."
   family: 1
   strength: 4
   cost: 4

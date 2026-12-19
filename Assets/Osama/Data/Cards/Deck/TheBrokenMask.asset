@@ -14,8 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CardSO
   id: brokenmask
   displayName: The Broken Mask
-  rules: 'Your strongest other open card returns to your hand. Your candle: +4.'
+  rules: 'Pick one of your other open cards: it returns to your hand. Your candle:
+    +4.'
   flavour: Wear one half. Hide the other.
+  arabicName: "\u0627\u0644\u0642\u0646\u0627\u0639 \u0627\u0644\u0645\u0643\u0633\u0648\u0631"
+  arabicRules: "\u0627\u062E\u062A\u0631 \u0628\u0637\u0627\u0642\u0629 \u0645\u0643\u0634\u0648\u0641\u0629
+    \u0645\u0646 \u0635\u0641\u0643 \u062A\u0631\u062C\u0639 \u0625\u0644\u0649 \u064A\u062F\u0643\u060C
+    \u0648\u0634\u0645\u0639\u062A\u0643 \u062A\u0632\u064A\u062F 4."
+  arabicFlavour: "\u0627\u0644\u0628\u0633 \u0646\u0635\u0641\u0647\u060C \u0648\u0627\u062E\u0641
+    \u0627\u0644\u0646\u0635\u0641 \u0627\u0644\u0622\u062E\u0631."
   family: 2
   strength: 3
   cost: 1

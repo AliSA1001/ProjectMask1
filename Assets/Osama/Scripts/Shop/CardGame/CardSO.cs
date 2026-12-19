@@ -41,6 +41,14 @@ public class CardSO : ScriptableObject
     [Tooltip("A line of village talk under the rules. Can stay empty")]
     [TextArea(1, 3)] public string flavour;
 
+    [Header("Arabic")]
+    [Tooltip("Name on the card when the cards are in Arabic (Card Rules > Arabic)")]
+    public string arabicName;
+    [Tooltip("What the card does, in Arabic")]
+    [TextArea(2, 3)] public string arabicRules;
+    [Tooltip("The line of village talk, in Arabic. Can stay empty")]
+    [TextArea(1, 3)] public string arabicFlavour;
+
     [Header("Game")]
     [Tooltip("The kind of card. Some powers count or hurt one family only")]
     public CardFamily family;
@@ -62,4 +70,10 @@ public class CardSO : ScriptableObject
     public Material face;
 
     public bool IsEvent => family == CardFamily.Event;
+
+    // what is written on the card, in the language of the table. A card without an arabic name stays english
+    public bool InArabic => CardRulesSO.Arabic && !string.IsNullOrEmpty(arabicName);
+    public string Title => InArabic ? arabicName : displayName;
+    public string Rules => InArabic ? arabicRules : rules;
+    public string Flavour => InArabic ? arabicFlavour : flavour;
 }

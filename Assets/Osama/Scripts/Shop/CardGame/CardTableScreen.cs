@@ -23,6 +23,9 @@ public class CardTableScreen : MinigameScreen
     public bool RulesOpen => rulesPage != null && rulesPage.activeSelf;
 
     private float noteUntil;
+    private TMP_FontAsset boxFont;
+    private Material boxLook;
+    private HorizontalAlignmentOptions boxAlign;
 
     public override void Show(string title, string info, string hint)
     {
@@ -40,14 +43,34 @@ public class CardTableScreen : MinigameScreen
         bool on = !string.IsNullOrEmpty(text);
         cardBox.gameObject.SetActive(on);
         if (!on) return;
+        bool arabic = ArabicText.HasArabic(text) && CardRulesSO.Current != null && CardRulesSO.Current.arabicTextFont != null;
+        if (arabic) text = ArabicText.RightToLeft(text);
         if (cardText.text != text)
         {
+            Language(arabic);
             cardText.text = text;
             // the box grows with the text
             Vector2 margin = cardBox.sizeDelta - cardText.rectTransform.rect.size;
             float height = cardText.GetPreferredValues(text, cardText.rectTransform.rect.width, 0f).y;
             cardBox.sizeDelta = new Vector2(cardBox.sizeDelta.x, height + margin.y);
         }
+    }
+
+    // arabic is laid down from the right and stands on the right of the box
+    private void Language(bool arabic)
+    {
+        if (boxFont == null)
+        {
+            boxFont = cardText.font;
+            boxLook = cardText.fontSharedMaterial;
+            boxAlign = cardText.horizontalAlignment;
+        }
+        if (arabic == cardText.isRightToLeftText) return;
+        TMP_FontAsset font = arabic ? CardRulesSO.Current.arabicTextFont : boxFont;
+        cardText.font = font;
+        cardText.fontSharedMaterial = arabic ? TMP_MaterialManager.GetFallbackMaterial(boxLook, font.material) : boxLook;
+        cardText.isRightToLeftText = arabic;
+        cardText.horizontalAlignment = arabic ? HorizontalAlignmentOptions.Right : boxAlign;
     }
 
     public void Subtitle(string speaker, string line)

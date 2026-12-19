@@ -16,6 +16,11 @@ MonoBehaviour:
   displayName: The Rusted Blade
   rules: The strongest open card of the other side loses 2.
   flavour: Rust does half of the work.
+  arabicName: "\u0627\u0644\u0646\u0635\u0644 \u0627\u0644\u0635\u062F\u0626"
+  arabicRules: "\u0623\u0642\u0648\u0649 \u0628\u0637\u0627\u0642\u0629 \u0645\u0643\u0634\u0648\u0641\u0629
+    \u0639\u0646\u062F \u0627\u0644\u062E\u0635\u0645 \u062A\u062E\u0633\u0631 2."
+  arabicFlavour: "\u0627\u0644\u0635\u062F\u0623 \u064A\u0642\u0648\u0645 \u0628\u0646\u0635\u0641
+    \u0627\u0644\u0639\u0645\u0644."
   family: 4
   strength: 3
   cost: 3

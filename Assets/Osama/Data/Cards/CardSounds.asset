@@ -29,6 +29,11 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 4ed43e4550876a549aade91b8c4530a0, type: 3}
   - {fileID: 8300000, guid: ea0d29c7c5cab0d478199a73abd227b8, type: 3}
   - {fileID: 8300000, guid: 5afa6ee15e329de4584bc7e4ce25af20, type: 3}
+  hover:
+  - {fileID: 8300000, guid: 68f1c4b30967482283165ca1841abaf5, type: 3}
+  - {fileID: 8300000, guid: 43f85794c07a4da6be0649a53d693962, type: 3}
+  - {fileID: 8300000, guid: 82b42af2de8241b58217eca0feee972a, type: 3}
+  hoverVolume: 0.45
   burn: {fileID: 8300000, guid: 6ec9ca4e820e85143ac056528463f576, type: 3}
   sit: {fileID: 8300000, guid: ed2d5ba36c9f6d34482144a50faf8bb8, type: 3}
   stand: {fileID: 8300000, guid: 6a87dd8b8780636488c14b5fb35912d8, type: 3}

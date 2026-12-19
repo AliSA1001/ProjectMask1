@@ -16,6 +16,11 @@ MonoBehaviour:
   displayName: The Glued Locket
   rules: A fake. Can only be played masked.
   flavour: The portrait is from a biscuit tin.
+  arabicName: "\u0627\u0644\u0642\u0644\u0627\u062F\u0629 \u0627\u0644\u0645\u0644\u0635\u0648\u0642\u0629"
+  arabicRules: "\u0645\u0632\u064A\u0641\u0629. \u0644\u0627 \u062A\u0644\u0639\u0628
+    \u0625\u0644\u0627 \u0645\u0642\u0644\u0648\u0628\u0629."
+  arabicFlavour: "\u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0646 \u0639\u0644\u0628\u0629
+    \u0628\u0633\u0643\u0648\u064A\u062A."
   family: 3
   strength: 7
   cost: 2

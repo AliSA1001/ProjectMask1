@@ -242,10 +242,30 @@ public class CardBook : MonoBehaviour
     private string Explain(CardSO card)
     {
         int have = CardCollection.Owned(card, rules);
+        if (CardRulesSO.Arabic)
+        {
+            if (have == 0) return "<size=120%><color=#D9A85A>لم تجدها بعد</color></size>\nاهزم صاحب الطاولة: كل فوز يعطيك بطاقة، والنادرة تأتي أقل.";
+            string box = CardTable.Explain(card, card.strength, false);
+            if (card.rarity != null) box += "\n" + card.rarity.Coloured(Rarity(card.rarity.DisplayName));
+            return box + "\n<color=#B5A07E>تملك منها " + have + "، وفي دكك " + CardCollection.Count(deck, card) + ".</color>";
+        }
         if (have == 0) return "<size=120%><color=#D9A85A>Not found yet</color></size>\nWin against the Card Keeper: every win gives you a card. The rare ones come less often.";
         string text = CardTable.Explain(card, card.strength, false);
         if (card.rarity != null) text += "\n" + card.rarity.Coloured(card.rarity.DisplayName);
         return text + "\n<color=#B5A07E>You own it " + (have == 1 ? "once" : have + " times") + ", " + CardCollection.Count(deck, card) + " in your deck.</color>";
+    }
+
+    private static string Rarity(string english)
+    {
+        switch (english)
+        {
+            case "Common": return "عادية";
+            case "Uncommon": return "غير شائعة";
+            case "Rare": return "نادرة";
+            case "Epic": return "فريدة";
+            case "Legendary": return "أسطورية";
+            default: return english;
+        }
     }
 
     // place i on the page. 'up' = the one under the mouse comes a bit closer

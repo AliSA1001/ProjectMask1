@@ -16,6 +16,11 @@ MonoBehaviour:
   displayName: The Lost Child
   rules: See 3 cards in the other hand.
   flavour: He knows every window in the village.
+  arabicName: "\u0627\u0644\u0637\u0641\u0644 \u0627\u0644\u062A\u0627\u0626\u0647"
+  arabicRules: "\u062A\u0631\u0649 3 \u0628\u0637\u0627\u0642\u0627\u062A \u0645\u0646
+    \u064A\u062F \u0627\u0644\u062E\u0635\u0645."
+  arabicFlavour: "\u064A\u0639\u0631\u0641 \u0643\u0644 \u0646\u0627\u0641\u0630\u0629
+    \u0641\u064A \u0627\u0644\u0642\u0631\u064A\u0629."
   family: 0
   strength: 4
   cost: 4

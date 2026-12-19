@@ -3,16 +3,19 @@ using System.Collections.Generic;
 
 public enum CardMoveType { Play, PlayMasked, Accuse, Pass }
 
-// one decision. index = the card in the hand, or the masked card in the other row for Accuse
+// one decision. index = the card in the hand, or the masked card in the other row for Accuse.
+// target = a card in your own row the played card works on (The Broken Mask: the one that goes back), -1 = its own choice
 public struct CardMove
 {
     public CardMoveType type;
     public int index;
+    public int target;
 
-    public CardMove(CardMoveType type, int index = 0)
+    public CardMove(CardMoveType type, int index = 0, int target = -1)
     {
         this.type = type;
         this.index = index;
+        this.target = target;
     }
 }
 
@@ -220,14 +223,20 @@ public class CardMatch
             Add(CardEventType.Pass, side);
         }
         else if (move.type == CardMoveType.Accuse) Accuse(side, row[1 - side][move.index]);
-        else Play(side, move.index, move.type == CardMoveType.PlayMasked);
+        else Play(side, move.index, move.type == CardMoveType.PlayMasked, move.target);
 
         if (passed[0] && passed[1]) EndRound();
         else if (!passed[1 - side]) Turn = 1 - side;
         return true;
     }
 
-    private void Play(int side, int index, bool masked)
+    // a card of your own that can go back to your hand: open, and from your deck (not a spy of his)
+    public bool CanTakeBack(int side, int index)
+    {
+        return InRange(index, row[side].Count) && !row[side][index].masked && row[side][index].owner == side;
+    }
+
+    private void Play(int side, int index, bool masked, int target)
     {
         CardSO card = hand[side][index];
         hand[side].RemoveAt(index);
@@ -257,10 +266,10 @@ public class CardMatch
         if (!masked && card.power == CardPower.Spy) p.side = 1 - side;
         row[p.side].Add(p);
         Add(masked ? CardEventType.Mask : CardEventType.Play, side, p);
-        if (!masked) UsePower(side, p);
+        if (!masked) UsePower(side, p, target);
     }
 
-    private void UsePower(int side, PlacedCard p)
+    private void UsePower(int side, PlacedCard p, int target)
     {
         int other = 1 - side;
         int n = p.card.amount;
@@ -294,7 +303,8 @@ public class CardMatch
                 Add(CardEventType.Draw, side, null, best);
                 break;
             case CardPower.TakeBack:
-                PlacedCard back = Pick(row[side], p, true, side);
+                // the one the player picked, or else the strongest
+                PlacedCard back = target >= 0 && CanTakeBack(side, target) && row[side][target] != p ? row[side][target] : Pick(row[side], p, true, side);
                 if (back == null) break;
                 row[side].Remove(back);
                 hand[side].Add(back.card);
