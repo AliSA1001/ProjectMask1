@@ -62,7 +62,10 @@ public class GunSwayAndBob : MonoBehaviour
         movement = Movement.instance;
         characterController = movement.GetCharacterController();
 
-        combineInventoryContainer = CombineInventory.Instance.transform.GetChild(0).gameObject;
+        if (combineInventoryContainer != null)
+        {
+            combineInventoryContainer = CombineInventory.Instance.transform.GetChild(0).gameObject;
+        }
     }
     
     private void OnEnable()
@@ -86,7 +89,7 @@ public class GunSwayAndBob : MonoBehaviour
         else
         {
             GetInput();
-            if (!combineInventoryContainer.activeInHierarchy)
+            if (combineInventoryContainer != null && !combineInventoryContainer.activeInHierarchy)
             {
                 
 
