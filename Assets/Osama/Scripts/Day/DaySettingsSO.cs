@@ -17,8 +17,8 @@ public class DaySettingsSO : ScriptableObject
     [Min(1f)] public float realSecondsPerHour = 60f;
     [Tooltip("The day number a new game starts on")]
     [Min(1)] public int startDay = 1;
-    [Tooltip("Hour of the day (0..24) the clock shows when the game starts. 8 = 8:00 in the morning")]
-    [Range(0f, 24f)] public float startHour = 8f;
+    [Tooltip("Hour of the day (0..24) the clock shows when the game starts. 8 = 8:00 in the morning, 21 = 9 at night")]
+    [Range(0f, 24f)] public float startHour = 21f;
     [Tooltip("Where the clock lands after sleeping through the night, hour of the day (0..24)")]
     [Range(0f, 24f)] public float wakeUpHour = 8f;
 

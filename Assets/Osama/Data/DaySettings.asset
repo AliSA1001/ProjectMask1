@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DaySettingsSO
   realSecondsPerHour: 30
   startDay: 1
-  startHour: 8
+  startHour: 21
   wakeUpHour: 8
   morningStart: 6
   dayStart: 10
