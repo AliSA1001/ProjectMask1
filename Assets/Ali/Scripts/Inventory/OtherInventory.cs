@@ -11,6 +11,12 @@ public class OtherInventory : MonoBehaviour
 
     private DropItemManager dropItemManager;
 
+    [Header("Random Settings")]
+    [SerializeField] private bool number_Of_Items_Not_Random;
+    [SerializeField] private int number_Of_Items;
+    
+
+
     private void Awake()
     {
 
@@ -34,12 +40,17 @@ public class OtherInventory : MonoBehaviour
 
     public void HandleAddRandomItems()
     {
+        float itemChance = 100;
         if(isFirstTime )
         {
-            foreach(ItemSO itemSO in dropItemManager.OnLootDrop())
+            while (itemChance > 0)
             {
-              Item DropedItem =  CreateItemFromItemSO(itemSO);
-              Items.Add(DropedItem);
+                foreach (ItemSO itemSO in dropItemManager.OnLootDrop())
+                {
+                    Item DropedItem = CreateItemFromItemSO(itemSO);
+                    Items.Add(DropedItem);
+                    itemChance -= Random.Range(5, 20);
+                }
             }
             isFirstTime = false;
         }
