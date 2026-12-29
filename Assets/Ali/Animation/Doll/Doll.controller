@@ -364,10 +364,10 @@ BlendTree:
     m_DirectBlendParameter: Speed
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: 7400000, guid: 7c91dad75207cfc47bb08e9f731d6e0c, type: 2}
+    m_Motion: {fileID: 7400000, guid: 805b64e67b2dfad42bcfb0e5122d5572, type: 2}
     m_Threshold: 2
     m_Position: {x: 0, y: 0}
-    m_TimeScale: 2
+    m_TimeScale: 1
     m_CycleOffset: 0
     m_DirectBlendParameter: Speed
     m_Mirror: 0
