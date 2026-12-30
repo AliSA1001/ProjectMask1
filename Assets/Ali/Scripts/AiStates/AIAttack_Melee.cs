@@ -13,8 +13,10 @@ public class AIAttack_Melee : AiState
     public void Enter(AiAgent agent)
     {
         agent.navMeshAgent.speed = 0;
+        agent.animator.SetFloat("Speed", 0);
 
-        if(Time.time - lastExitTime > timeToResetAttackCount)
+
+        if (Time.time - lastExitTime > timeToResetAttackCount)
         {
             attackCount = 0;
         }
@@ -46,6 +48,7 @@ public class AIAttack_Melee : AiState
     public void Exit(AiAgent agent)
     {
         lastExitTime = Time.time;
+        agent.animator.SetLayerWeight(0, 1);
     }
 
    
