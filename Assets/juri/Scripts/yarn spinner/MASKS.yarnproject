@@ -1,4 +1,4 @@
-﻿{
+{
   "projectFileVersion": 4,
   "sourceFiles": [
     "**/*.yarn"
@@ -7,7 +7,11 @@
     "**/*~/*",
     "./Samples/Yarn Spinner*/*"
   ],
-  "localisation": {},
+  "localisation": {
+    "en": {
+      "assets": "..\\..\\Audio\\Voices"
+    }
+  },
   "baseLanguage": "en",
   "compilerOptions": {
     "diagnosticsSeverity": {}

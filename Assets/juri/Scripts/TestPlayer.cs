@@ -9,12 +9,16 @@ public class TestPlayer : MonoBehaviour
     [SerializeField] private Transform cameraHolder;
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float mouseSensitivity = 0.1f;
+    [Tooltip("Other menus that should stop the player while they show. The pause menu, the journal and the inventory are already handled")]
+    [SerializeField] private GameObject[] alsoNotWhileShowing = new GameObject[0];
 
     private CharacterController controller;
     private PlayerInteraction interaction;
     private DialogueRunner runner;
     private float lookUpDown;
     private float fallSpeed;
+    private Inventory[] inventories = new Inventory[0];
+    private bool menuWasOpen;
 
     private void Awake()
     {
@@ -26,18 +30,44 @@ public class TestPlayer : MonoBehaviour
     private void Start()
     {
         runner = FindFirstObjectByType<DialogueRunner>();
+        inventories = FindObjectsByType<Inventory>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
     private void Update()
     {
-        if (runner != null && runner.IsDialogueRunning) return;
+        // No looking or walking while a menu is open, and hide the mouse again once it closes
+        bool menuOpen = MenuOpen();
+        bool talking = runner != null && runner.IsDialogueRunning;
+        if (menuWasOpen && !menuOpen && !talking)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+        menuWasOpen = menuOpen;
+        if (menuOpen) return;
+
+        if (talking) return;
         if (EventCutscene.IsAnyPlaying) return;
         Look();
         Move();
 
         if (Keyboard.current.eKey.wasPressedThisFrame) interaction.Interact();
+    }
+
+    private bool MenuOpen()
+    {
+        if (PauseMenu.IsOpen || QuestJournal.IsOpen) return true;
+        foreach (Inventory inventory in inventories)
+        {
+            if (inventory != null && inventory.container != null && inventory.container.activeInHierarchy) return true;
+        }
+        foreach (GameObject thing in alsoNotWhileShowing)
+        {
+            if (thing != null && thing.activeInHierarchy) return true;
+        }
+        return false;
     }
 
     private void Look()

@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Yarn.Unity;
 
 [RequireComponent(typeof(DialogueRunner))]
-public class DialogueController : MonoBehaviour
+public class DialogueController : DialoguePresenterBase
 {
     public static bool EndDayWhenFinished;
 
@@ -24,6 +25,15 @@ public class DialogueController : MonoBehaviour
     [Tooltip("Leave empty to find it by itself")]
     [SerializeField] private OptionsPresenter options;
 
+    [Header("Voices")]
+    [Tooltip("Plays a line's voice clip if it has one. Lines with no clip just stay quiet")]
+    [SerializeField] private bool playVoices = true;
+    [Tooltip("The mixer group the voices go through, like SFX")]
+    [SerializeField] private AudioMixerGroup voiceGroup;
+    [SerializeField, Range(0f, 1f)] private float voiceVolume = 1f;
+    [Tooltip("How long the voice takes to fade when the player skips to the next line")]
+    [SerializeField, Min(0f)] private float voiceFadeOut = 0.1f;
+
     private const float IgnoreAtStart = 0.15f;
 
     private DialogueRunner runner;
@@ -36,6 +46,7 @@ public class DialogueController : MonoBehaviour
     private float startedAt;
     private float waitUntil;
     private bool optionsWereShowing;
+    private AudioSource voice;
 
     public bool IsWaiting => optionsWereShowing && Time.unscaledTime < waitUntil;
 
@@ -44,6 +55,20 @@ public class DialogueController : MonoBehaviour
         runner = GetComponent<DialogueRunner>();
         if (advancer == null) advancer = FindFirstObjectByType<LineAdvancer>(FindObjectsInactive.Include);
         if (options == null) options = FindFirstObjectByType<OptionsPresenter>(FindObjectsInactive.Include);
+
+        GameObject voiceObject = new GameObject("Voice");
+        voiceObject.transform.SetParent(transform, false);
+        voice = voiceObject.AddComponent<AudioSource>();
+        voice.playOnAwake = false;
+        voice.spatialBlend = 0f;
+
+        // The runner only sends lines to what is in its Dialogue Presenters list, so join it
+        List<DialoguePresenterBase> presenters = new List<DialoguePresenterBase>(runner.DialoguePresenters);
+        if (!presenters.Contains(this))
+        {
+            presenters.Add(this);
+            runner.DialoguePresenters = presenters;
+        }
     }
 
     private void OnEnable()
@@ -101,6 +126,60 @@ public class DialogueController : MonoBehaviour
             if (EndDayWhenFinished) DayCycleManager.Instance.EndMorning();
         }
         EndDayWhenFinished = false;
+    }
+
+    // Voices: the line's clip comes from the Yarn Project's Assets Folder, matched by the line's #line: tag
+    public override async YarnTask RunLineAsync(LocalizedLine line, LineCancellationToken token)
+    {
+        AudioClip clip = line.Asset as AudioClip;
+        if (clip == null && line.Asset is IAssetProvider provider) provider.TryGetAsset(out clip);
+        if (!playVoices || clip == null || voice == null) return;
+
+        voice.Stop();
+        voice.clip = clip;
+        voice.volume = voiceVolume;
+        voice.outputAudioMixerGroup = voiceGroup;
+        voice.Play();
+
+        float waited = 0f;
+        while (voice != null && !voice.isPlaying && waited < 0.25f && !token.IsNextContentRequested)
+        {
+            waited += Time.unscaledDeltaTime;
+            await YarnTask.Yield();
+        }
+        while (voice != null && voice.isPlaying && !token.IsNextContentRequested)
+        {
+            await YarnTask.Yield();
+        }
+
+        if (voice != null && voice.isPlaying && voiceFadeOut > 0f)
+        {
+            float startVolume = voice.volume;
+            for (float time = 0f; time < voiceFadeOut && voice != null; time += Time.unscaledDeltaTime)
+            {
+                voice.volume = Mathf.Lerp(startVolume, 0f, time / voiceFadeOut);
+                await YarnTask.Yield();
+            }
+        }
+        StopVoice();
+    }
+
+    public override YarnTask OnDialogueStartedAsync()
+    {
+        return YarnTask.CompletedTask;
+    }
+
+    public override YarnTask OnDialogueCompleteAsync()
+    {
+        StopVoice();
+        return YarnTask.CompletedTask;
+    }
+
+    private void StopVoice()
+    {
+        if (voice == null) return;
+        voice.Stop();
+        voice.volume = voiceVolume;
     }
 
     private void SwitchOff(Behaviour thing)

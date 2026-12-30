@@ -15,45 +15,45 @@
 
 title: Nurse_Ask
 ---
-Nurse: morning
+Nurse: morning #line:nurse_ask_01
 
 -> morning
     Mc: morning
-    Nurse: you're friendlier than what people say huh
+    Nurse: you're friendlier than what people say huh #line:nurse_ask_02
 -> ….
     Mc: ….
-    Nurse: Morning to you too
+    Nurse: Morning to you too #line:nurse_ask_03
 -> What do you want
     Mc: What do you want
-    Nurse: straight to the point huh? I like that attitude
+    Nurse: straight to the point huh? I like that attitude #line:nurse_ask_04
 
-Nurse: I was hoping to find the five headed snake here
+Nurse: I was hoping to find the five headed snake here #line:nurse_ask_05
 
 -> I don't have that
     Mc: I don't have that
-    Nurse: well go get it can't you get anything?
+    Nurse: well go get it can't you get anything? #line:nurse_ask_06
 -> ……..
     Mc: ……..
 
-Nurse: I shall come back when you have it
-Nurse: Later shop man
+Nurse: I shall come back when you have it #line:nurse_ask_07
+Nurse: Later shop man #line:nurse_ask_08
 
 <<start_quest "snake">>
 ===
 
 title: Nurse_Waiting
 ---
-Nurse: Still nothing?
+Nurse: Still nothing? #line:nurse_wait_01
 Mc: ……..
 <<if days_left("snake") > 0>>
-    Nurse: Don't take too long. Days left: {days_left("snake")}
+    Nurse: Don't take too long. Days left: {days_left("snake")} #line:nurse_wait_02
 <<endif>>
-Nurse: Later shop man
+Nurse: Later shop man #line:nurse_wait_03
 ===
 
 title: Nurse_Deliver
 ---
-Nurse: So? Found it yet?
+Nurse: So? Found it yet? #line:nurse_deliver_01
 
 -> it's all yours
     Mc: it's all yours
@@ -61,18 +61,18 @@ Nurse: So? Found it yet?
     Mc: no
     Mc: it's all yours
 
-Nurse: I knew you could do it!
-Nurse: here this is for your trouble
+Nurse: I knew you could do it! #line:nurse_deliver_02
+Nurse: here this is for your trouble #line:nurse_deliver_03
 <<complete_quest "snake">>
-Nurse: also you can stop by me when I smoke next to the ambulance I'll help get you whatever you want
+Nurse: also you can stop by me when I smoke next to the ambulance I'll help get you whatever you want #line:nurse_deliver_04
 ===
 
 title: Nurse_Done
 ---
-Nurse: Later shop man
+Nurse: Later shop man #line:nurse_done_01
 -> Spend the day with her (the day ends)
     Mc: Got some time?
-    Nurse: For you? Sure.
+    Nurse: For you? Sure. #line:nurse_done_02
     <<end_day>>
 -> Leave
     Mc: Later
@@ -80,6 +80,6 @@ Nurse: Later shop man
 
 title: Nurse_Upset
 ---
-Nurse: ...
-Nurse: I don't need anything from you anymore.
+Nurse: ... #line:nurse_upset_01
+Nurse: I don't need anything from you anymore. #line:nurse_upset_02
 ===

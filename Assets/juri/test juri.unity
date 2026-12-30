@@ -2450,7 +2450,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4d6422c693802b249a9d2307c8085d24, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -2517,7 +2517,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: -55.463196, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &409469999
@@ -2565,7 +2565,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -160}
-  m_SizeDelta: {x: 520, y: 130}
+  m_SizeDelta: {x: 600, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &413685718
 MonoBehaviour:
@@ -2587,7 +2587,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2947757f81402ea4dbcbbd7fe580f94d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 90cc26b4d2adb404eb5693709820a23e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4474,19 +4474,19 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 769908527}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1930824940}
   - {fileID: 881434911}
-  m_Father: {fileID: 2007680435}
+  m_Father: {fileID: 885639761}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 705, y: -427.5}
+  m_SizeDelta: {x: 1410, y: 855}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &769908529
 MonoBehaviour:
@@ -5097,6 +5097,7 @@ RectTransform:
   - {fileID: 811068822}
   - {fileID: 421212062}
   - {fileID: 891366284}
+  - {fileID: 769908528}
   m_Father: {fileID: 2007680435}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -5548,7 +5549,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280913859
-  m_fontColor: {r: 0.38679248, g: 0.2645478, b: 0.10034712, a: 1}
+  m_fontColor: {r: 0.9411765, g: 0.8352941, b: 0.5411765, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6244,7 +6245,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4d6422c693802b249a9d2307c8085d24, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -6311,7 +6312,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 16.518982, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &1209079673
@@ -6805,7 +6806,7 @@ MonoBehaviour:
 
 '
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4d6422c693802b249a9d2307c8085d24, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -6872,7 +6873,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: -102.90692, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &1232741828
@@ -7911,6 +7912,10 @@ MonoBehaviour:
   spaceToChoose: 1
   waitBeforeChoosing: 0.5
   options: {fileID: 0}
+  playVoices: 1
+  voiceGroup: {fileID: 0}
+  voiceVolume: 1
+  voiceFadeOut: 0.1
 --- !u!1 &1529170563
 GameObject:
   m_ObjectHideFlags: 0
@@ -8325,6 +8330,7 @@ MonoBehaviour:
   cameraHolder: {fileID: 587371248}
   moveSpeed: 5
   mouseSensitivity: 0.1
+  alsoNotWhileShowing: []
 --- !u!143 &1668549352
 CharacterController:
   m_ObjectHideFlags: 0
@@ -13673,9 +13679,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3439410989196266005, guid: a1f0de0d046819b428e745d7e2dbd212, type: 3}
       insertIndex: -1
       addedObject: {fileID: 885639761}
-    - targetCorrespondingSourceObject: {fileID: 3439410989196266005, guid: a1f0de0d046819b428e745d7e2dbd212, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 769908528}
     - targetCorrespondingSourceObject: {fileID: 3439410989196266005, guid: a1f0de0d046819b428e745d7e2dbd212, type: 3}
       insertIndex: -1
       addedObject: {fileID: 707799580}
