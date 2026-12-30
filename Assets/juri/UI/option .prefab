@@ -142,8 +142,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4d6422c693802b249a9d2307c8085d24, type: 2}
+  m_sharedMaterial: {fileID: 6738024853654396649, guid: 4d6422c693802b249a9d2307c8085d24, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -225,6 +225,7 @@ GameObject:
   - component: {fileID: 4288925386509515082}
   - component: {fileID: 4748042173672754986}
   - component: {fileID: 8454825814141104897}
+  - component: {fileID: -5583421365095423998}
   m_Layer: 5
   m_Name: 'option '
   m_TagString: Untagged
@@ -364,3 +365,17 @@ MonoBehaviour:
     sprite: {fileID: 0}
     colour: {r: 0.4, g: 0.4, b: 0.4, a: 1}
   disabledStrikeThrough: 1
+--- !u!114 &-5583421365095423998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6941161477973254628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3a8b77c322347428ea28e33fd289b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UISound
+  clickSound: Click
+  hoverSound: 

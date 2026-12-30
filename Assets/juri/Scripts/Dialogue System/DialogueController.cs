@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using Yarn.Unity;
 
 [RequireComponent(typeof(DialogueRunner))]
@@ -8,13 +10,40 @@ public class DialogueController : MonoBehaviour
 {
     public static bool EndDayWhenFinished;
 
+    [Header("Skipping")]
+    [Tooltip("A left click anywhere does the same as Space")]
+    [SerializeField] private bool clickToSkip = true;
+    [Tooltip("Leave empty to find it by itself")]
+    [SerializeField] private LineAdvancer advancer;
+
+    [Header("Choosing")]
+    [Tooltip("Space picks the highlighted option")]
+    [SerializeField] private bool spaceToChoose = true;
+    [Tooltip("How long the player has to stop pressing before an option can be picked. Every press while it waits starts it again")]
+    [SerializeField, Min(0f)] private float waitBeforeChoosing = 0.5f;
+    [Tooltip("Leave empty to find it by itself")]
+    [SerializeField] private OptionsPresenter options;
+
+    private const float IgnoreAtStart = 0.15f;
+
     private DialogueRunner runner;
     private bool isTalking;
     private List<Behaviour> switchedOff = new List<Behaviour>();
 
+    private readonly List<OptionItem> items = new List<OptionItem>();
+    private readonly List<RaycastResult> hits = new List<RaycastResult>();
+    private GameObject blocker;
+    private float startedAt;
+    private float waitUntil;
+    private bool optionsWereShowing;
+
+    public bool IsWaiting => optionsWereShowing && Time.unscaledTime < waitUntil;
+
     private void Awake()
     {
         runner = GetComponent<DialogueRunner>();
+        if (advancer == null) advancer = FindFirstObjectByType<LineAdvancer>(FindObjectsInactive.Include);
+        if (options == null) options = FindFirstObjectByType<OptionsPresenter>(FindObjectsInactive.Include);
     }
 
     private void OnEnable()
@@ -28,12 +57,15 @@ public class DialogueController : MonoBehaviour
         runner.onDialogueStart.RemoveListener(OnDialogueStart);
         runner.onDialogueComplete.RemoveListener(OnDialogueEnd);
         if (isTalking) OnDialogueEnd();
+        Block(false);
     }
 
     private void OnDialogueStart()
     {
         isTalking = true;
         EndDayWhenFinished = false;
+        startedAt = Time.unscaledTime;
+        optionsWereShowing = false;
 
         foreach (PlayerInput input in FindObjectsByType<PlayerInput>(FindObjectsSortMode.None))
         {
@@ -51,6 +83,8 @@ public class DialogueController : MonoBehaviour
     {
         if (!isTalking) return;
         isTalking = false;
+        optionsWereShowing = false;
+        Block(false);
 
         foreach (Behaviour thing in switchedOff)
         {
@@ -74,5 +108,117 @@ public class DialogueController : MonoBehaviour
         if (!thing.enabled) return;
         thing.enabled = false;
         switchedOff.Add(thing);
+    }
+
+    // Click to skip, and Space to choose, but only after the player stops pressing for a moment
+    private void Update()
+    {
+        if (!isTalking || !runner.IsDialogueRunning)
+        {
+            Block(false);
+            optionsWereShowing = false;
+            return;
+        }
+
+        float now = Time.unscaledTime;
+        Keyboard keys = Keyboard.current;
+        Mouse mouse = Mouse.current;
+        bool space = keys != null && keys.spaceKey.wasPressedThisFrame;
+        bool click = mouse != null && mouse.leftButton.wasPressedThisFrame;
+
+        bool showing = OptionsShowing();
+        if (showing && !optionsWereShowing) waitUntil = now + waitBeforeChoosing;
+        optionsWereShowing = showing;
+
+        if (showing)
+        {
+            if (space || click)
+            {
+                if (now < waitUntil) waitUntil = now + waitBeforeChoosing;
+                else if (space && spaceToChoose) Choose();
+            }
+            Block(now < waitUntil);
+            return;
+        }
+
+        Block(false);
+        if (click && clickToSkip && advancer != null && now - startedAt > IgnoreAtStart && !OverButton(mouse))
+        {
+            advancer.OnInputHurryUpLines();
+        }
+    }
+
+    private bool OptionsShowing()
+    {
+        if (options == null) return false;
+        options.GetComponentsInChildren(false, items);
+        foreach (OptionItem item in items)
+        {
+            if (item.isActiveAndEnabled) return true;
+        }
+        return false;
+    }
+
+    private void Choose()
+    {
+        OptionItem chosen = null;
+        GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        if (selected != null) chosen = selected.GetComponent<OptionItem>();
+        if (chosen == null || !chosen.isActiveAndEnabled)
+        {
+            chosen = null;
+            foreach (OptionItem item in items)
+            {
+                if (item.isActiveAndEnabled && item.IsInteractable())
+                {
+                    chosen = item;
+                    break;
+                }
+            }
+        }
+        if (chosen != null) chosen.InvokeOptionSelected();
+    }
+
+    private bool OverButton(Mouse mouse)
+    {
+        if (EventSystem.current == null) return false;
+        PointerEventData pointer = new PointerEventData(EventSystem.current) { position = mouse.position.ReadValue() };
+        hits.Clear();
+        EventSystem.current.RaycastAll(pointer, hits);
+        foreach (RaycastResult hit in hits)
+        {
+            Selectable button = hit.gameObject.GetComponentInParent<Selectable>();
+            if (button != null && button.IsInteractable()) return true;
+        }
+        return false;
+    }
+
+    // An invisible cover over the options, so clicking fast can't pick one either
+    private void Block(bool on)
+    {
+        if (!on)
+        {
+            if (blocker != null && blocker.activeSelf) blocker.SetActive(false);
+            return;
+        }
+        if (blocker == null)
+        {
+            Canvas canvas = options != null ? options.GetComponentInParent<Canvas>(true) : null;
+            if (canvas == null) return;
+            blocker = new GameObject("Option Blocker", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            blocker.layer = canvas.gameObject.layer;
+            RectTransform rect = (RectTransform)blocker.transform;
+            rect.SetParent(canvas.rootCanvas.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            blocker.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+        }
+        if (!blocker.activeSelf)
+        {
+            blocker.transform.SetAsLastSibling();
+            blocker.SetActive(true);
+        }
     }
 }

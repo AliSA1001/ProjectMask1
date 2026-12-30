@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Quest TRYOUT
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   id: snake
-  title: 
-  description: 
+  title: The Five-Headed Snake
+  description: Find the five-headed snake for the nurse.
   type: 1
   giver: Nurse
   startDay: 0
   startAfter: {fileID: 0}
-  requiredItem: "five_headed_snake\t"
+  requiredItem: five_headed_snake
   requiredAmount: 1
   hasDeadline: 1
   daysToComplete: 3
