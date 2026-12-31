@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class AIAttack_Melee : AiState
@@ -6,6 +7,10 @@ public class AIAttack_Melee : AiState
     private float timeToResetAttackCount = 1;
     private bool isCountingDown = false;
     private float lastExitTime = -Mathf.Infinity;
+
+  
+
+    
     public AiStateId GetId()
     {
         return AiStateId.Attack_Melee;
@@ -13,7 +18,7 @@ public class AIAttack_Melee : AiState
     public void Enter(AiAgent agent)
     {
         agent.navMeshAgent.speed = 0;
-        agent.animator.SetFloat("Speed", 0);
+        agent.animator.SetFloat("Speed", 0);// stop the movment animation 
 
 
         if (Time.time - lastExitTime > timeToResetAttackCount)
@@ -43,7 +48,16 @@ public class AIAttack_Melee : AiState
 
     public void Update(AiAgent agent)
     {
-        
+        Vector3 dir = agent.playerPos - agent.transform.position;
+        dir.y = 0;
+        if(dir.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetRot = Quaternion.LookRotation(dir);
+            agent.transform.rotation = Quaternion.RotateTowards(
+                agent.transform.rotation,
+                targetRot,
+                360f * Time.deltaTime );
+        }
     }
     public void Exit(AiAgent agent)
     {
