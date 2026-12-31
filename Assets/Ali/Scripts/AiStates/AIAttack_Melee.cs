@@ -19,7 +19,7 @@ public class AIAttack_Melee : AiState
     {
         agent.navMeshAgent.speed = 0;
         agent.animator.SetFloat("Speed", 0);// stop the movment animation 
-
+        agent.animator.SetLayerWeight(1,0);
 
         if (Time.time - lastExitTime > timeToResetAttackCount)
         {
