@@ -3,7 +3,6 @@ using UnityEngine;
 public class Enemy_Attack_Stagger_Events : MonoBehaviour
 {
     [SerializeField] private Collider Attack_collider;
-    [SerializeField] private Collider Attack_collider2;
 
     private AiAgent agent;
 
@@ -28,16 +27,18 @@ public class Enemy_Attack_Stagger_Events : MonoBehaviour
     }
     public void OnAttack2()
     {
-        Attack_collider2.enabled = true;
+        Attack_collider.enabled = true;
     }
     public void OnEndAttack2()
     {
-        Attack_collider2.enabled = false;
+        Attack_collider.enabled = false;
     }
     public void ExitAttackState()
     {
-        agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
-        agent.animator.SetLayerWeight(1, 1);// retirn the weight as before
+       
+            agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
+            agent.animator.SetLayerWeight(1, 1);// retirn the weight as before
+        
     }
 
     public void ExitStagger()

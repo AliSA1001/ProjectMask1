@@ -62,6 +62,7 @@ public class AIAttack_Melee : AiState
     public void Exit(AiAgent agent)
     {
         lastExitTime = Time.time;
+    
     }
 
    
