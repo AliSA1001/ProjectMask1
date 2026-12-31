@@ -7,9 +7,16 @@ public class Enemy_Attack_Stagger_Events : MonoBehaviour
 
     private AiAgent agent;
 
+
+   
     private void Start()
     {
         agent = GetComponent<AiAgent>();
+    }
+
+    private void Update()
+    {
+      
     }
     public void OnAttack()
     {
@@ -30,10 +37,12 @@ public class Enemy_Attack_Stagger_Events : MonoBehaviour
     public void ExitAttackState()
     {
         agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
+        agent.animator.SetLayerWeight(1, 1);// retirn the weight as before
     }
 
     public void ExitStagger()
     {
         agent.stateMachine.ChangeState(AiStateId.ChasePlayer);
+
     }
 }

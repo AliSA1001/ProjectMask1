@@ -62,7 +62,6 @@ public class AIAttack_Melee : AiState
     public void Exit(AiAgent agent)
     {
         lastExitTime = Time.time;
-        agent.animator.SetLayerWeight(0, 1);
     }
 
    

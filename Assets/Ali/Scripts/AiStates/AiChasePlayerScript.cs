@@ -17,6 +17,11 @@ public class AiChasePlayerScript : AiState
     {
         agent.navMeshAgent.speed = 4;
         agent.animator.SetFloat("Speed", agent.navMeshAgent.speed);
+
+        agent.playerPos = Movement.instance.transform.position;
+        agent.navMeshAgent.destination = agent.playerPos;
+
+        timer = agent.agentConfig.maxTime;
     }
 
     public void Update(AiAgent agent)
@@ -54,6 +59,7 @@ public class AiChasePlayerScript : AiState
 
                 }
 
+                agent.animator.SetFloat("Speed" , agent.navMeshAgent.velocity.magnitude);
 
     }
 
