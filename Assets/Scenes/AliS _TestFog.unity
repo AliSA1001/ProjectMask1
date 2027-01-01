@@ -7581,7 +7581,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy_Attack
   Attack_collider: {fileID: 857035584}
-  Attack_collider2: {fileID: 1800540789}
 --- !u!114 &1008940732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17795,10 +17794,6 @@ PrefabInstance:
       propertyPath: container
       value: 
       objectReference: {fileID: 482452506}
-    - target: {fileID: 397824637084534483, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 464725049414659589, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: m_Name
       value: Player
@@ -17915,10 +17910,6 @@ PrefabInstance:
       propertyPath: combineInventoryContainer
       value: 
       objectReference: {fileID: 203838483}
-    - target: {fileID: 5984071911297513046, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 7482261660917087215, guid: bbd6d7e096bb90e44a7115d4e25cdc08, type: 3}
       propertyPath: StSlider
       value: 
@@ -40662,7 +40653,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy_Attack
   Attack_collider: {fileID: 7496779724473642373}
-  Attack_collider2: {fileID: 0}
 --- !u!114 &9102729037443111489
 MonoBehaviour:
   m_ObjectHideFlags: 0
